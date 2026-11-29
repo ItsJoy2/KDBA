@@ -94,7 +94,21 @@
                             </td>
 
                             <td>
-                                @if(
+                                {{-- Paid invoice always takes priority --}}
+                                @if ($invoice->status === 'paid')
+                                    <span class="text-success fw-semibold">
+                                        Approved
+                                    </span>
+
+                                @elseif (
+                                    $invoice->status === 'processing'
+                                    || $hasPendingPayment
+                                )
+                                    <span class="badge bg-info">
+                                        Awaiting Verification
+                                    </span>
+
+                                @elseif (
                                     in_array($invoice->status, ['pending', 'overdue'], true)
                                     && ! $hasPendingPayment
                                 )
@@ -108,17 +122,6 @@
                                         <i class="bi bi-credit-card me-1"></i>
                                         Pay Now
                                     </button>
-
-                                @elseif($invoice->status === 'processing' || $hasPendingPayment)
-                                    <span class="badge bg-info">
-                                        Awaiting Verification
-                                    </span>
-
-                                @elseif($invoice->status === 'paid')
-                                    <span class="text-success">
-                                        <i class="bi bi-check-circle-fill"></i>
-                                        Paid
-                                    </span>
 
                                 @else
                                     <span class="text-muted">—</span>

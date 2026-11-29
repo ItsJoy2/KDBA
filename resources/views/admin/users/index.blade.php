@@ -41,39 +41,59 @@
 
                         {{-- Card Header --}}
                         <div class="card-header">
-                            <div class="row g-2 align-items-center">
 
-                                <div class="col-12 col-md-4">
-                                    <h3 class="card-title">Member Directory</h3>
-                                </div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
 
-                                <div class="col-12 col-md-8">
-                                    <form method="GET"
-                                        action="{{ route('users.index') }}"
-                                        class="d-flex flex-wrap justify-content-md-end gap-2">
+                                {{-- Left Side: Title --}}
+                                <h3 class="card-title mb-0">
+                                    Member Directory
+                                </h3>
 
-                                        {{-- Search --}}
-                                        <div class="input-group input-group-sm w-auto">
-                                            <span class="input-group-text">
-                                                <i class="bi bi-search" aria-hidden="true"></i>
-                                            </span>
+                                {{-- Right Side: Create Member --}}
+                                @if (auth()->user()->hasPermission('users.create'))
+                                    <a href="{{ route('users.create') }}"
+                                    class="btn btn-sm btn-success">
 
-                                            <input
-                                                type="search"
-                                                name="search"
-                                                value="{{ request('search') }}"
-                                                class="form-control"
-                                                placeholder="Name, mobile, email, blood group..."
-                                                aria-label="Search members"
-                                                style="width: 240px">
-                                        </div>
+                                        <i class="bi bi-person-plus-fill me-1"></i>
+                                        New Member
+                                    </a>
+                                @endif
 
-                                        {{-- Member Status Filter --}}
+                            </div>
+
+                            <form method="GET"
+                                action="{{ route('users.index') }}"
+                                id="memberFilterForm">
+
+                                <div class="d-flex flex-wrap justify-content-end align-items-end gap-2">
+
+                                    {{-- Search --}}
+                                    <div>
+                                        <label for="memberSearch" class="form-label small mb-1">
+                                            Search
+                                        </label>
+
+                                        <input type="search"
+                                            name="search"
+                                            id="memberSearch"
+                                            value="{{ request('search') }}"
+                                            class="form-control form-control-sm"
+                                            placeholder="Name, mobile, email..."
+                                            style="width: 190px">
+                                    </div>
+
+                                    {{-- Member Status --}}
+                                    <div>
+                                        <label for="memberStatus" class="form-label small mb-1">
+                                            Member Status
+                                        </label>
+
                                         <select name="member_status"
-                                            class="form-select form-select-sm w-auto"
-                                            aria-label="Filter by member status">
+                                                id="memberStatus"
+                                                class="form-select form-select-sm"
+                                                style="width: 165px">
 
-                                            <option value="">All statuses</option>
+                                            <option value="">All Statuses</option>
 
                                             <option value="__general__"
                                                 @selected(request('member_status') === '__general__')>
@@ -89,49 +109,130 @@
                                                 'deceased',
                                                 'office_staff',
                                             ] as $status)
+
                                                 <option value="{{ $status }}"
                                                     @selected(request('member_status') === $status)>
                                                     {{ ucwords(str_replace('_', ' ', $status)) }}
                                                 </option>
-                                            @endforeach
-                                        </select>
 
-                                        {{-- Filter Button --}}
-                                        <button type="submit" class="btn btn-sm btn-primary">
-                                            <i class="bi bi-funnel me-1" aria-hidden="true"></i>
+                                            @endforeach
+
+                                        </select>
+                                    </div>
+
+                                    {{-- Member Type --}}
+                                    <div>
+                                        <label for="exportMemberType" class="form-label small mb-1">
+                                            Member Type
+                                        </label>
+
+                                        <select name="member_type"
+                                                id="exportMemberType"
+                                                class="form-select form-select-sm"
+                                                style="width: 145px"
+                                                disabled>
+
+                                            <option value="">All Types</option>
+
+                                            <option value="mother_member"
+                                                @selected(request('member_type') === 'mother_member')>
+                                                Mother Member
+                                            </option>
+
+                                            <option value="sub_member"
+                                                @selected(request('member_type') === 'sub_member')>
+                                                Sub Member
+                                            </option>
+
+                                        </select>
+                                    </div>
+
+                                    {{-- Filter --}}
+                                    <div>
+                                        <button type="submit"
+                                                class="btn btn-sm btn-primary">
+
+                                            <i class="bi bi-funnel me-1"></i>
                                             Filter
                                         </button>
+                                    </div>
 
-                                        {{-- Clear Filters --}}
-                                        @if (request()->hasAny([
-                                            'search',
-                                            'approval_status',
-                                            'member_status',
-                                            'per_page',
-                                        ]))
+                                    {{-- Clear --}}
+                                    @if (request()->hasAny([
+                                        'search',
+                                        'approval_status',
+                                        'member_status',
+                                        'member_type',
+                                        'per_page',
+                                    ]))
+
+                                        <div>
                                             <a href="{{ route('users.index') }}"
-                                                class="btn btn-sm btn-outline-secondary"
-                                                title="Clear filters"
-                                                aria-label="Clear filters">
+                                            class="btn btn-sm btn-outline-secondary"
+                                            title="Clear filters">
+
                                                 <i class="bi bi-arrow-counterclockwise"></i>
+                                                Clear
                                             </a>
-                                        @endif
+                                        </div>
 
-                                        {{-- Create Member --}}
-                                        @if (auth()->user()->hasPermission('users.create'))
-                                            <a href="{{ route('users.create') }}"
-                                                class="btn btn-sm btn-success">
-                                                <i class="bi bi-person-plus-fill me-1"
-                                                    aria-hidden="true"></i>
-                                                New member
-                                            </a>
-                                        @endif
+                                    @endif
 
-                                    </form>
+                                    {{-- Export Dropdown --}}
+                                    @if (
+                                        auth()->user()->hasPermission('users.export') ||
+                                        auth()->user()->roles()
+                                            ->where('slug', 'super-admin')
+                                            ->where('is_active', true)
+                                            ->exists()
+                                    )
+
+                                        <div class="dropdown">
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-success dropdown-toggle"
+                                                    data-bs-toggle="dropdown"
+                                                    aria-expanded="false">
+
+                                                <i class="bi bi-download me-1"></i>
+                                                Export
+                                            </button>
+
+                                            <ul class="dropdown-menu dropdown-menu-end">
+
+                                                {{-- CSV Export --}}
+                                                <li>
+                                                    <button type="button"
+                                                            class="dropdown-item"
+                                                            onclick="exportMembers('csv')">
+
+                                                        <i class="bi bi-filetype-csv text-success me-2"></i>
+                                                        CSV
+                                                    </button>
+                                                </li>
+
+                                                {{-- PDF Export --}}
+                                                <li>
+                                                    <button type="button"
+                                                            class="dropdown-item"
+                                                            onclick="exportMembers('pdf')">
+
+                                                        <i class="bi bi-filetype-pdf text-danger me-2"></i>
+                                                        PDF
+                                                    </button>
+                                                </li>
+
+                                            </ul>
+
+                                        </div>
+
+                                    @endif
+
                                 </div>
-                            </div>
-                        </div>
+                            </form>
 
+                        </div>
+                        
                         {{-- Card Body --}}
                         <div class="card-body p-0">
                             <div class="table-responsive">
@@ -560,5 +661,53 @@
                 modal.show();
             @endif
         });
+    </script>
+@endif
+
+@if (
+    auth()->user()->hasPermission('users.export') ||
+    auth()->user()->roles()
+        ->where('slug', 'super-admin')
+        ->where('is_active', true)
+        ->exists()
+)
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const statusSelect = document.getElementById('memberStatus');
+            const typeSelect = document.getElementById('exportMemberType');
+
+            function updateMemberType() {
+                const isMember = statusSelect.value === 'member';
+
+                typeSelect.disabled = !isMember;
+
+                if (!isMember) {
+                    typeSelect.value = '';
+                }
+            }
+
+            statusSelect.addEventListener('change', updateMemberType);
+
+            updateMemberType();
+        });
+
+        function exportMembers(format) {
+            const status = document.getElementById('memberStatus').value;
+            const memberType = document.getElementById('exportMemberType').value;
+
+            const params = new URLSearchParams();
+
+            params.set('member_status', status || '__all__');
+
+            if (status === 'member' && memberType) {
+                params.set('member_type', memberType);
+            }
+
+            const baseUrl = format === 'pdf'
+                ? @json(route('users.export.pdf'))
+                : @json(route('users.export.csv'));
+
+            window.location.href = baseUrl + '?' + params.toString();
+        }
     </script>
 @endif

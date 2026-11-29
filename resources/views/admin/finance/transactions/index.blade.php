@@ -18,66 +18,174 @@
     @include('components.global-feedback')
 
     <div class="card mb-3">
+
         <div class="card-body">
+
             <form method="GET" action="{{ route('admin.finance.transactions.index') }}">
-                <div class="row g-2">
-                    <div class="col-md-2">
-                        <label class="form-label">Type</label>
-                        <select name="type" class="form-select">
+
+                {{-- Filter Section --}}
+                <div class="row g-3 align-items-end">
+
+                    {{-- Type --}}
+                    <div class="col-xl-2 col-md-4 col-sm-6">
+                        <label for="type" class="form-label fw-semibold">
+                            Transaction Type
+                        </label>
+
+                        <select name="type" id="type" class="form-select">
                             <option value="">All Types</option>
-                            <option value="income" @selected(request('type') === 'income')>Income</option>
-                            <option value="expense" @selected(request('type') === 'expense')>Expense</option>
+                            <option value="income" @selected(request('type') === 'income')>
+                                Income
+                            </option>
+                            <option value="expense" @selected(request('type') === 'expense')>
+                                Expense
+                            </option>
                         </select>
                     </div>
 
-                    <div class="col-md-2">
-                        <label class="form-label">Status</label>
-                        <select name="status" class="form-select">
+                    {{-- Status --}}
+                    <div class="col-xl-2 col-md-4 col-sm-6">
+                        <label for="status" class="form-label fw-semibold">
+                            Payment Status
+                        </label>
+
+                        <select name="status" id="status" class="form-select">
                             <option value="">All Statuses</option>
+
                             @foreach(['pending', 'approved', 'rejected'] as $status)
-                                <option value="{{ $status }}" @selected(request('status') === $status)>
+                                <option value="{{ $status }}"
+                                    @selected(request('status') === $status)>
                                     {{ ucfirst($status) }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
 
-                    <div class="col-md-2">
-                        <label class="form-label">Category</label>
-                        <select name="category_id" class="form-select">
+                    {{-- Category --}}
+                    <div class="col-xl-2 col-md-4 col-sm-6">
+                        <label for="category_id" class="form-label fw-semibold">
+                            Category
+                        </label>
+
+                        <select name="category_id" id="category_id" class="form-select">
                             <option value="">All Categories</option>
+
                             @foreach($categories as $category)
-                                <option value="{{ $category->id }}" @selected(request('category_id') == $category->id)>
+                                <option value="{{ $category->id }}"
+                                    @selected(request('category_id') == $category->id)>
                                     {{ $category->name }} ({{ ucfirst($category->type) }})
                                 </option>
                             @endforeach
                         </select>
                     </div>
 
-                    <div class="col-md-2">
-                        <label class="form-label">From</label>
-                        <input type="date" name="date_from" class="form-control"
-                               value="{{ request('date_from') }}">
+                    {{-- Date From --}}
+                    <div class="col-xl-2 col-md-4 col-sm-6">
+                        <label for="date_from" class="form-label fw-semibold">
+                            Date From
+                        </label>
+
+                        <input
+                            type="date"
+                            name="date_from"
+                            id="date_from"
+                            class="form-control"
+                            value="{{ request('date_from') }}"
+                        >
                     </div>
 
-                    <div class="col-md-2">
-                        <label class="form-label">To</label>
-                        <input type="date" name="date_to" class="form-control"
-                               value="{{ request('date_to') }}">
+                    {{-- Date To --}}
+                    <div class="col-xl-2 col-md-4 col-sm-6">
+                        <label for="date_to" class="form-label fw-semibold">
+                            Date To
+                        </label>
+
+                        <input
+                            type="date"
+                            name="date_to"
+                            id="date_to"
+                            class="form-control"
+                            value="{{ request('date_to') }}"
+                        >
                     </div>
 
-                    <div class="col-md-2 d-flex align-items-end gap-1">
-                        <button class="btn btn-primary flex-grow-1">
-                            <i class="bi bi-search"></i> Filter
-                        </button>
-                        <a href="{{ route('admin.finance.transactions.index') }}"
-                           class="btn btn-outline-secondary" title="Reset">
-                            <i class="bi bi-arrow-counterclockwise"></i>
-                        </a>
+                    {{-- Filter Actions --}}
+                    <div class="col-xl-2 col-md-4 col-sm-6">
+                        <div class="d-flex gap-2">
+
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="bi bi-funnel me-1"></i>
+                                Filter
+                            </button>
+
+                            <a href="{{ route('admin.finance.transactions.index') }}"
+                            class="btn btn-outline-secondary"
+                            title="Reset Filters">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+
+                        </div>
                     </div>
+
                 </div>
+
+                {{-- Export Actions --}}
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+
+                    <div>
+                        <span class="text-muted small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Export financial records using the selected filters.
+                        </span>
+                    </div>
+
+                    <div class="dropdown">
+
+                        <button
+                            class="btn btn-success dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            <i class="bi bi-download me-1"></i>
+                            Export Report
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                            <li>
+                                <a class="dropdown-item"
+                                href="{{ route('admin.finance.transactions.export.csv', request()->query()) }}">
+
+                                    <i class="bi bi-file-earmark-spreadsheet text-success me-2"></i>
+                                    Export as CSV
+                                </a>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                href="{{ route('admin.finance.transactions.export.pdf', request()->query()) }}"
+                                target="_blank">
+
+                                    <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                                    Export as PDF
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
             </form>
+
         </div>
+
     </div>
 
     <div class="card">

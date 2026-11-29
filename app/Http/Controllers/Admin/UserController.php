@@ -24,6 +24,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Mpdf\Mpdf;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class UserController extends Controller
@@ -44,6 +45,7 @@ class UserController extends Controller
         User::MEMBER_STATUS_OFFICE_STAFF,
     ];
 
+
     public function index(Request $request): View
     {
         $actor = $request->user();
@@ -58,15 +60,30 @@ class UserController extends Controller
 
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:150'],
+
             'approval_status' => [
                 'nullable',
                 Rule::in(self::APPROVAL_STATUSES),
             ],
+
             'member_status' => [
                 'nullable',
-                Rule::in(self::MEMBER_STATUSES),
+                Rule::in([
+                    '__general__',
+                    ...self::MEMBER_STATUSES,
+                ]),
             ],
-            'per_page' => ['nullable', 'integer', 'in:10,20,50,100'],
+
+            'member_type' => [
+                'nullable',
+                Rule::in(User::MEMBER_TYPES),
+            ],
+
+            'per_page' => [
+                'nullable',
+                'integer',
+                'in:10,20,50,100',
+            ],
         ]);
 
         $query = User::query()
@@ -94,7 +111,8 @@ class UserController extends Controller
                 'roles:id,name,slug',
             ]);
 
-        if (! empty($filters['search'])) {
+        // Search Filter
+        if (!empty($filters['search'])) {
             $search = trim($filters['search']);
 
             $query->where(function (Builder $builder) use ($search) {
@@ -106,17 +124,31 @@ class UserController extends Controller
             });
         }
 
-        if (! empty($filters['approval_status'])) {
+        // Approval Status Filter
+        if (!empty($filters['approval_status'])) {
             $query->where(
                 'approval_status',
                 $filters['approval_status']
             );
         }
 
-        if (! empty($filters['member_status'])) {
+        // Member Status Filter
+        if (!empty($filters['member_status'])) {
+            if ($filters['member_status'] === '__general__') {
+                $query->whereNull('member_status');
+            } else {
+                $query->where(
+                    'member_status',
+                    $filters['member_status']
+                );
+            }
+        }
+
+        // Member Type Filter
+        if (!empty($filters['member_type'])) {
             $query->where(
-                'member_status',
-                $filters['member_status']
+                'member_type',
+                $filters['member_type']
             );
         }
 
@@ -125,6 +157,7 @@ class UserController extends Controller
             ->paginate((int) ($filters['per_page'] ?? 20))
             ->withQueryString();
 
+        // Private Photo URL
         $disk = Storage::disk('local');
 
         $users->getCollection()->transform(function ($member) use ($disk) {
@@ -142,6 +175,7 @@ class UserController extends Controller
             return $member;
         });
 
+        // Payment Gateways
         $paymentGateways = PaymentGateway::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
@@ -154,6 +188,7 @@ class UserController extends Controller
             'paymentGateways'
         ));
     }
+
 
     public function create(Request $request): View
     {
@@ -1254,4 +1289,256 @@ class UserController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $name . '"',
         ]);
     }
+
+
+    private function authorizeUserExport(Request $request): void
+    {
+        $actor = $request->user();
+
+        abort_unless($actor, 403);
+
+        $isSuperAdmin = $actor->roles()
+            ->where('slug', 'super-admin')
+            ->where('is_active', true)
+            ->exists();
+
+        abort_unless(
+            $isSuperAdmin || $actor->hasPermission('users.export'),
+            403,
+            'You are not authorized to export members.'
+        );
+    }
+
+    
+    private function validateExportFilters(Request $request): array
+    {
+        return $request->validate([
+            'search' => [
+                'nullable',
+                'string',
+                'max:150',
+            ],
+
+            'approval_status' => [
+                'nullable',
+                Rule::in(self::APPROVAL_STATUSES),
+            ],
+
+            'member_status' => [
+                'nullable',
+                Rule::in([
+                    '__all__',
+                    '__general__',
+                    ...self::MEMBER_STATUSES,
+                ]),
+            ],
+
+            'member_type' => [
+                'nullable',
+                Rule::in(User::MEMBER_TYPES),
+            ],
+        ]);
+    }
+
+    private function getExportMembersQuery(array $filters): Builder
+    {
+        // Pending Invoice Summary
+        $pendingInvoices = DB::table('invoices as i')
+            ->select('i.user_id')
+            ->selectRaw('COUNT(*) as pending_invoice_count')
+            ->selectRaw('COALESCE(SUM(i.amount), 0) as pending_invoice_amount')
+            ->whereIn('i.status', ['pending', 'overdue'])
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('transactions as t')
+                    ->whereColumn('t.invoice_id', 'i.id')
+                    ->whereIn('t.status', ['pending', 'approved']);
+            })
+            ->groupBy('i.user_id');
+
+        // Main Query
+        $query = User::query()
+            ->leftJoinSub(
+                $pendingInvoices,
+                'pending_invoice_summary',
+                function ($join) {
+                    $join->on(
+                        'users.id',
+                        '=',
+                        'pending_invoice_summary.user_id'
+                    );
+                }
+            )
+            ->whereDoesntHave('roles', function (Builder $roleQuery) {
+                $roleQuery->where('slug', 'super-admin');
+            })
+            ->select([
+                'users.id',
+                'users.full_name',
+                'users.email',
+                'users.mobile',
+                'users.membership_number',
+                'users.member_status',
+                'users.member_type',
+                'users.approval_status',
+            ])
+            ->selectRaw(
+                'COALESCE(pending_invoice_summary.pending_invoice_count, 0)
+                as pending_invoice_count'
+            )
+            ->selectRaw(
+                'COALESCE(pending_invoice_summary.pending_invoice_amount, 0)
+                as pending_invoice_amount'
+            );
+
+        // Search Filter
+        if (!empty($filters['search'])) {
+            $search = trim($filters['search']);
+
+            $query->where(function (Builder $builder) use ($search) {
+                $builder->where('users.full_name', 'like', "%{$search}%")
+                    ->orWhere('users.email', 'like', "%{$search}%")
+                    ->orWhere('users.mobile', 'like', "%{$search}%")
+                    ->orWhere('users.membership_number', 'like', "%{$search}%")
+                    ->orWhere('users.blood_group', 'like', "%{$search}%");
+            });
+        }
+
+        // Approval Status Filter
+        if (!empty($filters['approval_status'])) {
+            $query->where(
+                'users.approval_status',
+                $filters['approval_status']
+            );
+        }
+
+        // Member Status Filter
+        $status = $filters['member_status'] ?? '__all__';
+
+        if ($status === '__general__') {
+            $query->whereNull('users.member_status');
+        } elseif ($status !== '__all__') {
+            $query->where('users.member_status', $status);
+        }
+
+        // Member Type Filter
+        if (!empty($filters['member_type'])) {
+            $query->where(
+                'users.member_type',
+                $filters['member_type']
+            );
+        }
+
+        return $query->orderBy('users.full_name');
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $this->authorizeUserExport($request);
+
+        $filters = $this->validateExportFilters($request);
+
+        $members = $this->getExportMembersQuery($filters)->get();
+
+        $fileName = 'members-' . now()->format('Y-m-d-His') . '.csv';
+
+        return response()->streamDownload(function () use ($members) {
+
+            $handle = fopen('php://output', 'w');
+
+            // UTF-8 BOM for Excel
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'SL',
+                'Member Name',
+                'Email',
+                'Phone',
+                'Membership Number',
+                'Approval Status',
+                'Member Status',
+                'Member Type',
+                'Pending Invoice',
+                'Pending Amount (BDT)',
+            ]);
+
+            foreach ($members as $index => $member) {
+
+                fputcsv($handle, [
+                    $index + 1,
+                    $member->full_name,
+                    $member->email,
+                    $member->mobile,
+                    $member->membership_number,
+
+                    $member->approval_status
+                        ? ucfirst($member->approval_status)
+                        : 'N/A',
+
+                    $member->member_status
+                        ? ucwords(str_replace('_', ' ', $member->member_status))
+                        : 'General Portal User',
+
+                    $member->member_type
+                        ? ucwords(str_replace('_', ' ', $member->member_type))
+                        : 'N/A',
+
+                    (int) $member->pending_invoice_count > 0
+                        ? 'Yes'
+                        : 'No',
+
+                    number_format(
+                        (float) $member->pending_invoice_amount,
+                        2,
+                        '.',
+                        ''
+                    ),
+                ]);
+            }
+
+            fclose($handle);
+
+        }, $fileName, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $this->authorizeUserExport($request);
+
+        $filters = $this->validateExportFilters($request);
+
+        $members = $this->getExportMembersQuery($filters)->get();
+
+        $html = view('admin.users.members-pdf', [
+            'members' => $members,
+            'filters' => $filters,
+        ])->render();
+
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'margin_left' => 8,
+            'margin_right' => 8,
+            'margin_top' => 12,
+            'margin_bottom' => 12,
+            'tempDir' => storage_path('app/mpdf'),
+        ]);
+
+        $mpdf->SetTitle('Member Directory Export');
+        $mpdf->SetAuthor('Khagrachari District Bar Association');
+
+        $mpdf->WriteHTML($html);
+
+        $fileName = 'members-' . now()->format('Y-m-d-His') . '.pdf';
+
+        return response($mpdf->Output($fileName, 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
+    }
+
 }

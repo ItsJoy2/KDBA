@@ -43,6 +43,7 @@ class DefaultPermissionsSeeder extends Seeder
                 'delete',
                 'approve',
                 'change_status',
+                'export',
             ],
 
             'profile' => [
@@ -126,11 +127,15 @@ class DefaultPermissionsSeeder extends Seeder
                 'description' => 'Approve or reject user registration requests.',
             ],
 
+
             'users.change_status' => [
                 'name' => 'Change Member Status',
                 'description' => 'Change a member status such as active or suspended.',
             ],
-
+            'users.export' => [
+                'name' => 'Export Members',
+                'description' => 'Export members to CSV and PDF.',
+            ],
             'assistants.view_assigned_lawyer' => [
                 'name' => 'View Assigned Lawyer',
                 'description' => 'Allows viewing the assigned lawyer details of an assistant or apprentice.',

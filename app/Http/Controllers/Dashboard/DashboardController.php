@@ -7,7 +7,6 @@ use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Transaction;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,46 +18,41 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Permissions
-        |--------------------------------------------------------------------------
-        */
-
+        // Membership
         $canViewUsers = $user->hasPermission('users.view');
         $canApproveUsers = $user->hasPermission('users.approve');
         $canChangeMemberStatus = $user->hasPermission('users.change_status');
 
+        // Orders
         $canViewAllOrders = $user->hasPermission('orders.view_all')
             || $user->hasPermission('orders.view');
 
         $canViewOwnOrders = $user->hasPermission('orders.view_own');
+
         $canViewOrders = $canViewAllOrders || $canViewOwnOrders;
 
+        // Invoices
         $canViewAllInvoices = $user->hasPermission('invoices.view_all');
+
         $canViewOwnInvoices = $user->hasPermission('invoices.view_own')
             || $user->hasPermission('invoices.view');
 
-        $canViewInvoices = $canViewAllInvoices || $canViewOwnInvoices;
+        $canViewInvoices = true;
 
+        // Transactions
         $canViewAllTransactions = $user->hasPermission('transactions.view_all')
             || $user->hasPermission('finance.view');
 
         $canViewOwnTransactions = $user->hasPermission('transactions.view_own')
             || $user->hasPermission('transactions.view');
 
-        $canViewTransactions = $canViewAllTransactions || $canViewOwnTransactions;
+        $canViewTransactions = $canViewAllTransactions
+            || $canViewOwnTransactions;
 
         $canVerifyTransactions = $user->hasPermission('transactions.verify');
 
-        $canViewFinancialChart = $user->hasPermission('finance.view')
-            || $user->hasPermission('transactions.view_all');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Default values
-        |--------------------------------------------------------------------------
-        */
+        // Financial chart is visible to users who can view transactions.
+        $canViewFinancialChart = $canViewTransactions;
 
         $totalUsers = 0;
         $activeUsers = 0;
@@ -70,6 +64,8 @@ class DashboardController extends Controller
         $orderStats = [
             'count' => 0,
             'amount' => 0.00,
+            'pending_count' => 0,
+            'pending_amount' => 0.00,
         ];
 
         $recentOrders = collect();
@@ -83,6 +79,8 @@ class DashboardController extends Controller
             'pending_amount' => 0.00,
         ];
 
+        $recentInvoices = collect();
+
         $transactionStats = [
             'count' => 0,
             'paid' => 0.00,
@@ -92,28 +90,22 @@ class DashboardController extends Controller
         $latestTransactions = collect();
         $pendingPaymentRequests = 0;
 
-        $financialChartMonthly = [
-            'labels' => [],
-            'income' => [],
-            'expense' => [],
-        ];
-
-        $financialChartYearly = [
+        $financialChart = [
             'labels' => [],
             'income' => [],
             'expense' => [],
         ];
 
         $financialSummary = [
-            'income' => 0.00,
+            'revenue' => 0.00,
             'expense' => 0.00,
+            'profit' => 0.00,
+            'transactions' => 0,
+            'revenue_growth' => null,
+            'expense_growth' => null,
+            'profit_growth' => null,
+            'transaction_growth' => null,
         ];
-
-        /*
-        |--------------------------------------------------------------------------
-        | Membership statistics
-        |--------------------------------------------------------------------------
-        */
 
         if ($canViewUsers || $canApproveUsers || $canChangeMemberStatus) {
             $membersQuery = User::query()
@@ -154,30 +146,10 @@ class DashboardController extends Controller
             }
         }
 
-        // =========================================================
-        // ORDER STATISTICS
-        // =========================================================
-
-        $canViewAllOrders = $user->hasPermission('orders.view_all')
-            || $user->hasPermission('orders.view');
-
-        $canViewOwnOrders = $user->hasPermission('orders.view_own');
-
-        $canViewOrders = $canViewAllOrders || $canViewOwnOrders;
-
-        $orderStats = [
-            'count' => 0,
-            'amount' => 0,
-            'pending_count' => 0,
-            'pending_amount' => 0,
-        ];
-
-        $recentOrders = collect();
-
         if ($canViewOrders) {
             $ordersQuery = Order::query();
 
-            // Restrict members to their own orders.
+            // Users without global permission can only access their own orders.
             if (! $canViewAllOrders) {
                 $ordersQuery->where('user_id', $user->id);
             }
@@ -197,9 +169,7 @@ class DashboardController extends Controller
                     ->sum('total_amount'),
             ];
 
-            // Fetch latest 8 orders for dashboard.
             $recentOrdersQuery = Order::query()
-                ->with('user:id,full_name,membership_number')
                 ->select([
                     'id',
                     'user_id',
@@ -210,7 +180,9 @@ class DashboardController extends Controller
                 ])
                 ->latest('created_at');
 
-            if (! $canViewAllOrders) {
+            if ($canViewAllOrders) {
+                $recentOrdersQuery->with('user:id,full_name,membership_number');
+            } else {
                 $recentOrdersQuery->where('user_id', $user->id);
             }
 
@@ -219,95 +191,56 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        // =========================================================
-        // INVOICE STATISTICS
-        // =========================================================
+        $invoicesQuery = Invoice::query();
 
-        $canViewAllInvoices = $user->hasPermission('invoices.view_all');
-
-        $canViewOwnInvoices = $user->hasPermission('invoices.view_own')
-            || $user->hasPermission('invoices.view');
-
-        $canViewInvoices = $canViewAllInvoices || $canViewOwnInvoices;
+        if (! $canViewAllInvoices) {
+            $invoicesQuery->where('user_id', $user->id);
+        }
 
         $invoiceStats = [
-            'count' => 0,
-            'amount' => 0,
-            'paid' => 0,
-            'due' => 0,
-            'pending_count' => 0,
-            'pending_amount' => 0,
+            'count' => (clone $invoicesQuery)->count(),
+
+            'amount' => (float) (clone $invoicesQuery)
+                ->sum('amount'),
+
+            'paid' => (float) (clone $invoicesQuery)
+                ->where('status', 'paid')
+                ->sum('amount'),
+
+            'due' => (float) (clone $invoicesQuery)
+                ->whereIn('status', ['pending', 'processing', 'overdue'])
+                ->sum('amount'),
+
+            'pending_count' => (clone $invoicesQuery)
+                ->whereIn('status', ['pending', 'processing', 'overdue'])
+                ->count(),
+
+            'pending_amount' => (float) (clone $invoicesQuery)
+                ->whereIn('status', ['pending', 'processing', 'overdue'])
+                ->sum('amount'),
         ];
 
-        if ($canViewInvoices) {
-            $invoicesQuery = Invoice::query();
+        $recentInvoicesQuery = Invoice::query()
+            ->select([
+                'id',
+                'invoice_number',
+                'user_id',
+                'amount',
+                'status',
+                'created_at',
+            ])
+            ->latest('created_at');
 
-            // Member can only see their own invoices.
-            if (! $canViewAllInvoices) {
-                $invoicesQuery->where('user_id', $user->id);
-            }
-
-            $invoiceStats = [
-                'count' => (clone $invoicesQuery)->count(),
-
-                // Total invoice amount
-                'amount' => (float) (clone $invoicesQuery)->sum('amount'),
-
-                // Paid invoice amount
-                'paid' => (float) (clone $invoicesQuery)
-                    ->where('status', 'paid')
-                    ->sum('amount'),
-
-                // Pending / Processing / Overdue invoice amount
-                'due' => (float) (clone $invoicesQuery)
-                    ->whereIn('status', ['pending', 'processing', 'overdue'])
-                    ->sum('amount'),
-
-                'pending_count' => (clone $invoicesQuery)
-                    ->whereIn('status', ['pending', 'processing', 'overdue'])
-                    ->count(),
-
-                'pending_amount' => (float) (clone $invoicesQuery)
-                    ->whereIn('status', ['pending', 'processing', 'overdue'])
-                    ->sum('amount'),
-            ];
+        if ($canViewAllInvoices) {
+            $recentInvoicesQuery->with('user:id,full_name,membership_number');
+        } else {
+            $recentInvoicesQuery->where('user_id', $user->id);
         }
 
-        // =========================================================
-        // RECENT INVOICE HISTORY
-        // =========================================================
+        $recentInvoices = $recentInvoicesQuery
+            ->limit(8)
+            ->get();
 
-        $recentInvoices = collect();
-
-        if ($canViewInvoices) {
-            $recentInvoicesQuery = Invoice::query()
-                ->select([
-                    'id',
-                    'invoice_number',
-                    'user_id',
-                    'amount',
-                    'status',
-                    'created_at',
-                ])
-                ->latest();
-
-            // Members can only see their own invoices.
-            if (! $canViewAllInvoices) {
-                $recentInvoicesQuery->where('user_id', $user->id);
-            } else {
-                $recentInvoicesQuery->with('user:id,full_name,membership_number');
-            }
-
-            $recentInvoices = $recentInvoicesQuery
-                ->limit(8)
-                ->get();
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Transaction statistics and latest transactions
-        |--------------------------------------------------------------------------
-        */
 
         if ($canViewTransactions) {
             $transactionsQuery = Transaction::query();
@@ -349,7 +282,7 @@ class DashboardController extends Controller
                     'status',
                     'created_at',
                 ])
-                ->latest();
+                ->latest('created_at');
 
             if (! $canViewAllTransactions) {
                 $latestTransactionsQuery->where('user_id', $user->id);
@@ -360,54 +293,16 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Pending payment verification requests
-        |--------------------------------------------------------------------------
-        */
-
         if ($canVerifyTransactions) {
             $pendingPaymentRequests = Transaction::query()
                 ->where('status', 'pending')
                 ->count();
         }
 
-        // =========================================================
-        // FINANCIAL RECAP REPORT
-        // =========================================================
-
-        $financialChart = [
-            'labels' => [],
-            'income' => [],
-            'expense' => [],
-        ];
-
-        $financialSummary = [
-            'revenue' => 0,
-            'expense' => 0,
-            'profit' => 0,
-            'transactions' => 0,
-            'revenue_growth' => null,
-            'expense_growth' => null,
-            'profit_growth' => null,
-            'transaction_growth' => null,
-        ];
-
-        $canViewFinancialChart = $user->hasPermission('finance.view')
-            || $user->hasPermission('transactions.view_all')
-            || $user->hasPermission('transactions.view_own')
-            || $user->hasPermission('transactions.view');
 
         if ($canViewFinancialChart) {
             $currentYear = now()->year;
             $previousYear = $currentYear - 1;
-
-            /*
-            |--------------------------------------------------------------------------
-            | Base Query
-            |--------------------------------------------------------------------------
-            | Only approved transactions with income/expense categories.
-            */
 
             $buildFinancialQuery = function (int $year) use (
                 $user,
@@ -421,10 +316,12 @@ class DashboardController extends Controller
                         'transactions.category_id'
                     )
                     ->where('transactions.status', 'approved')
-                    ->whereIn('transaction_categories.type', ['income', 'expense'])
+                    ->whereIn('transaction_categories.type', [
+                        'income',
+                        'expense',
+                    ])
                     ->whereYear('transactions.created_at', $year);
 
-                // Members can only see their own transactions.
                 if (! $canViewAllTransactions) {
                     $query->where('transactions.user_id', $user->id);
                 }
@@ -432,55 +329,56 @@ class DashboardController extends Controller
                 return $query;
             };
 
-            /*
-            |--------------------------------------------------------------------------
-            | Monthly Chart Data
-            |--------------------------------------------------------------------------
-            */
-
             $monthlyTransactions = $buildFinancialQuery($currentYear)
                 ->selectRaw('
-                    MONTH(transactions.created_at) as month,
-                    transaction_categories.type as type,
-                    SUM(transactions.amount) as total
+                    MONTH(transactions.created_at) AS month,
+                    transaction_categories.type AS type,
+                    SUM(transactions.amount) AS total
                 ')
-                ->groupBy('month', 'transaction_categories.type')
+                ->groupBy(
+                    'month',
+                    'transaction_categories.type'
+                )
                 ->get();
 
-            $monthlyIncome = array_fill(1, 12, 0);
-            $monthlyExpense = array_fill(1, 12, 0);
+            $monthlyIncome = array_fill(1, 12, 0.00);
+            $monthlyExpense = array_fill(1, 12, 0.00);
 
             foreach ($monthlyTransactions as $transaction) {
                 $month = (int) $transaction->month;
+                $total = (float) $transaction->total;
 
                 if ($transaction->type === 'income') {
-                    $monthlyIncome[$month] = (float) $transaction->total;
+                    $monthlyIncome[$month] = $total;
                 } elseif ($transaction->type === 'expense') {
-                    $monthlyExpense[$month] = (float) $transaction->total;
+                    $monthlyExpense[$month] = $total;
                 }
             }
 
             $financialChart = [
                 'labels' => [
-                    'January', 'February', 'March', 'April',
-                    'May', 'June', 'July', 'August',
-                    'September', 'October', 'November', 'December',
+                    'January',
+                    'February',
+                    'March',
+                    'April',
+                    'May',
+                    'June',
+                    'July',
+                    'August',
+                    'September',
+                    'October',
+                    'November',
+                    'December',
                 ],
                 'income' => array_values($monthlyIncome),
                 'expense' => array_values($monthlyExpense),
             ];
 
-            /*
-            |--------------------------------------------------------------------------
-            | Current Year Summary
-            |--------------------------------------------------------------------------
-            */
-
             $currentSummary = $buildFinancialQuery($currentYear)
                 ->selectRaw('
-                    transaction_categories.type as type,
-                    SUM(transactions.amount) as total,
-                    COUNT(transactions.id) as transaction_count
+                    transaction_categories.type AS type,
+                    SUM(transactions.amount) AS total,
+                    COUNT(transactions.id) AS transaction_count
                 ')
                 ->groupBy('transaction_categories.type')
                 ->get()
@@ -489,49 +387,49 @@ class DashboardController extends Controller
             $revenue = (float) ($currentSummary['income']->total ?? 0);
             $expense = (float) ($currentSummary['expense']->total ?? 0);
 
-            $transactionCount = (int) (
-                $currentSummary->sum('transaction_count')
+            $transactionCount = (int) $currentSummary->sum(
+                'transaction_count'
             );
 
-            /*
-            |--------------------------------------------------------------------------
-            | Previous Year Summary
-            |--------------------------------------------------------------------------
-            */
+            $profit = $revenue - $expense;
+
 
             $previousSummary = $buildFinancialQuery($previousYear)
                 ->selectRaw('
-                    transaction_categories.type as type,
-                    SUM(transactions.amount) as total,
-                    COUNT(transactions.id) as transaction_count
+                    transaction_categories.type AS type,
+                    SUM(transactions.amount) AS total,
+                    COUNT(transactions.id) AS transaction_count
                 ')
                 ->groupBy('transaction_categories.type')
                 ->get()
                 ->keyBy('type');
 
-            $previousRevenue = (float) ($previousSummary['income']->total ?? 0);
-            $previousExpense = (float) ($previousSummary['expense']->total ?? 0);
+            $previousRevenue = (float) (
+                $previousSummary['income']->total ?? 0
+            );
+
+            $previousExpense = (float) (
+                $previousSummary['expense']->total ?? 0
+            );
 
             $previousProfit = $previousRevenue - $previousExpense;
 
-            $previousTransactionCount = (int) (
-                $previousSummary->sum('transaction_count')
+            $previousTransactionCount = (int) $previousSummary->sum(
+                'transaction_count'
             );
 
-            $profit = $revenue - $expense;
-
-            /*
-            |--------------------------------------------------------------------------
-            | Percentage Growth
-            |--------------------------------------------------------------------------
-            */
-
-            $calculateGrowth = function (float $current, float $previous): ?float {
+            $calculateGrowth = function (
+                float $current,
+                float $previous
+            ): ?float {
                 if ($previous == 0.0) {
                     return $current == 0.0 ? 0.0 : null;
                 }
 
-                return round((($current - $previous) / abs($previous)) * 100, 2);
+                return round(
+                    (($current - $previous) / abs($previous)) * 100,
+                    2
+                );
             };
 
             $financialSummary = [

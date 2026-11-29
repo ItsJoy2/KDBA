@@ -107,8 +107,13 @@ Route::middleware(['auth', 'active.user', 'two-factor.complete', 'session.harden
         Route::delete('/{user}', 'destroy')->whereNumber('user')->middleware('permission:users.delete')->name('destroy');
         Route::patch('/{user}/role',[UserController::class, 'updateRole'])->name('roles.update');
         Route::get('/{user}/unpaid-invoices', [UserController::class, 'unpaidInvoices'])->middleware('permission:transactions.create')->name('unpaid-invoices');
+
+
+        Route::get('/export/csv', [ UserController::class,'exportCsv',])->name('export.csv');
+        Route::get('/export/pdf', [ UserController::class,'exportPdf',])->name('export.pdf');
+
         
-        });
+    });
         
 
     Route::prefix('roles')->name('roles.')->group(function () {
@@ -245,6 +250,8 @@ Route::middleware(['auth', 'active.user', 'two-factor.complete', 'session.harden
 
         Route::get('/finance/transactions', [FinancialLedgerController::class, 'index'])->middleware('permission:transactions.view_all')->name('finance.transactions.index');
         Route::get('/finance/reports', [FinancialReportController::class, 'index'])->middleware('permission:finance.reports')->name('finance.reports.index');
+        Route::get('/finance/transactions/export/csv', [FinancialLedgerController::class,'exportCsv'])->name('finance.transactions.export.csv');
+        Route::get('/finance/transactions/export/pdf', [FinancialLedgerController::class,'exportPdf',])->name('finance.transactions.export.pdf');
 
 
         // Route::prefix('vakalatnama-stickers')->name('vakalatnama.')->group(function () {
