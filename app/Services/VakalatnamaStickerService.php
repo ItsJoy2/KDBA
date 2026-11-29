@@ -249,7 +249,7 @@ class VakalatnamaStickerService
     private function generateOrderNumber(): string
     {
         do {
-            $number = 'KDBA-VS-' . now()->format('Ymd')
+            $number = 'KDBA-REC-' . now()->format('Ymd')
                 . '-'
                 . strtoupper(Str::random(8));
         } while (
@@ -265,7 +265,7 @@ class VakalatnamaStickerService
     private function generateRecordNumber(): string
     {
         do {
-            $number = 'VS-' . now()->format('ymd')
+            $number = 'REC-' . now()->format('ymd')
                 . '-'
                 . strtoupper(Str::random(10));
         } while (

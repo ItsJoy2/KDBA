@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Vakalatnama Sticker - {{ $sticker->record_number }}</title>
+
+    <title>Vakalatnama Stickers - {{ $order->order_number }}</title>
 
     <style>
         @page {
@@ -13,8 +14,11 @@
 
         * {
             box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
+        html,
         body {
             margin: 0;
             padding: 0;
@@ -22,21 +26,60 @@
             color: #000;
         }
 
+        /* ---------- Sticker ---------- */
         .sticker {
             width: 70mm;
-            min-height: 45mm;
-            padding: 2.5mm;
+            height: 45mm;
+            padding: 2.5mm 3mm;
             overflow: hidden;
             page-break-after: always;
+            break-after: page;
+            position: relative;
+            background: #fff;
+        }
+
+        .sticker:last-of-type {
+            page-break-after: auto;
+            break-after: auto;
+        }
+
+        /* Logo watermark */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 36mm;
+            height: 36mm;
+            transform: translate(-50%, -50%);
+            object-fit: contain;
+            opacity: 0.13;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .header,
+        .content,
+        .barcode-area {
+            position: relative;
+            z-index: 1;
         }
 
         .header {
             text-align: center;
-            font-size: 10pt;
+            font-size: 6.6pt;
             font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: 0;
             border-bottom: 1px solid #000;
-            padding-bottom: 1.5mm;
-            margin-bottom: 2mm;
+            padding-bottom: 0.6mm;
+            margin-bottom: 1.2mm;
+            line-height: 1.2;
+        }
+
+        .header small {
+            display: block;
+            font-size: 5.5pt;
+            font-weight: 400;
         }
 
         .content {
@@ -45,22 +88,53 @@
             align-items: flex-start;
         }
 
-        .member-photo {
-            width: 14mm;
-            height: 17mm;
-            object-fit: cover;
+        .member-photo,
+        .photo-placeholder {
+            width: 16mm;
+            height: 19mm;
             border: 1px solid #000;
+            flex-shrink: 0;
+            background: #fff;
+        }
+
+        .member-photo {
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5pt;
+            color: #555;
         }
 
         .details {
             flex: 1;
-            font-size: 8pt;
-            line-height: 1.35;
-            overflow-wrap: anywhere;
+            min-width: 0;
+            font-size: 7.2pt;
+            line-height: 1.45;
         }
 
-        .details strong {
+        .details .row {
+            display: grid;
+            grid-template-columns: 11.5mm 1fr;
+            column-gap: 1mm;
+            white-space: nowrap;
+        }
+
+        .details .label {
             font-weight: 700;
+        }
+
+        .details .label::after {
+            content: ":";
+        }
+
+        .details .value {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: clip;
         }
 
         .barcode-area {
@@ -68,98 +142,225 @@
             text-align: center;
         }
 
-        #barcode {
+        .barcode {
+            display: block;
             width: 100%;
             height: 10mm;
         }
 
         .unique-number {
             font-family: monospace;
-            font-size: 9pt;
+            font-size: 8.5pt;
             font-weight: 700;
-            letter-spacing: 1px;
-            text-align: center;
-            margin-top: 0.5mm;
+            letter-spacing: 1.5px;
+            line-height: 1.1;
         }
 
-        .footer {
-            display: flex;
-            justify-content: space-between;
-            border-top: 1px solid #000;
-            margin-top: 1mm;
-            padding-top: 1mm;
-            font-size: 6.5pt;
+        /* ---------- Screen: only a tiny status box, no sticker page ---------- */
+        .screen-status {
+            display: none;
         }
 
-        .print-actions {
-            padding: 10px;
-            text-align: center;
+        @media screen {
+            body {
+                background: #f1f3f5;
+            }
+
+            .sticker-sheet {
+                display: none;
+            }
+
+            .screen-status {
+                display: block;
+                max-width: 360px;
+                margin: 18vh auto 0;
+                padding: 24px;
+                text-align: center;
+                background: #fff;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+            }
+
+            .screen-status button {
+                padding: 8px 18px;
+                margin: 4px;
+                cursor: pointer;
+            }
         }
 
         @media print {
-            .print-actions {
+            .screen-status {
                 display: none !important;
+            }
+
+            body {
+                background: #fff;
             }
         }
     </style>
 </head>
+
 <body>
-    <div class="print-actions">
-        <button type="button" onclick="window.print()">Print Sticker</button>
+
+    {{-- Visible on screen only while the print preview is opening. --}}
+    <div class="screen-status">
+        <strong>{{ $order->order_number }}</strong>
+        <div style="margin: 6px 0 14px; font-size: 14px;">
+            Opening print preview for {{ $stickers->count() }} sticker(s)...
+        </div>
+
+        <button type="button" onclick="window.print()">Open Print Preview</button>
         <button type="button" onclick="window.close()">Close</button>
     </div>
 
-    <main class="sticker">
-        <div class="header">
-            KAGRACHARI DISTRICT BAR ASSOCIATION
-            <div style="font-size: 8pt; font-weight: 400;">Vakalatnama Sticker</div>
-        </div>
+    <div class="sticker-sheet">
+        @foreach ($stickers as $sticker)
 
-        <div class="content">
-            <img
-                class="member-photo"
-                src="{{ $memberPhotoUrl ?? asset('images/default-avatar.png') }}"
-                alt="Member photo"
-                onerror="this.style.display='none'"
-            >
+            @php
+                // ---- Resolve the member photo (works with several column names) ----
+                $member = $sticker->user;
+                $photoUrl = null;
 
-            <div class="details">
-                <div><strong>Member:</strong> {{ $sticker->user?->name ?? 'N/A' }}</div>
-                <div><strong>Phone:</strong> {{ $sticker->user?->phone ?? 'N/A' }}</div>
-                <div><strong>Record:</strong> {{ $sticker->record_number }}</div>
-                <div><strong>Price:</strong> ৳{{ number_format((float) ($sticker->order?->unit_price ?? 0), 2) }}</div>
-                <div><strong>Issued:</strong> {{ $sticker->issued_at?->format('d-m-Y h:i A') ?? now()->format('d-m-Y h:i A') }}</div>
-            </div>
-        </div>
+                if ($member) {
+                    try {
+                        $photoUrl = $member->profile_photo_url ?? null;
+                    } catch (\Throwable $e) {
+                        $photoUrl = null;
+                    }
 
-        <div class="barcode-area">
-            <svg id="barcode"></svg>
-            <div class="unique-number">{{ $sticker->unique_number }}</div>
-        </div>
+                    if (! $photoUrl) {
+                        $attributes = $member->getAttributes();
 
-        <div class="footer">
-            <span>Verify authenticity using barcode</span>
-            <span>{{ now()->format('d-m-Y h:i A') }}</span>
-        </div>
-    </main>
+                        foreach (['profile_photo_path', 'profile_photo', 'photo', 'avatar', 'image', 'picture', 'profile_image'] as $column) {
+                            if (! empty($attributes[$column])) {
+                                $path = ltrim($attributes[$column], '/');
+
+                                if (str_starts_with($path, 'http')) {
+                                    $photoUrl = $path;
+                                } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                                    $photoUrl = asset('storage/' . $path);
+                                } elseif (file_exists(public_path($path))) {
+                                    $photoUrl = asset($path);
+                                }
+
+                                if ($photoUrl) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            @endphp
+
+            <main class="sticker">
+
+                <img class="watermark"
+                     src="{{ asset('assets/images/icons/KDBA.png') }}"
+                     alt="">
+
+                <div class="header">
+                    KHAGRACHARI DISTRICT BAR ASSOCIATION
+                    <small>Vakalatnama Sticker</small>
+                </div>
+
+                <div class="content">
+
+                    @if ($photoUrl)
+                        <img class="member-photo"
+                             src="{{ $photoUrl }}"
+                             alt="Member photo">
+                    @else
+                        <div class="photo-placeholder">PHOTO</div>
+                    @endif
+
+                    <div class="details">
+                        <div class="row">
+                            <span class="label">Name</span>
+                            <span class="value">{{ $sticker->user?->full_name ?? 'N/A' }}</span>
+                        </div>
+
+                        <div class="row">
+                            <span class="label">Phone</span>
+                            <span class="value">{{ $sticker->user?->mobile ?? 'N/A' }}</span>
+                        </div>
+
+                        <div class="row">
+                            <span class="label">Record</span>
+                            <span class="value">{{ $sticker->record_number ?? 'N/A' }}</span>
+                        </div>
+
+                        <div class="row">
+                            <span class="label">Price</span>
+                            <span class="value">৳{{ number_format((float) ($sticker->order?->unit_price ?? 0), 2) }}</span>
+                        </div>
+
+                        <div class="row">
+                            <span class="label">Issued</span>
+                            <span class="value">{{ $sticker->created_at?->format('d-m-Y h:i A') }}</span>
+                        </div>
+                    </div>
+</div>
+
+                <div class="barcode-area">
+                    <svg class="barcode"
+                         id="barcode-{{ $sticker->id }}"
+                         data-code="{{ $sticker->unique_number }}">
+                    </svg>
+
+                    <div class="unique-number">
+                        {{ $sticker->unique_number }}
+                    </div>
+                </div>
+
+            </main>
+
+        @endforeach
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            JsBarcode('#barcode', @json($sticker->unique_number), {
-                format: 'CODE128',
-                displayValue: false,
-                margin: 0,
-                height: 35,
-                width: 1.5
+        window.addEventListener('load', function () {
+
+            if (typeof JsBarcode === 'undefined') {
+                alert('Barcode library could not be loaded. Please check your internet connection.');
+                return;
+            }
+
+            document.querySelectorAll('.barcode').forEach(function (element) {
+                JsBarcode(element, element.dataset.code, {
+                    format: 'CODE128',
+                    displayValue: false,
+                    margin: 0,
+                    height: 35,
+                    width: 1.5
+                });
             });
 
-            window.addEventListener('afterprint', function () {
-                // The server-side print log is already recorded.
-            });
+            // Wait until every image (member photos + watermark) is loaded.
+            const images = Array.from(document.images);
 
-            window.print();
+            Promise.all(images.map(function (img) {
+                if (img.complete) {
+                    return Promise.resolve();
+                }
+
+                return new Promise(function (resolve) {
+                    img.addEventListener('load', resolve);
+                    img.addEventListener('error', resolve);
+                });
+            })).then(function () {
+                setTimeout(function () {
+                    window.print();
+                }, 200);
+            });
+        });
+
+        // Close this tab automatically after the print dialog is finished.
+        window.addEventListener('afterprint', function () {
+            window.close();
         });
     </script>
+
 </body>
 </html>

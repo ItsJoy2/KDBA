@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class VakalatnamaSticker extends Model
 {
+
+    public const FIRST_PRINT_STATUSES = ['issued', 'ready'];
+
     protected $fillable = [
         'order_id',
         'user_id',
@@ -27,95 +30,68 @@ class VakalatnamaSticker extends Model
     ];
 
     protected $casts = [
-        'print_count' => 'integer',
-        'printed_at' => 'datetime',
+        'print_count'     => 'integer',
+        'printed_at'      => 'datetime',
         'last_printed_at' => 'datetime',
     ];
 
-    /**
-     * Parent order.
-     */
     public function order(): BelongsTo
     {
-        return $this->belongsTo(
-            VakalatnamaStickerOrder::class,
-            'order_id'
-        );
+        return $this->belongsTo(VakalatnamaStickerOrder::class, 'order_id');
     }
 
-    /**
-     * Member who owns the sticker.
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * User who performed the first print.
-     */
     public function printer(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'printed_by'
-        );
+        return $this->belongsTo(User::class, 'printed_by');
     }
 
-    /**
-     * User who performed the most recent print.
-     */
     public function lastPrinter(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'last_printed_by'
-        );
+        return $this->belongsTo(User::class, 'last_printed_by');
     }
 
-    /**
-     * Printing audit history.
-     */
     public function printLogs(): HasMany
     {
-        return $this->hasMany(
-            VakalatnamaStickerPrintLog::class,
-            'sticker_id'
-        );
+        return $this->hasMany(VakalatnamaStickerPrintLog::class, 'sticker_id');
     }
 
-    /**
-     * Scope: issued stickers.
-     */
     public function scopeIssued(Builder $query): Builder
     {
-        return $query->where('status', 'issued');
+        return $query->whereIn('status', self::FIRST_PRINT_STATUSES);
     }
 
-    /**
-     * Scope: not yet printed.
-     */
     public function scopeUnprinted(Builder $query): Builder
     {
         return $query->where('print_count', 0);
     }
 
-    /**
-     * Determine whether the sticker has been printed.
-     */
     public function isPrinted(): bool
     {
-        return $this->print_count > 0;
+        return (int) $this->print_count > 0;
     }
 
     /**
-     * Determine whether the sticker can be printed
-     * for the first time.
+     * Light check (does NOT need unique_number to be loaded).
+     * Safe to use in list views where only a few columns are selected.
+     */
+    public function isReadyForFirstPrint(): bool
+    {
+        return in_array($this->status, self::FIRST_PRINT_STATUSES, true)
+            && (int) $this->print_count === 0
+            && $this->printed_at === null;
+    }
+
+    /**
+     * Full check (requires unique_number to be loaded).
      */
     public function canPrint(): bool
     {
-        return $this->status === 'issued'
-            && $this->unique_number !== null
-            && $this->print_count === 0;
+        return $this->isReadyForFirstPrint()
+            && $this->unique_number !== null;
     }
 }

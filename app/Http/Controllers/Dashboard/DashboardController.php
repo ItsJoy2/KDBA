@@ -191,6 +191,11 @@ class DashboardController extends Controller
                 ->get();
         }
 
+        $myTransactionTotal = (float) Transaction::query()
+            ->where('user_id', $user->id)
+            ->where('status', 'approved')
+            ->sum('amount');
+
         $invoicesQuery = Invoice::query();
 
         if (! $canViewAllInvoices) {
@@ -491,6 +496,7 @@ class DashboardController extends Controller
 
             'invoiceStats',
             'recentInvoices',
+            'myTransactionTotal',
 
             'transactionStats',
             'latestTransactions',

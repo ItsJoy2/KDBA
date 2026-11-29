@@ -1,370 +1,425 @@
-
 @extends('layouts.app')
 
 @section('title', 'My Vakalatnama Sticker Orders')
 
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <h3 class="mb-0">My Vakalatnama Sticker Orders</h3>
-    </div>
-</div>
-
-<div class="app-content">
-    <div class="container-fluid">
-
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show">
-                {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show">
-                <strong>Please fix the following errors:</strong>
-                <ul class="mb-0 mt-2">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">My Orders</h5>
-
-                <a href="{{ route('member.vakalatnama.create') }}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-plus-circle me-1"></i> New Order
-                </a>
-            </div>
-
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Order No.</th>
-                                <th>Quantity</th>
-                                <th>Total Amount</th>
-                                <th>Payment</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                                <th width="140" class="text-center">Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @forelse ($orders as $order)
-                                @php
-                                    $paymentClass = match ($order->payment_status) {
-                                        'paid' => 'success',
-                                        'pending' => 'info',
-                                        'rejected' => 'danger',
-                                        default => 'warning',
-                                    };
-
-                                    $paymentLabel = match ($order->payment_status) {
-                                        'pending' => 'Awaiting Verification',
-                                        default => ucfirst($order->payment_status ?? 'unpaid'),
-                                    };
-
-                                    // Payment can be submitted only when unpaid or rejected.
-                                    $canPay = in_array(
-                                        $order->payment_status,
-                                        ['unpaid', 'rejected'],
-                                        true
-                                    );
-
-                                    // All stickers must be ready and never printed.
-                                    $canPrint = $order->payment_status === 'paid'
-                                        && $order->stickers->isNotEmpty()
-                                        && $order->stickers->every(
-                                            fn ($sticker) =>
-                                                $sticker->status === 'ready'
-                                                && (int) $sticker->print_count === 0
-                                                && $sticker->printed_at === null
-                                        );
-                                @endphp
-
-                                <tr>
-                                    <td>{{ $order->order_number }}</td>
-
-                                    <td>{{ $order->quantity }}</td>
-
-                                    <td>
-                                        ৳{{ number_format((float) $order->total_amount, 2) }}
-                                    </td>
-
-                                    <td>
-                                        <span class="badge text-bg-{{ $paymentClass }}">
-                                            {{ $paymentLabel }}
-                                        </span>
-
-                                        @if ($order->payment_status === 'rejected' && $order->rejection_reason)
-                                            <div>
-                                                <small class="text-danger">
-                                                    {{ $order->rejection_reason }}
-                                                </small>
-                                            </div>
-                                        @endif
-                                    </td>
-
-                                    <td>{{ ucfirst($order->status) }}</td>
-
-                                    <td>{{ $order->created_at?->format('d M Y') }}</td>
-
-                                    <td>
-                                        <div class="d-flex justify-content-center gap-1">
-
-                                            {{-- View Order --}}
-                                            <a href="{{ route('member.vakalatnama.show', $order) }}"
-                                               class="btn btn-sm btn-outline-primary"
-                                               title="View Order">
-                                                <i class="bi bi-eye"></i>
-                                            </a>
-
-                                            {{-- Pay Now --}}
-                                            @if ($canPay)
-                                                <button
-                                                    type="button"
-                                                    class="btn btn-sm btn-outline-success js-open-sticker-payment"
-                                                    data-pay-url="{{ route('member.vakalatnama.payment', $order) }}"
-                                                    data-order-number="{{ $order->order_number }}"
-                                                    data-amount="{{ number_format((float) $order->total_amount, 2, '.', '') }}"
-                                                    title="Pay Now">
-                                                    <i class="bi bi-cash-coin"></i>
-                                                </button>
-                                            @endif
-
-                                            {{-- Print All Stickers --}}
-                                            @if ($canPrint)
-                                                <form action="{{ route('member.vakalatnama.print', $order) }}"
-                                                      method="POST"
-                                                      target="_blank"
-                                                      class="d-inline"
-                                                      onsubmit="return confirm('Print all {{ $order->quantity }} stickers for this order?');">
-                                                    @csrf
-
-                                                    <button type="submit"
-                                                            class="btn btn-sm btn-outline-dark"
-                                                            title="Print All Stickers">
-                                                        <i class="bi bi-printer"></i>
-                                                    </button>
-                                                </form>
-                                            @elseif ($order->payment_status === 'paid')
-                                                <button type="button"
-                                                        class="btn btn-sm btn-outline-secondary"
-                                                        disabled
-                                                        title="Already printed or not ready for printing">
-                                                    <i class="bi bi-printer-fill"></i>
-                                                </button>
-                                            @endif
-
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">
-                                        You have not placed any sticker orders yet.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+    {{-- App Content Header --}}
+    <div class="app-content-header">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-6">
+                    <h1 class="mb-0 fs-3">My Vakalatnama Sticker Orders</h1>
                 </div>
 
-                {{ $orders->links() }}
+                <div class="col-sm-6">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item">
+                                <a href="{{ route('dashboard') }}">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">
+                                Sticker Orders
+                            </li>
+                        </ol>
+                    </nav>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
+    {{-- App Content --}}
+    <div class="app-content">
+        <div class="container-fluid">
 
-{{-- =========================================================
-     MEMBER VAKALATNAMA STICKER PAYMENT MODAL
-========================================================= --}}
+            {{-- Global Feedback Messages --}}
+            @include('components.global-feedback')
 
-<div class="modal fade"
-     id="stickerPaymentModal"
-     tabindex="-1"
-     aria-labelledby="stickerPaymentModalLabel"
-     aria-hidden="true">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card mb-4">
 
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
+                        {{-- Card Header --}}
+                        <div class="card-header">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center">
 
-            <form action="#"
-                  method="POST"
-                  enctype="multipart/form-data"
-                  id="stickerPaymentForm">
+                                <h3 class="card-title mb-0">
+                                    My Orders
+                                </h3>
 
-                @csrf
+                                <a href="{{ route('member.vakalatnama.create') }}"
+                                   class="btn btn-sm btn-success">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Create Sticker
+                                </a>
 
-                <div class="modal-header">
-                    <div>
-                        <h5 class="modal-title mb-0" id="stickerPaymentModalLabel">
-                            <i class="bi bi-cash-coin me-1"></i>
-                            Pay for Sticker Order
-                        </h5>
-                        <small class="text-muted">
-                            Your payment will be verified before the stickers are issued.
-                        </small>
-                    </div>
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body">
-                    <div class="row g-3">
-
-                        <div class="col-md-6">
-                            <label class="form-label">Order Number</label>
-                            <input type="text"
-                                   id="sticker_order_number"
-                                   class="form-control"
-                                   readonly>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Total Amount</label>
-                            <div class="input-group">
-                                <span class="input-group-text">৳</span>
-                                <input type="number"
-                                       id="sticker_payment_amount"
-                                       class="form-control"
-                                       readonly>
                             </div>
                         </div>
 
-                        <div class="col-md-12">
-                            <label class="form-label">
-                                Payment Method
-                                <span class="text-danger">*</span>
-                            </label>
+                        {{-- Card Body --}}
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle m-0">
 
-                            <select name="payment_gateway_id"
-                                    id="sticker_payment_gateway"
-                                    class="form-select"
-                                    required>
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-3">Order</th>
+                                            <th>Quantity</th>
+                                            <th>Total Amount</th>
+                                            <th>Payment</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th class="text-end pe-3">Actions</th>
+                                        </tr>
+                                    </thead>
 
-                                <option value="">Select Payment Method</option>
+                                    <tbody>
+                                        @forelse ($orders as $order)
+                                            @php
+                                                $paymentClass = match ($order->payment_status) {
+                                                    'paid' => 'success',
+                                                    'pending' => 'info',
+                                                    'rejected' => 'danger',
+                                                    default => 'warning',
+                                                };
 
-                                @foreach ($paymentGateways as $gateway)
-                                    <option value="{{ $gateway->id }}"
-                                            data-type="{{ $gateway->type }}"
-                                            data-account="{{ $gateway->account_number }}"
-                                            data-instruction="{{ $gateway->instruction }}">
-                                        {{ $gateway->name }}
-                                        @if ($gateway->account_number)
-                                            - {{ $gateway->account_number }}
-                                        @endif
-                                    </option>
-                                @endforeach
-                            </select>
+                                                $paymentLabel = match ($order->payment_status) {
+                                                    'pending' => 'Awaiting Verification',
+                                                    default => ucfirst($order->payment_status ?? 'unpaid'),
+                                                };
 
-                            @if ($paymentGateways->isEmpty())
-                                <small class="text-danger">
-                                    No payment method is available right now.
-                                </small>
-                            @endif
+                                                // Payment can be submitted only when unpaid or rejected.
+                                                $canPay = in_array(
+                                                    $order->payment_status,
+                                                    ['unpaid', 'rejected'],
+                                                    true
+                                                );
 
-                            <div class="alert alert-info mt-2 mb-0 d-none"
-                                 id="stickerGatewayInstruction"></div>
+                                                // All stickers must be issued/ready and never printed.
+                                                $canPrint = $order->payment_status === 'paid'
+                                                    && $order->stickers->isNotEmpty()
+                                                    && $order->stickers->count() === (int) $order->quantity
+                                                    && $order->stickers->every(
+                                                        fn ($sticker) => $sticker->isReadyForFirstPrint()
+                                                    );
+                                            @endphp
+
+                                            <tr>
+
+                                                {{-- Order --}}
+                                                <td class="ps-3">
+                                                    <div class="fw-medium">
+                                                        {{ $order->order_number }}
+                                                    </div>
+
+                                                    <small class="text-body-secondary">
+                                                        {{ $order->stickers_count ?? 0 }} sticker(s)
+                                                    </small>
+                                                </td>
+
+                                                {{-- Quantity --}}
+                                                <td>
+                                                    {{ number_format((int) $order->quantity) }}
+                                                </td>
+
+                                                {{-- Total Amount --}}
+                                                <td class="fw-medium text-nowrap">
+                                                    ৳{{ number_format((float) $order->total_amount, 2) }}
+                                                </td>
+
+                                                {{-- Payment --}}
+                                                <td>
+                                                    <span class="badge text-bg-{{ $paymentClass }}">
+                                                        {{ $paymentLabel }}
+                                                    </span>
+
+                                                    @if ($order->payment_status === 'rejected' && $order->rejection_reason)
+                                                        <div class="small text-danger mt-1">
+                                                            {{ $order->rejection_reason }}
+                                                        </div>
+                                                    @endif
+                                                </td>
+
+                                                {{-- Order Status --}}
+                                                <td>
+                                                    {{ ucfirst(str_replace('_', ' ', $order->status)) }}
+                                                </td>
+
+                                                {{-- Date --}}
+                                                <td class="text-nowrap">
+                                                    <div>{{ $order->created_at?->format('d M Y') ?? '—' }}</div>
+
+                                                    <small class="text-body-secondary">
+                                                        {{ $order->created_at?->format('h:i A') ?? '' }}
+                                                    </small>
+                                                </td>
+
+                                                {{-- Actions --}}
+                                                <td class="text-end pe-3 align-middle">
+                                                    <div class="d-flex align-items-center justify-content-end gap-2 flex-nowrap"
+                                                         role="group"
+                                                         aria-label="Order actions">
+
+                                                        {{-- View --}}
+                                                        <a href="{{ route('member.vakalatnama.show', $order) }}"
+                                                           class="btn btn-sm btn-outline-primary member-action-btn"
+                                                           aria-label="View order {{ $order->order_number }}"
+                                                           title="View">
+                                                            <i class="bi bi-eye"></i>
+                                                        </a>
+
+                                                        {{-- Pay Now --}}
+                                                        @if ($canPay)
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-outline-success member-action-btn js-open-sticker-payment"
+                                                                    data-pay-url="{{ route('member.vakalatnama.payment', $order) }}"
+                                                                    data-order-number="{{ $order->order_number }}"
+                                                                    data-amount="{{ number_format((float) $order->total_amount, 2, '.', '') }}"
+                                                                    aria-label="Pay for order {{ $order->order_number }}"
+                                                                    title="Pay Now">
+                                                                <i class="bi bi-cash-coin"></i>
+                                                            </button>
+                                                        @endif
+
+                                                        {{-- Print All Stickers (first print only) --}}
+                                                        @if (auth()->user()->hasPermission('vakalatnama.print_own'))
+                                                            @if ($canPrint)
+                                                                <form action="{{ route('member.vakalatnama.print', $order) }}"
+                                                                      method="POST"
+                                                                      target="_blank"
+                                                                      class="d-inline-flex m-0 js-sticker-print-form"
+                                                                      data-confirm="Print all {{ $order->quantity }} sticker(s)? This can only be done once.">
+                                                                    @csrf
+
+                                                                    <button type="submit"
+                                                                            class="btn btn-sm btn-outline-dark member-action-btn"
+                                                                            aria-label="Print stickers for order {{ $order->order_number }}"
+                                                                            title="Print All {{ $order->quantity }} Sticker(s)">
+                                                                        <i class="bi bi-printer"></i>
+                                                                    </button>
+                                                                </form>
+                                                            @elseif ($order->payment_status === 'paid')
+                                                                <button type="button"
+                                                                        class="btn btn-sm btn-outline-secondary member-action-btn"
+                                                                        disabled
+                                                                        title="Already printed or not ready for printing">
+                                                                    <i class="bi bi-printer-fill"></i>
+                                                                </button>
+                                                            @endif
+                                                        @endif
+
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="7" class="text-center py-5">
+                                                    <i class="bi bi-receipt fs-2 d-block mb-2 text-body-secondary"></i>
+
+                                                    <div class="fw-medium">
+                                                        No sticker orders found
+                                                    </div>
+
+                                                    <small class="text-body-secondary">
+                                                        You have not placed any sticker orders yet.
+                                                    </small>
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+
+                                </table>
+                            </div>
                         </div>
 
-                        <div class="col-md-6" id="stickerSenderField">
-                            <label class="form-label">
-                                Sender Mobile / Account
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text"
-                                   name="sender_mobile"
-                                   id="sticker_sender_mobile"
-                                   class="form-control"
-                                   maxlength="30"
-                                   placeholder="Enter sender mobile or account"
-                                   required>
-                        </div>
-
-                        <div class="col-md-6" id="stickerTrxField">
-                            <label class="form-label">
-                                Transaction ID
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text"
-                                   name="trx_id"
-                                   id="sticker_trx_id"
-                                   class="form-control"
-                                   minlength="4"
-                                   maxlength="100"
-                                   pattern="[A-Za-z0-9_-]+"
-                                   placeholder="Enter transaction ID"
-                                   required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Payment Receipt</label>
-
-                            <input type="file"
-                                   name="receipt"
-                                   class="form-control"
-                                   accept=".jpg,.jpeg,.png,.pdf">
-
-                            <small class="text-muted">
-                                JPG, JPEG, PNG or PDF. Maximum 5 MB.
-                            </small>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Remarks</label>
-
-                            <textarea name="remarks"
-                                      class="form-control"
-                                      rows="2"
-                                      maxlength="1000"
-                                      placeholder="Optional"></textarea>
-                        </div>
+                        {{-- Reusable Pagination --}}
+                        @include('layouts.partials.__pagination', [
+                            'items' => $orders,
+                            'label' => 'orders',
+                        ])
 
                     </div>
                 </div>
+            </div>
 
-                <div class="modal-footer">
-                    <button type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i>
-                        Cancel
-                    </button>
-
-                    <button type="submit"
-                            class="btn btn-success"
-                            id="submitStickerPayment"
-                            @disabled($paymentGateways->isEmpty())>
-                        <i class="bi bi-check-circle me-1"></i>
-                        Submit Payment
-                    </button>
-                </div>
-
-            </form>
         </div>
     </div>
-</div>
+
+
+    {{-- =========================================================
+         MEMBER VAKALATNAMA STICKER PAYMENT MODAL
+    ========================================================= --}}
+
+    <div class="modal fade"
+         id="stickerPaymentModal"
+         tabindex="-1"
+         aria-labelledby="stickerPaymentModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <form action="#"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      id="stickerPaymentForm">
+
+                    @csrf
+
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title mb-0" id="stickerPaymentModalLabel">
+                                <i class="bi bi-cash-coin me-1"></i>
+                                Pay for Sticker Order
+                            </h5>
+                            <small class="text-muted">
+                                Your payment will be verified before the stickers are issued.
+                            </small>
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Order Number</label>
+                                <input type="text"
+                                       id="sticker_order_number"
+                                       class="form-control"
+                                       readonly>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Total Amount</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">৳</span>
+                                    <input type="number"
+                                           id="sticker_payment_amount"
+                                           class="form-control"
+                                           readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">
+                                    Payment Method
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="payment_gateway_id"
+                                        id="sticker_payment_gateway"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">Select Payment Method</option>
+
+                                    @foreach ($paymentGateways as $gateway)
+                                        <option value="{{ $gateway->id }}"
+                                                data-type="{{ $gateway->type }}"
+                                                data-account="{{ $gateway->account_number }}"
+                                                data-instruction="{{ $gateway->instruction }}">
+                                            {{ $gateway->name }}
+                                            @if ($gateway->account_number)
+                                                - {{ $gateway->account_number }}
+                                            @endif
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                @if ($paymentGateways->isEmpty())
+                                    <small class="text-danger">
+                                        No payment method is available right now.
+                                    </small>
+                                @endif
+
+                                <div class="alert alert-info mt-2 mb-0 d-none"
+                                     id="stickerGatewayInstruction"></div>
+                            </div>
+
+                            <div class="col-md-6" id="stickerSenderField">
+                                <label class="form-label">
+                                    Sender Mobile / Account
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                       name="sender_mobile"
+                                       id="sticker_sender_mobile"
+                                       class="form-control"
+                                       maxlength="30"
+                                       placeholder="Enter sender mobile or account"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6" id="stickerTrxField">
+                                <label class="form-label">
+                                    Transaction ID
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                       name="trx_id"
+                                       id="sticker_trx_id"
+                                       class="form-control"
+                                       minlength="4"
+                                       maxlength="100"
+                                       pattern="[A-Za-z0-9_-]+"
+                                       placeholder="Enter transaction ID"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Payment Receipt</label>
+
+                                <input type="file"
+                                       name="receipt"
+                                       class="form-control"
+                                       accept=".jpg,.jpeg,.png,.pdf">
+
+                                <small class="text-muted">
+                                    JPG, JPEG, PNG or PDF. Maximum 5 MB.
+                                </small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Remarks</label>
+
+                                <textarea name="remarks"
+                                          class="form-control"
+                                          rows="2"
+                                          maxlength="1000"
+                                          placeholder="Optional"></textarea>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-success"
+                                id="submitStickerPayment"
+                                @disabled($paymentGateways->isEmpty())>
+                            <i class="bi bi-check-circle me-1"></i>
+                            Submit Payment
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection
 
 
@@ -372,6 +427,34 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
+    /* ---------------------------------------------------------
+     | Print forms: confirm once, then lock the button
+     | (first print only - prevents double click / double print)
+     --------------------------------------------------------- */
+    document.querySelectorAll('.js-sticker-print-form').forEach(function (printForm) {
+        printForm.addEventListener('submit', function (event) {
+            const message = printForm.dataset.confirm;
+
+            if (message && !window.confirm(message)) {
+                event.preventDefault();
+                return;
+            }
+
+            const btn = printForm.querySelector('button[type="submit"]');
+
+            // Small delay so the submit goes through before disabling.
+            setTimeout(function () {
+                btn.disabled = true;
+                btn.title = 'Already printed';
+                btn.className = 'btn btn-sm btn-outline-secondary member-action-btn';
+                btn.innerHTML = '<i class="bi bi-printer-fill"></i>';
+            }, 50);
+        });
+    });
+
+    /* ---------------------------------------------------------
+     | Payment modal
+     --------------------------------------------------------- */
     const modalElement = document.getElementById('stickerPaymentModal');
     const form = document.getElementById('stickerPaymentForm');
 

@@ -302,15 +302,6 @@ Route::middleware(['auth', 'active.user', 'two-factor.complete', 'session.harden
                 Route::get('/create', [VakalatnamaOrderController::class,'adminCreate',])->name('create');
                 Route::post('/', [ VakalatnamaOrderController::class, 'adminStore',])->name('store');
             });
-             Route::middleware('permission:vakalatnama.print') ->group(function () {
-                Route::post('/stickers/{sticker}/print', [VakalatnamaPrintController::class,'print',])->whereNumber('sticker')->name('print');
-            });
-            Route::middleware('permission:vakalatnama.reprint') ->group(function () {
-                Route::post('/stickers/{sticker}/reprint', [ VakalatnamaPrintController::class, 'reprint',])->whereNumber('sticker')->name('reprint');
-            });
-            Route::middleware('permission:vakalatnama.view')->group(function () {
-                Route::get('/stickers/{sticker}/print-history', [VakalatnamaPrintController::class, 'history', ])->whereNumber('sticker')->name('print-history');
-            });
             Route::middleware('permission:vakalatnama.pay')->group(function () {
                 Route::post('/{order}/payment', [VakalatnamaOrderController::class,'adminPay',])->whereNumber('order')->name('pay');
             });
@@ -318,7 +309,7 @@ Route::middleware(['auth', 'active.user', 'two-factor.complete', 'session.harden
                 Route::get('/', [VakalatnamaOrderController::class,'adminIndex',])->name('index');
                 Route::get('/{order}', [VakalatnamaOrderController::class,'adminShow',])->whereNumber('order')->name('show');
             });
-        });
+            Route::post('/orders/{order}/print',[VakalatnamaOrderController::class, 'adminPrint'])->middleware('permission:vakalatnama.print')->name('print');});
 
     });
 
@@ -333,7 +324,10 @@ Route::middleware(['auth', 'active.user', 'two-factor.complete', 'session.harden
             Route::post('/',[VakalatnamaOrderController::class, 'memberStore'])->name('store');
             Route::get('/{order}',[VakalatnamaOrderController::class, 'memberShow'])->whereNumber('order')->name('show');
             Route::post('/{order}/payment', [VakalatnamaOrderController::class, 'memberPay'])->whereNumber('order')->name('payment');
+
+        Route::post('/{order}/print', [VakalatnamaOrderController::class, 'memberPrint'])->whereNumber('order')->middleware('permission:vakalatnama.print_own')->name('print'); 
         });
+
     });
 
     Route::middleware(['permission:transactions.view_own'])->prefix('member')->name('member.')->group(function () {

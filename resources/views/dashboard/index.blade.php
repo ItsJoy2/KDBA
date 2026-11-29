@@ -199,51 +199,73 @@
         </div>
     @endif
 
-    {{-- =====================================================
-        INVOICE STATISTICS
-    ====================================================== --}}
-    @if($canViewInvoices)
-        <div class="row">
+{{-- =====================================================
+    INVOICE STATISTICS
+====================================================== --}}
+@if($canViewInvoices)
+    <div class="row">
 
-            {{-- Total Invoice --}}
+        {{-- My Total Transactions (members only, own transactions) --}}
+        @unless($canViewAllInvoices)
             <div class="col-xl-3 col-md-6 mb-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
                             <div>
-                                <p class="text-muted mb-1">Total Invoice Amount</p>
-                                <h4 class="fw-bold mb-0">
-                                    ৳{{ number_format($invoiceStats['amount'], 2) }}
+                                <p class="text-muted mb-1">My Total Transactions</p>
+                                <h4 class="fw-bold text-primary mb-0">
+                                    ৳{{ number_format($myTransactionTotal, 2) }}
                                 </h4>
                             </div>
                             <div class="text-primary fs-3">
-                                <i class="bi bi-receipt"></i>
+                                <i class="bi bi-wallet2"></i>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+        @endunless
 
-            {{-- Paid Amount --}}
-            <div class="col-xl-3 col-md-6 mb-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <p class="text-muted mb-1">Paid Amount</p>
-                                <h4 class="fw-bold text-success mb-0">
-                                    ৳{{ number_format($invoiceStats['paid'], 2) }}
-                                </h4>
-                            </div>
-                            <div class="text-success fs-3">
-                                <i class="bi bi-check-circle"></i>
-                            </div>
+        {{-- Total Invoice --}}
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Total Invoice Amount</p>
+                            <h4 class="fw-bold mb-0">
+                                ৳{{ number_format($invoiceStats['amount'], 2) }}
+                            </h4>
+                        </div>
+                        <div class="text-primary fs-3">
+                            <i class="bi bi-receipt"></i>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            {{-- Pending Amount --}}
+        {{-- Paid Amount --}}
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Paid Amount</p>
+                            <h4 class="fw-bold text-success mb-0">
+                                ৳{{ number_format($invoiceStats['paid'], 2) }}
+                            </h4>
+                        </div>
+                        <div class="text-success fs-3">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Pending Invoice count (admins only) --}}
+        @if($canViewAllInvoices)
             <div class="col-xl-3 col-md-6 mb-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
@@ -251,7 +273,7 @@
                             <div>
                                 <p class="text-muted mb-1">Pending Invoice</p>
                                 <h4 class="fw-bold text-warning mb-0">
-                                    {{$invoiceStats['pending_count'] }}
+                                    {{ $invoiceStats['pending_count'] }}
                                 </h4>
                             </div>
                             <div class="text-warning fs-3">
@@ -261,28 +283,29 @@
                     </div>
                 </div>
             </div>
+        @endif
 
-            {{-- Due Amount --}}
-            <div class="col-xl-3 col-md-6 mb-3">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <p class="text-muted mb-1">Total Pending Amount</p>
-                                <h4 class="fw-bold text-danger mb-0">
-                                    ৳{{ number_format($invoiceStats['due'], 2) }}
-                                </h4>
-                            </div>
-                            <div class="text-danger fs-3">
-                                <i class="bi bi-exclamation-circle"></i>
-                            </div>
+        {{-- Total Pending Amount --}}
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Total Pending Amount</p>
+                            <h4 class="fw-bold text-danger mb-0">
+                                ৳{{ number_format($invoiceStats['due'], 2) }}
+                            </h4>
+                        </div>
+                        <div class="text-danger fs-3">
+                            <i class="bi bi-exclamation-circle"></i>
                         </div>
                     </div>
                 </div>
             </div>
-
         </div>
-    @endif
+
+    </div>
+@endif
 
     {{-- =====================================================
         TRANSACTION STATISTICS

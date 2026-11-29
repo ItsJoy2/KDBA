@@ -16,15 +16,15 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
             $table->string('record_number', 50)->unique();
             $table->string('unique_number', 20)->nullable()->unique();
-            $table->enum('status', ['pending','issued','revoked',])->default('pending');
+            $table->string('status', 30)->default('issued');
             $table->unsignedInteger('print_count')->default(0);
             $table->timestamp('printed_at')->nullable();
             $table->foreignId('printed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('last_printed_at')->nullable();
             $table->foreignId('last_printed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->index(['order_id', 'status'], 'vs_stickers_order_status_idx' );
-            $table->index( ['user_id', 'status'],  'vs_stickers_user_status_idx');
+            $table->index(['order_id', 'status'], 'vs_stickers_order_status_idx');
+            $table->index(['user_id', 'status'], 'vs_stickers_user_status_idx');
             $table->index(['status', 'printed_at'], 'vs_stickers_status_printed_idx');
         });
 
