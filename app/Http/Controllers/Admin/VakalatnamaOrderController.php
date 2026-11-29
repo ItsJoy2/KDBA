@@ -375,15 +375,7 @@ public function adminShow(
             ->get(['id', 'name', 'type', 'account_number', 'instruction']);
     }
 
-    /**
-     * Print every sticker of the order in ONE action.
-     *
-     * - Order must be paid.
-     * - Every ordered sticker must be issued and never printed.
-     * - Each sticker is permanently marked as printed (print_count = 1)
-     *   and an individual print log is written for it.
-     * - Row locks prevent double printing from double clicks / two tabs.
-     */
+
     protected function printOrderStickers(
         VakalatnamaStickerOrder $order,
         User $user

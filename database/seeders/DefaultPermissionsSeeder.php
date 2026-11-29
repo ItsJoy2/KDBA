@@ -330,7 +330,8 @@ class DefaultPermissionsSeeder extends Seeder
             $memberPermissionSlugs = [
                 'products.buy',
                 'orders.view', 
-                'orders.view_own'
+                'orders.view_own',
+                'transactions.view_own',
             ];
 
             $memberPermissionIds = DB::table('permissions')

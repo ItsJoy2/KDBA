@@ -47,75 +47,153 @@
     </div>
 @endif
 
-{{-- Delete Confirmation Modal --}}
-<div class="modal fade" id="deleteConfirmModal" tabindex="-1"
-     aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+
+{{-- =========================================================
+     GLOBAL CONFIRMATION MODAL
+========================================================= --}}
+
+<div class="modal fade"
+     id="globalConfirmModal"
+     tabindex="-1"
+     aria-labelledby="globalConfirmModalLabel"
+     aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered modal-sm">
+
         <div class="modal-content border-0 shadow rounded-4">
 
             <div class="modal-body text-center p-4">
-                <div class="text-danger mb-3">
-                    <i class="bi bi-trash3-fill display-3"></i>
+
+                <div class="mb-3" id="globalConfirmIcon">
+                    <i class="bi bi-exclamation-circle-fill text-warning display-3"></i>
                 </div>
 
-                <h5 class="fw-bold" id="deleteConfirmModalLabel">
+                <h5 class="fw-bold" id="globalConfirmModalLabel">
                     Are you sure?
                 </h5>
 
-                <p class="text-muted small mb-4" id="deleteConfirmMessage">
-                    Do you really want to delete this record?
-                    This action cannot be undone.
+                <p class="text-muted small mb-4"
+                   id="globalConfirmMessage">
+                    Do you want to continue this action?
                 </p>
 
                 <div class="d-flex justify-content-center gap-2">
-                    <button type="button" class="btn btn-light border"
+
+                    <button type="button"
+                            class="btn btn-light border"
                             data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>
                         Cancel
                     </button>
 
-                    <button type="button" class="btn btn-danger"
-                            id="confirmDeleteBtn">
-                        <i class="bi bi-trash3 me-1"></i> Yes, Delete
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="globalConfirmBtn">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Yes, Continue
                     </button>
+
                 </div>
+
             </div>
 
         </div>
+
     </div>
 </div>
 
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Auto-dismiss alerts after 5 seconds.
+
+    /* ---------------------------------------------------------
+     | AUTO DISMISS ALERTS
+     --------------------------------------------------------- */
+
     document.querySelectorAll('.alert-dismissible').forEach(function (alert) {
+
         setTimeout(function () {
-            if (alert.isConnected) {
+
+            if (alert.isConnected && window.bootstrap) {
                 bootstrap.Alert.getOrCreateInstance(alert).close();
             }
+
         }, 5000);
+
     });
 
-    const modalElement = document.getElementById('deleteConfirmModal');
-    const confirmBtn = document.getElementById('confirmDeleteBtn');
-    const messageElement = document.getElementById('deleteConfirmMessage');
+
+    /* ---------------------------------------------------------
+     | GLOBAL CONFIRMATION SYSTEM
+     |
+     | Supported:
+     | js-confirm
+     | js-delete-confirm (backward compatible)
+     |
+     --------------------------------------------------------- */
+
+    const modalElement = document.getElementById('globalConfirmModal');
+    const confirmBtn = document.getElementById('globalConfirmBtn');
+    const messageElement = document.getElementById('globalConfirmMessage');
+    const titleElement = document.getElementById('globalConfirmModalLabel');
+    const iconElement = document.getElementById('globalConfirmIcon');
 
     if (!modalElement || !confirmBtn || !window.bootstrap) {
         return;
     }
 
     const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
     let currentForm = null;
     let submitting = false;
 
-    // Open modal when a delete form is submitted.
+
+    /* ---------------------------------------------------------
+     | RESET MODAL
+     --------------------------------------------------------- */
+
+    function resetConfirmation() {
+
+        currentForm = null;
+        submitting = false;
+
+        confirmBtn.disabled = false;
+
+        confirmBtn.className = 'btn btn-primary';
+
+        confirmBtn.innerHTML =
+            '<i class="bi bi-check-circle me-1"></i> Yes, Continue';
+
+        titleElement.textContent = 'Are you sure?';
+
+        iconElement.innerHTML =
+            '<i class="bi bi-exclamation-circle-fill text-warning display-3"></i>';
+
+    }
+
+
+    /* ---------------------------------------------------------
+     | INTERCEPT CONFIRMATION FORMS
+     --------------------------------------------------------- */
+
     document.addEventListener('submit', function (event) {
+
         const form = event.target;
 
-        if (!form.matches('form.js-delete-confirm')) {
+        if (!(form instanceof HTMLFormElement)) {
             return;
         }
 
+        // Delete forms retain their existing class.
+        // All other forms can use js-confirm.
+        const needsConfirmation =
+            form.matches('form.js-confirm, form.js-delete-confirm');
+
+        if (!needsConfirmation) {
+            return;
+        }
+
+        // Allow the confirmed form to submit normally.
         if (form.dataset.confirmed === 'true') {
             delete form.dataset.confirmed;
             return;
@@ -127,53 +205,108 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // Validate before showing confirmation.
+        if (!form.reportValidity()) {
+            return;
+        }
+
         currentForm = form;
 
+        // Custom title.
+        titleElement.textContent =
+            form.dataset.confirmTitle || 'Are you sure?';
+
+        // Custom confirmation message.
         messageElement.textContent =
+            form.dataset.confirm ||
             form.dataset.deleteMessage ||
-            'Do you really want to delete this record? This action cannot be undone.';
+            'Do you want to continue this action?';
+
+        // Custom button label.
+        const buttonLabel =
+            form.dataset.confirmButton || 'Yes, Continue';
+
+        // Custom button color.
+        const buttonColor =
+            form.dataset.confirmColor || 'primary';
+
+        confirmBtn.className = 'btn btn-' + buttonColor;
+
+        confirmBtn.innerHTML =
+            '<i class="bi bi-check-circle me-1"></i> ' +
+            buttonLabel;
+
+        // Custom icon.
+        const icon =
+            form.dataset.confirmIcon ||
+            'bi-exclamation-circle-fill';
+
+        const iconColor =
+            form.dataset.confirmIconColor ||
+            'text-warning';
+
+        iconElement.innerHTML =
+            '<i class="bi ' + icon + ' ' +
+            iconColor + ' display-3"></i>';
 
         modal.show();
+
     });
 
-    // Confirm deletion.
+
+    /* ---------------------------------------------------------
+     | CONFIRM ACTION
+     --------------------------------------------------------- */
+
     confirmBtn.addEventListener('click', function () {
+
         if (!currentForm || submitting) {
             return;
         }
 
+        // Final validation.
         if (!currentForm.reportValidity()) {
             return;
         }
 
         submitting = true;
+
         confirmBtn.disabled = true;
+
         confirmBtn.innerHTML =
-            '<span class="spinner-border spinner-border-sm me-2"></span>Deleting...';
+            '<span class="spinner-border spinner-border-sm me-2"></span>' +
+            'Processing...';
 
         currentForm.dataset.confirmed = 'true';
 
-        // Submit original form with CSRF and DELETE method.
+        // Submit original form.
         currentForm.requestSubmit();
+
     });
 
-    // Reset state when the modal is cancelled.
+
+    /* ---------------------------------------------------------
+     | MODAL CLOSED
+     --------------------------------------------------------- */
+
     modalElement.addEventListener('hidden.bs.modal', function () {
+
         if (!submitting) {
-            currentForm = null;
-            confirmBtn.disabled = false;
-            confirmBtn.innerHTML =
-                '<i class="bi bi-trash3 me-1"></i> Yes, Delete';
+            resetConfirmation();
         }
+
     });
 
-    // Reset after browser restores a page from its cache.
+
+    /* ---------------------------------------------------------
+     | BROWSER BACK / CACHE RESTORE
+     --------------------------------------------------------- */
+
     window.addEventListener('pageshow', function () {
-        currentForm = null;
-        submitting = false;
-        confirmBtn.disabled = false;
-        confirmBtn.innerHTML =
-            '<i class="bi bi-trash3 me-1"></i> Yes, Delete';
+
+        resetConfirmation();
+
     });
+
 });
 </script>

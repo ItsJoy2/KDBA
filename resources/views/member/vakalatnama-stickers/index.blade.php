@@ -83,14 +83,14 @@
                                                 };
 
                                                 $paymentLabel = match ($order->payment_status) {
-                                                    'pending' => 'Awaiting Verification',
+                                                    'processing' => 'Awaiting Verification',
                                                     default => ucfirst($order->payment_status ?? 'unpaid'),
                                                 };
 
                                                 // Payment can be submitted only when unpaid or rejected.
                                                 $canPay = in_array(
                                                     $order->payment_status,
-                                                    ['unpaid', 'rejected'],
+                                                    ['pending', 'rejected'],
                                                     true
                                                 );
 
@@ -184,26 +184,40 @@
                                                         @if (auth()->user()->hasPermission('vakalatnama.print_own'))
                                                             @if ($canPrint)
                                                                 <form action="{{ route('member.vakalatnama.print', $order) }}"
-                                                                      method="POST"
-                                                                      target="_blank"
-                                                                      class="d-inline-flex m-0 js-sticker-print-form"
-                                                                      data-confirm="Print all {{ $order->quantity }} sticker(s)? This can only be done once.">
+                                                                    method="POST"
+                                                                    target="_blank"
+                                                                    class="d-inline-flex m-0 js-confirm"
+                                                                    data-confirm="Print all {{ $order->quantity }} sticker(s)? This can only be done once."
+                                                                    data-confirm-title="Confirm Sticker Printing"
+                                                                    data-confirm-button="Yes, Print"
+                                                                    data-confirm-color="info"
+                                                                    data-confirm-icon="bi-printer-fill"
+                                                                    data-confirm-icon-color="text-info">
+
                                                                     @csrf
 
                                                                     <button type="submit"
                                                                             class="btn btn-sm btn-outline-dark member-action-btn"
                                                                             aria-label="Print stickers for order {{ $order->order_number }}"
                                                                             title="Print All {{ $order->quantity }} Sticker(s)">
+
                                                                         <i class="bi bi-printer"></i>
+
                                                                     </button>
+
                                                                 </form>
+
                                                             @elseif ($order->payment_status === 'paid')
+
                                                                 <button type="button"
                                                                         class="btn btn-sm btn-outline-secondary member-action-btn"
                                                                         disabled
                                                                         title="Already printed or not ready for printing">
+
                                                                     <i class="bi bi-printer-fill"></i>
+
                                                                 </button>
+
                                                             @endif
                                                         @endif
 
@@ -426,31 +440,6 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
-    /* ---------------------------------------------------------
-     | Print forms: confirm once, then lock the button
-     | (first print only - prevents double click / double print)
-     --------------------------------------------------------- */
-    document.querySelectorAll('.js-sticker-print-form').forEach(function (printForm) {
-        printForm.addEventListener('submit', function (event) {
-            const message = printForm.dataset.confirm;
-
-            if (message && !window.confirm(message)) {
-                event.preventDefault();
-                return;
-            }
-
-            const btn = printForm.querySelector('button[type="submit"]');
-
-            // Small delay so the submit goes through before disabling.
-            setTimeout(function () {
-                btn.disabled = true;
-                btn.title = 'Already printed';
-                btn.className = 'btn btn-sm btn-outline-secondary member-action-btn';
-                btn.innerHTML = '<i class="bi bi-printer-fill"></i>';
-            }, 50);
-        });
-    });
 
     /* ---------------------------------------------------------
      | Payment modal

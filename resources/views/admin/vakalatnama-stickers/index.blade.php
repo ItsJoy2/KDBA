@@ -295,24 +295,34 @@
                                                         @if (auth()->user()->hasPermission('vakalatnama.print'))
                                                             @if ($canPrint)
                                                                 <form action="{{ route('admin.vakalatnama.print', $order) }}"
-                                                                      method="POST"
-                                                                      target="_blank"
-                                                                      class="d-inline-flex m-0 js-sticker-print-form"
-                                                                      data-confirm="Print all {{ $order->quantity }} sticker(s)? This can only be done once.">
+                                                                    method="POST"
+                                                                    target="_blank"
+                                                                    class="d-inline-flex m-0 js-confirm"
+                                                                    data-confirm="Print all {{ $order->quantity }} sticker(s)? This can only be done once."
+                                                                    data-confirm-title="Confirm Sticker Printing"
+                                                                    data-confirm-button="Yes, Print"
+                                                                    data-confirm-color="info"
+                                                                    data-confirm-icon="bi-printer-fill"
+                                                                    data-confirm-icon-color="text-info">
+
                                                                     @csrf
 
                                                                     <button type="submit"
                                                                             class="btn btn-sm btn-outline-dark member-action-btn"
                                                                             aria-label="Print stickers for order {{ $order->order_number }}"
                                                                             title="Print All {{ $order->quantity }} Sticker(s)">
+
                                                                         <i class="bi bi-printer"></i>
+
                                                                     </button>
                                                                 </form>
+
                                                             @elseif ($order->payment_status === 'paid')
                                                                 <button type="button"
                                                                         class="btn btn-sm btn-outline-secondary member-action-btn"
                                                                         disabled
                                                                         title="Already printed or not ready for printing">
+
                                                                     <i class="bi bi-printer-fill"></i>
                                                                 </button>
                                                             @endif
