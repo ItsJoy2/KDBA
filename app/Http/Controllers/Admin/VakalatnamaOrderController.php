@@ -90,14 +90,20 @@ class VakalatnamaOrderController extends Controller
             ->where('approval_status', 'approved')
             ->where('member_status', 'member')
             ->orderBy('full_name')
-            ->get(['id', 'full_name', 'membership_number', 'mobile']);
+            ->get([
+                'id',
+                'full_name',
+                'email',
+                'membership_number',
+                'mobile',
+            ]);
 
         $unitPrice = $this->stickerService->getUnitPrice();
 
-        return view(
-            'admin.vakalatnama-stickers.create',
-            compact('members', 'unitPrice')
-        );
+        return view('admin.vakalatnama-stickers.create', compact(
+            'members',
+            'unitPrice'
+        ));
     }
 
     public function adminStore(

@@ -1,16 +1,21 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Vakalatnama;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateVakalatnamaStickerSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasPermission(
-            'vakalatnama-sticker-settings'
-        ) ?? false;
+        $user = $this->user();
+
+        return $user !== null
+            && (
+                $user->hasPermission('vakalatnama.settings')
+                || $user->hasPermission('settings.manage')
+            );
     }
 
     public function rules(): array
@@ -19,14 +24,14 @@ class UpdateVakalatnamaStickerSettingsRequest extends FormRequest
             'price' => [
                 'required',
                 'numeric',
-                'gt:0',
-                'max:1000000',
+                'min:0.01',
+                'max:9999999999.99',
                 'decimal:0,2',
             ],
 
             'enabled' => [
                 'required',
-                'boolean',
+                Rule::in(['0', '1', 0, 1, true, false]),
             ],
         ];
     }
@@ -34,10 +39,9 @@ class UpdateVakalatnamaStickerSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'price.required' => 'Sticker price is required.',
-            'price.numeric' => 'Sticker price must be numeric.',
-            'price.gt' => 'Sticker price must be greater than zero.',
-            'enabled.required' => 'Please select sticker availability.',
+            'price.required' => 'Sticker unit price is required.',
+            'price.min' => 'Sticker price must be greater than zero.',
+            'enabled.required' => 'Please specify whether stickers are enabled.',
         ];
     }
 }

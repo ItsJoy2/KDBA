@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Membership Invoices')
@@ -81,9 +82,7 @@
                                 </td>
 
                                 <td>
-                                    <strong>
-                                        {{ $invoice->invoice_number }}
-                                    </strong>
+                                    <strong>{{ $invoice->invoice_number }}</strong>
                                 </td>
 
                                 <td>
@@ -129,7 +128,7 @@
                                 <td>
                                     <div class="d-flex gap-1">
 
-                                        {{-- View Invoice Items --}}
+                                        {{-- View Invoice --}}
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-outline-primary"
@@ -140,23 +139,26 @@
                                             <i class="bi bi-eye"></i>
                                         </button>
 
+                                        {{-- Record Payment --}}
                                         @if(in_array($invoice->status, ['pending', 'overdue'], true))
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-success js-open-invoice-payment"
-                                                    data-invoice-id="{{ $invoice->id }}"
-                                                    data-invoice-number="{{ $invoice->invoice_number }}"
-                                                    data-user-name="{{ $invoice->user->full_name ?? 'N/A' }}"
-                                                    data-amount="{{ number_format((float) $invoice->amount, 2, '.', '') }}"
-                                                    title="Record Payment">
-
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-success js-open-invoice-payment"
+                                                data-invoice-id="{{ $invoice->id }}"
+                                                data-invoice-number="{{ $invoice->invoice_number }}"
+                                                data-user-name="{{ $invoice->user->full_name ?? 'N/A' }}"
+                                                data-amount="{{ number_format((float) $invoice->amount, 2, '.', '') }}"
+                                                title="Record Payment"
+                                            >
                                                 <i class="bi bi-cash-coin"></i>
                                             </button>
                                         @endif
 
+                                        {{-- Print Invoice --}}
                                         <a href="{{ route('admin.invoices.print', $invoice->id) }}"
-                                            target="_blank"
-                                            class="btn btn-sm btn-outline-danger"
-                                            title="Print Invoice">
+                                           target="_blank"
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Print Invoice">
 
                                             <i class="bi bi-file-earmark-pdf"></i>
                                         </a>
@@ -187,14 +189,14 @@
         @endif
     </div>
 
-    {{-- Invoice View Modals --}}
-    {{-- @foreach($invoices as $invoice)
+    {{-- IMPORTANT: Each invoice gets its own unique view modal --}}
+    @foreach($invoices as $invoice)
         @include('admin.invoices.partials.__view-modal', [
             'invoice' => $invoice
         ])
-    @endforeach --}}
+    @endforeach
 
-
+</div>
 
 {{-- Admin Invoice Payment Modal --}}
 <div class="modal fade"
@@ -238,8 +240,7 @@
                             <input type="text"
                                    id="payment_invoice_number"
                                    class="form-control"
-                                   readonly
-                                   disabled>
+                                   readonly>
                         </div>
 
                         {{-- Member Name --}}
@@ -248,8 +249,7 @@
                             <input type="text"
                                    id="payment_user_name"
                                    class="form-control"
-                                   readonly
-                                   disabled>
+                                   readonly>
                         </div>
 
                         {{-- Amount --}}
@@ -301,7 +301,7 @@
                             @endif
                         </div>
 
-                        {{-- Sender Mobile / Account --}}
+                        {{-- Sender Mobile --}}
                         <div class="col-md-6" id="senderMobileField">
                             <label class="form-label">
                                 Sender Mobile / Account
@@ -392,139 +392,132 @@
         </div>
     </div>
 </div>
-
-
-
-</div>
 @endsection
 
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', function () {
 
-    document.addEventListener('DOMContentLoaded', function () {
-        const modalElement = document.getElementById('invoicePaymentModal');
-        const form = document.getElementById('invoicePaymentForm');
+    const modalElement = document.getElementById('invoicePaymentModal');
+    const form = document.getElementById('invoicePaymentForm');
 
-        if (!modalElement || !form) {
+    if (!modalElement || !form) {
+        return;
+    }
+
+    if (typeof bootstrap === 'undefined') {
+        console.error('Bootstrap JavaScript is not loaded.');
+        return;
+    }
+
+    const paymentModal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+    const invoiceIdInput = document.getElementById('payment_invoice_id');
+    const invoiceNumberInput = document.getElementById('payment_invoice_number');
+    const userNameInput = document.getElementById('payment_user_name');
+    const amountInput = document.getElementById('payment_amount');
+
+    const gatewayInput = document.getElementById('payment_gateway_id');
+    const statusInput = document.getElementById('payment_status');
+
+    const senderMobileField = document.getElementById('senderMobileField');
+    const trxIdField = document.getElementById('trxIdField');
+
+    const senderMobileInput = document.getElementById('payment_sender_mobile');
+    const trxIdInput = document.getElementById('payment_trx_id');
+
+    const submitButton = document.getElementById('submitInvoicePayment');
+
+    const initialSubmitDisabled = {{ $paymentGateways->isEmpty() ? 'true' : 'false' }};
+
+    /**
+     * Show/hide sender and transaction fields for Cash gateway.
+     */
+    function toggleCashFields() {
+        const selectedOption = gatewayInput.options[gatewayInput.selectedIndex];
+        const isCash = selectedOption?.dataset.type === 'cash';
+
+        senderMobileField.classList.toggle('d-none', isCash);
+        trxIdField.classList.toggle('d-none', isCash);
+
+        senderMobileInput.required = !isCash;
+        trxIdInput.required = !isCash;
+
+        senderMobileInput.disabled = isCash;
+        trxIdInput.disabled = isCash;
+
+        if (isCash) {
+            senderMobileInput.value = '';
+            trxIdInput.value = '';
+        }
+    }
+
+    gatewayInput.addEventListener('change', toggleCashFields);
+
+    /**
+     * Open invoice payment modal.
+     */
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest('.js-open-invoice-payment');
+
+        if (!button) {
             return;
         }
 
-        if (typeof bootstrap === 'undefined') {
-            console.error('Bootstrap JavaScript is not loaded.');
-            return;
-        }
+        form.reset();
 
-        const paymentModal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        invoiceIdInput.value = button.dataset.invoiceId || '';
+        invoiceNumberInput.value = button.dataset.invoiceNumber || '';
+        userNameInput.value = button.dataset.userName || '';
+        amountInput.value = button.dataset.amount || '';
 
-        // Invoice fields
-        const invoiceIdInput = document.getElementById('payment_invoice_id');
-        const invoiceNumberInput = document.getElementById('payment_invoice_number');
-        const userNameInput = document.getElementById('payment_user_name');
-        const amountInput = document.getElementById('payment_amount');
+        statusInput.value = 'approved';
 
-        // Payment fields
-        const gatewayInput = document.getElementById('payment_gateway_id');
-        const statusInput = document.getElementById('payment_status');
+        toggleCashFields();
 
-        const senderMobileField = document.getElementById('senderMobileField');
-        const trxIdField = document.getElementById('trxIdField');
+        submitButton.disabled = initialSubmitDisabled;
+        submitButton.innerHTML =
+            '<i class="bi bi-check-circle me-1"></i> Submit Payment';
 
-        const senderMobileInput = document.getElementById('payment_sender_mobile');
-        const trxIdInput = document.getElementById('payment_trx_id');
-
-        const submitButton = document.getElementById('submitInvoicePayment');
-
-        const initialSubmitDisabled = {{ $paymentGateways->isEmpty() ? 'true' : 'false' }};
-
-        /**
-         * Toggle payment fields based on selected gateway.
-         */
-        function toggleCashFields() {
-            const selectedOption = gatewayInput.options[gatewayInput.selectedIndex];
-
-            const isCash = selectedOption?.dataset.type === 'cash';
-
-            // Hide fields for Cash gateway.
-            senderMobileField.classList.toggle('d-none', isCash);
-            trxIdField.classList.toggle('d-none', isCash);
-
-            // Update required attributes.
-            senderMobileInput.required = !isCash;
-            trxIdInput.required = !isCash;
-
-            // Clear values when Cash is selected.
-            if (isCash) {
-                senderMobileInput.value = '';
-                trxIdInput.value = '';
-            }
-        }
-
-        // Listen for gateway changes.
-        gatewayInput.addEventListener('change', toggleCashFields);
-
-        /**
-         * Open payment modal.
-         */
-        document.addEventListener('click', function (event) {
-            const button = event.target.closest('.js-open-invoice-payment');
-
-            if (!button) {
-                return;
-            }
-
-            form.reset();
-
-            invoiceIdInput.value = button.dataset.invoiceId || '';
-            invoiceNumberInput.value = button.dataset.invoiceNumber || '';
-            userNameInput.value = button.dataset.userName || '';
-            amountInput.value = button.dataset.amount || '';
-
-            statusInput.value = 'approved';
-
-            // Reset gateway-dependent fields.
-            toggleCashFields();
-
-            submitButton.disabled = initialSubmitDisabled;
-            submitButton.innerHTML =
-                '<i class="bi bi-check-circle me-1"></i> Submit Payment';
-
-            paymentModal.show();
-        });
-
-        /**
-         * Prevent duplicate submission.
-         */
-        form.addEventListener('submit', function (event) {
-            if (!form.reportValidity()) {
-                event.preventDefault();
-                return;
-            }
-
-            if (submitButton.disabled) {
-                event.preventDefault();
-                return;
-            }
-
-            submitButton.disabled = true;
-            submitButton.innerHTML =
-                '<span class="spinner-border spinner-border-sm me-1"></span> Submitting...';
-        });
-
-        /**
-         * Reset modal after closing.
-         */
-        modalElement.addEventListener('hidden.bs.modal', function () {
-            form.reset();
-
-            statusInput.value = 'approved';
-
-            toggleCashFields();
-
-            submitButton.disabled = initialSubmitDisabled;
-            submitButton.innerHTML =
-                '<i class="bi bi-check-circle me-1"></i> Submit Payment';
-        });
+        paymentModal.show();
     });
 
+    /**
+     * Prevent duplicate submission.
+     */
+    form.addEventListener('submit', function (event) {
+
+        if (!form.reportValidity()) {
+            event.preventDefault();
+            return;
+        }
+
+        if (submitButton.disabled) {
+            event.preventDefault();
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span> Submitting...';
+    });
+
+    /**
+     * Reset modal after closing.
+     */
+    modalElement.addEventListener('hidden.bs.modal', function () {
+        form.reset();
+
+        statusInput.value = 'approved';
+
+        toggleCashFields();
+
+        submitButton.disabled = initialSubmitDisabled;
+        submitButton.innerHTML =
+            '<i class="bi bi-check-circle me-1"></i> Submit Payment';
+    });
+
+    toggleCashFields();
+});
 </script>
 @endpush

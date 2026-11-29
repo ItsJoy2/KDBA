@@ -34,13 +34,6 @@
             {{-- Global Feedback Messages --}}
             @include('components.global-feedback')
 
-            <div class="row">
-                <div class="col-12">
-                    <div class="card mb-4">
-
-                        {{-- Card Header --}}
-                        <div class="card-header">
-
                             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
 
                                 {{-- Left Side: Title --}}
@@ -63,6 +56,12 @@
                                 @endif
 
                             </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="card mb-4">
+
+                        {{-- Card Header --}}
+                        <div class="card-header">
 
                             <form method="GET"
                                   action="{{ route('admin.vakalatnama.index') }}"

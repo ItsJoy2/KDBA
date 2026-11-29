@@ -5,11 +5,11 @@
     <div class="sidebar-brand">
         <a href="{{ route('dashboard') }}" class="brand-link">
             <img
-                src="{{ asset('assets/adminlte/img/AdminLTELogo.png') }}"
+                src="{{ asset('assets/images/KDBA.png') }}"
                 alt="KBA"
                 class="brand-image opacity-75 shadow"
             >
-            <span class="brand-text fw-light">KBA</span>
+            <span class="brand-text fw-light">KDBA</span>
         </a>
     </div>
 
@@ -68,6 +68,7 @@
                         </a>
 
                         <ul class="nav nav-treeview">
+
                             @if(auth()->user()->hasPermission('products.view'))
                                 <li class="nav-item">
                                     <a href="{{ route('products.index') }}"
@@ -87,6 +88,7 @@
                                     </a>
                                 </li>
                             @endif
+
                         </ul>
                     </li>
                 @endif
@@ -118,6 +120,7 @@
                         </a>
 
                         <ul class="nav nav-treeview">
+
                             @if(auth()->user()->hasPermission('orders.view'))
                                 <li class="nav-item">
                                     <a href="{{ route('orders.index') }}"
@@ -137,11 +140,26 @@
                                     </a>
                                 </li>
                             @endif
+
                         </ul>
                     </li>
                 @endif
 
                 {{-- ==================== VAKALATNAMA STICKERS ==================== --}}
+
+                @php
+                    $isVakalatnamaOrderPage = request()->routeIs(
+                        'admin.vakalatnama.index',
+                        'admin.vakalatnama.show',
+                        'admin.vakalatnama.create',
+                        'admin.vakalatnama.store',
+                        'admin.vakalatnama.update',
+                        'admin.vakalatnama.destroy',
+                        'admin.vakalatnama.print',
+                        'admin.vakalatnama.*.print',
+                        'admin.vakalatnama.*.history'
+                    );
+                @endphp
 
                 @if(
                     auth()->user()->hasPermission('vakalatnama.view') ||
@@ -152,9 +170,9 @@
                     auth()->user()->hasPermission('vakalatnama.settings') ||
                     auth()->user()->hasPermission('settings.manage')
                 )
-                    <li class="nav-item {{ request()->routeIs('admin.vakalatnama.*') ? 'menu-open' : '' }}">
+                    <li class="nav-item {{ $isVakalatnamaOrderPage ? 'menu-open' : '' }}">
                         <a href="#"
-                           class="nav-link {{ request()->routeIs('admin.vakalatnama.*') ? 'active' : '' }}">
+                           class="nav-link {{ $isVakalatnamaOrderPage ? 'active' : '' }}">
                             <i class="nav-icon bi bi-upc-scan"></i>
                             <p>
                                 Vakalatnama Stickers
@@ -163,6 +181,8 @@
                         </a>
 
                         <ul class="nav nav-treeview">
+
+                            {{-- All Sticker Orders --}}
                             @if(
                                 auth()->user()->hasPermission('vakalatnama.view') ||
                                 auth()->user()->hasPermission('vakalatnama.view_all')
@@ -176,6 +196,7 @@
                                 </li>
                             @endif
 
+                            {{-- Create Sticker Order --}}
                             @if(auth()->user()->hasPermission('vakalatnama.create'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.vakalatnama.create') }}"
@@ -186,18 +207,6 @@
                                 </li>
                             @endif
 
-                            @if(
-                                auth()->user()->hasPermission('vakalatnama.settings') ||
-                                auth()->user()->hasPermission('settings.manage')
-                            )
-                                <li class="nav-item">
-                                    <a href="{{ route('admin.vakalatnama.settings') }}"
-                                       class="nav-link {{ request()->routeIs('admin.vakalatnama.settings*') ? 'active' : '' }}">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>Sticker Settings</p>
-                                    </a>
-                                </li>
-                            @endif
                         </ul>
                     </li>
                 @endif
@@ -223,8 +232,7 @@
                 @if(in_array(auth()->user()->member_status, ['member', 'life_member'], true))
                     <li class="nav-item">
                         <a href="{{ route('member.invoices.index') }}"
-                        class="nav-link {{ request()->routeIs('member.invoices.*') ? 'active' : '' }}">
-
+                           class="nav-link {{ request()->routeIs('member.invoices.*') ? 'active' : '' }}">
                             <i class="nav-icon bi bi-receipt"></i>
                             <p>My Invoices</p>
                         </a>
@@ -232,17 +240,19 @@
                 @endif
 
                 {{-- Member's Own Transactions --}}
-                @if(auth()->user()->hasPermission('transactions.view_own') && in_array(auth()->user()->member_status, ['member', 'life_member'], true))
+                @if(
+                    auth()->user()->hasPermission('transactions.view_own') &&
+                    in_array(auth()->user()->member_status, ['member', 'life_member'], true)
+                )
                     <li class="nav-item">
                         <a href="{{ route('member.transactions.index') }}"
-                        class="nav-link {{ request()->routeIs('member.transactions.*') ? 'active' : '' }}">
+                           class="nav-link {{ request()->routeIs('member.transactions.*') ? 'active' : '' }}">
                             <i class="nav-icon bi bi-wallet2"></i>
                             <p>My Transactions</p>
                         </a>
                     </li>
                 @endif
 
-                
                 {{-- ==================== TRANSACTIONS ==================== --}}
 
                 @if(
@@ -251,8 +261,6 @@
                     auth()->user()->hasPermission('finance.reports') ||
                     auth()->user()->hasPermission('finance_categories.view')
                 )
-                    {{-- <li class="nav-header">TRANSACTIONS</li> --}}
-
                     <li class="nav-item {{
                         request()->routeIs(
                             'admin.finance.transactions.*',
@@ -262,13 +270,13 @@
                     }}">
 
                         <a href="#"
-                        class="nav-link {{
-                            request()->routeIs(
-                                'admin.finance.transactions.*',
-                                'admin.transaction-categories.*',
-                                'admin.transactions.manual.*'
-                            ) ? 'active' : ''
-                        }}">
+                           class="nav-link {{
+                               request()->routeIs(
+                                   'admin.finance.transactions.*',
+                                   'admin.transaction-categories.*',
+                                   'admin.transactions.manual.*'
+                               ) ? 'active' : ''
+                           }}">
 
                             <i class="nav-icon bi bi-wallet2"></i>
 
@@ -284,8 +292,7 @@
                             @if(auth()->user()->hasPermission('transactions.view_all'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.finance.transactions.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.finance.transactions.*') ? 'active' : '' }}">
-
+                                       class="nav-link {{ request()->routeIs('admin.finance.transactions.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>All Transactions</p>
                                     </a>
@@ -296,8 +303,7 @@
                             @if(auth()->user()->hasPermission('transactions.create'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.transactions.manual.create') }}"
-                                    class="nav-link {{ request()->routeIs('admin.transactions.manual.create') ? 'active' : '' }}">
-
+                                       class="nav-link {{ request()->routeIs('admin.transactions.manual.create') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>Add Income / Expense</p>
                                     </a>
@@ -308,8 +314,7 @@
                             @if(auth()->user()->hasPermission('finance_categories.view'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.transaction-categories.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.transaction-categories.*') ? 'active' : '' }}">
-
+                                       class="nav-link {{ request()->routeIs('admin.transaction-categories.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>Transaction Categories</p>
                                     </a>
@@ -320,8 +325,7 @@
                             @if(auth()->user()->hasPermission('finance.reports'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.finance.reports.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.finance.reports.*') ? 'active' : '' }}">
-
+                                       class="nav-link {{ request()->routeIs('admin.finance.reports.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>Finance Reports</p>
                                     </a>
@@ -332,15 +336,12 @@
                     </li>
                 @endif
 
-
                 {{-- ==================== INVOICES ==================== --}}
 
                 @if(
                     auth()->user()->hasPermission('invoices.view') ||
                     auth()->user()->hasPermission('transactions.view')
                 )
-                    {{-- <li class="nav-header">INVOICES</li> --}}
-
                     <li class="nav-item {{
                         request()->routeIs(
                             'admin.invoices.*',
@@ -349,12 +350,12 @@
                     }}">
 
                         <a href="#"
-                        class="nav-link {{
-                            request()->routeIs(
-                                'admin.invoices.*',
-                                'admin.payment-transactions.*'
-                            ) ? 'active' : ''
-                        }}">
+                           class="nav-link {{
+                               request()->routeIs(
+                                   'admin.invoices.*',
+                                   'admin.payment-transactions.*'
+                               ) ? 'active' : ''
+                           }}">
 
                             <i class="nav-icon bi bi-receipt"></i>
 
@@ -370,8 +371,7 @@
                             @if(auth()->user()->hasPermission('invoices.view'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.invoices.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}">
-
+                                       class="nav-link {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>All Invoices</p>
                                     </a>
@@ -382,8 +382,7 @@
                             @if(auth()->user()->hasPermission('transactions.view'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.payment-transactions.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.payment-transactions.*') ? 'active' : '' }}">
-
+                                       class="nav-link {{ request()->routeIs('admin.payment-transactions.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-shield-check"></i>
 
                                         <p>
@@ -403,32 +402,39 @@
                     </li>
                 @endif
 
-
                 {{-- ==================== SETTINGS ==================== --}}
 
                 @if(
                     auth()->user()->hasPermission('fees.manage') ||
                     auth()->user()->hasPermission('gateways.manage') ||
+                    auth()->user()->hasPermission('vakalatnama.settings') ||
+                    auth()->user()->hasPermission('settings.manage') ||
                     auth()->user()->hasPermission('roles.view') ||
                     auth()->user()->hasPermission('cache.clear') ||
                     auth()->user()->roles()->where('slug', 'super-admin')->exists()
                 )
-                    {{-- <li class="nav-header">SETTINGS</li> --}}
-
-                    <li class="nav-item {{ request()->routeIs(
-                        'admin.membership-fees.*',
-                        'admin.payment-gateways.*',
-                        'roles.*',
-                        'admin.system.cache.*'
-                    ) ? 'menu-open' : '' }}">
-
-                        <a href="#"
-                        class="nav-link {{ request()->routeIs(
+                    <li class="nav-item {{
+                        request()->routeIs(
                             'admin.membership-fees.*',
                             'admin.payment-gateways.*',
+                            'admin.vakalatnama.settings',
+                            'admin.vakalatnama.settings.update',
                             'roles.*',
                             'admin.system.cache.*'
-                        ) ? 'active' : '' }}">
+                        ) ? 'menu-open' : ''
+                    }}">
+
+                        <a href="#"
+                           class="nav-link {{
+                               request()->routeIs(
+                                   'admin.membership-fees.*',
+                                   'admin.payment-gateways.*',
+                                   'admin.vakalatnama.settings',
+                                   'admin.vakalatnama.settings.update',
+                                   'roles.*',
+                                   'admin.system.cache.*'
+                               ) ? 'active' : ''
+                           }}">
 
                             <i class="nav-icon bi bi-gear-fill"></i>
 
@@ -444,7 +450,7 @@
                             @if(auth()->user()->hasPermission('fees.manage'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.membership-fees.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.membership-fees.*') ? 'active' : '' }}">
+                                       class="nav-link {{ request()->routeIs('admin.membership-fees.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>Membership Fees</p>
                                     </a>
@@ -455,9 +461,23 @@
                             @if(auth()->user()->hasPermission('gateways.manage'))
                                 <li class="nav-item">
                                     <a href="{{ route('admin.payment-gateways.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.payment-gateways.*') ? 'active' : '' }}">
+                                       class="nav-link {{ request()->routeIs('admin.payment-gateways.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>Payment Gateways</p>
+                                    </a>
+                                </li>
+                            @endif
+
+                            {{-- Vakalatnama Sticker Settings --}}
+                            @if(
+                                auth()->user()->hasPermission('vakalatnama.settings') ||
+                                auth()->user()->hasPermission('settings.manage')
+                            )
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.vakalatnama.settings') }}"
+                                       class="nav-link {{ request()->routeIs('admin.vakalatnama.settings', 'admin.vakalatnama.settings.update') ? 'active' : '' }}">
+                                        <i class="nav-icon bi bi-circle"></i>
+                                        <p>Sticker Settings</p>
                                     </a>
                                 </li>
                             @endif
@@ -466,7 +486,7 @@
                             @if(auth()->user()->hasPermission('roles.view'))
                                 <li class="nav-item">
                                     <a href="{{ route('roles.index') }}"
-                                    class="nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
+                                       class="nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>Roles & Permissions</p>
                                     </a>
@@ -480,7 +500,7 @@
                             )
                                 <li class="nav-item">
                                     <a href="{{ route('system.cache.index') }}"
-                                    class="nav-link {{ request()->routeIs('admin.system.cache.*') ? 'active' : '' }}">
+                                       class="nav-link {{ request()->routeIs('admin.system.cache.*') ? 'active' : '' }}">
                                         <i class="nav-icon bi bi-circle"></i>
                                         <p>Cache Management</p>
                                     </a>
@@ -490,18 +510,6 @@
                         </ul>
                     </li>
                 @endif
-
-
-                {{-- Roles & Permissions --}}
-                {{-- @if(auth()->user()->hasPermission('roles.view'))
-                    <li class="nav-item">
-                        <a href="{{ route('roles.index') }}"
-                           class="nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-shield-lock"></i>
-                            <p>Roles & Permissions</p>
-                        </a>
-                    </li>
-                @endif --}}
 
                 {{-- Cache Management --}}
                 @if(
