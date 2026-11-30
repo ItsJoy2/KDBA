@@ -26,12 +26,6 @@
         <p class="lead serif">The Khagrachari District Bar Association began as a small gathering of advocates who believed that justice in the hills should be as accessible as it is anywhere in the country.</p>
         <p>Over the decades it has grown into the professional home of the district’s legal community, defending the independence of the Bar, protecting the dignity of its members and serving citizens of every community, language and background.</p>
         <p>Today the Association supports advocates through training and mentoring, runs legal aid for people who cannot afford counsel, and works with the courts, administration and civil society to keep the rule of law strong in the hill district.</p>
-        <ul class="timeline">
-          <li><b>1984</b><span>The Bar Association is founded by a group of local advocates.</span></li>
-          <li><b>1995</b><span>First dedicated Bar building and library opened to members.</span></li>
-          <li><b>2008</b><span>Free legal aid clinic launched for remote hill communities.</span></li>
-          <li><b>2024</b><span>Digitalization committee formed to bring records and notices online.</span></li>
-        </ul>
       </div>
       <div class="col-lg-5">
         <div class="about-card">
