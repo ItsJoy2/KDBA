@@ -1,3 +1,14 @@
+@php
+    // The logo is embedded once as base64, so it always prints.
+    $logoPath = public_path('assets/images/icons/KDBA.png');
+
+    $logoDataUri = is_file($logoPath)
+        ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
+        : null;
+
+    // $photoDataUri is prepared by the controller (base64 data URI or null).
+    $photoDataUri = $photoDataUri ?? null;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,7 +54,7 @@
             break-after: auto;
         }
 
-        /* Logo watermark */
+        /* Logo watermark (background image, defined once) */
         .watermark {
             position: absolute;
             top: 50%;
@@ -51,10 +62,15 @@
             width: 36mm;
             height: 36mm;
             transform: translate(-50%, -50%);
-            object-fit: contain;
             opacity: 0.13;
             z-index: 0;
             pointer-events: none;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            @if ($logoDataUri)
+            background-image: url('{{ $logoDataUri }}');
+            @endif
         }
 
         .header,
@@ -94,11 +110,17 @@
             height: 19mm;
             border: 1px solid #000;
             flex-shrink: 0;
-            background: #fff;
+            background-color: #fff;
         }
 
+        /* Member photo (background image, defined once) */
         .member-photo {
-            object-fit: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            @if ($photoDataUri)
+            background-image: url('{{ $photoDataUri }}');
+            @endif
         }
 
         .photo-placeholder {
@@ -112,13 +134,32 @@
         .details {
             flex: 1;
             min-width: 0;
-            font-size: 7.2pt;
-            line-height: 1.45;
+            max-height: 19mm;
+            overflow: hidden;
+        }
+
+        /* Member name: wraps to 2 lines, font shrinks for long names. */
+        .details .name {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 0.8mm;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .details .name.n-s { font-size: 8pt; }
+        .details .name.n-m { font-size: 7.2pt; }
+        .details .name.n-l { font-size: 6.6pt; }
+        .details .name.n-xl { font-size: 5.8pt; }
+
+        .details .info {
+            font-size: 6.2pt;
+            line-height: 1.3;
         }
 
         .details .row {
             display: grid;
-            grid-template-columns: 11.5mm 1fr;
+            grid-template-columns: 9.5mm 1fr;
             column-gap: 1mm;
             white-space: nowrap;
         }
@@ -216,47 +257,9 @@
     <div class="sticker-sheet">
         @foreach ($stickers as $sticker)
 
-            @php
-                // ---- Resolve the member photo (works with several column names) ----
-                $member = $sticker->user;
-                $photoUrl = null;
-
-                if ($member) {
-                    try {
-                        $photoUrl = $member->profile_photo_url ?? null;
-                    } catch (\Throwable $e) {
-                        $photoUrl = null;
-                    }
-
-                    if (! $photoUrl) {
-                        $attributes = $member->getAttributes();
-
-                        foreach (['profile_photo_path', 'profile_photo', 'photo', 'avatar', 'image', 'picture', 'profile_image'] as $column) {
-                            if (! empty($attributes[$column])) {
-                                $path = ltrim($attributes[$column], '/');
-
-                                if (str_starts_with($path, 'http')) {
-                                    $photoUrl = $path;
-                                } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
-                                    $photoUrl = asset('storage/' . $path);
-                                } elseif (file_exists(public_path($path))) {
-                                    $photoUrl = asset($path);
-                                }
-
-                                if ($photoUrl) {
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            @endphp
-
             <main class="sticker">
 
-                <img class="watermark"
-                     src="{{ asset('assets/images/icons/KDBA.png') }}"
-                     alt="">
+                <div class="watermark"></div>
 
                 <div class="header">
                     KHAGRACHARI DISTRICT BAR ASSOCIATION
@@ -265,41 +268,50 @@
 
                 <div class="content">
 
-                    @if ($photoUrl)
-                        <img class="member-photo"
-                             src="{{ $photoUrl }}"
-                             alt="Member photo">
+                    @if ($photoDataUri)
+                        <div class="member-photo"></div>
                     @else
                         <div class="photo-placeholder">PHOTO</div>
                     @endif
 
+                    @php
+                        $memberName = trim((string) ($sticker->user?->full_name ?? 'N/A'));
+                        $nameLength = mb_strlen($memberName);
+
+                        $nameClass = match (true) {
+                            $nameLength <= 20 => 'n-s',
+                            $nameLength <= 34 => 'n-m',
+                            $nameLength <= 50 => 'n-l',
+                            default => 'n-xl',
+                        };
+                    @endphp
+
                     <div class="details">
-                        <div class="row">
-                            <span class="label">Name</span>
-                            <span class="value">{{ $sticker->user?->full_name ?? 'N/A' }}</span>
-                        </div>
+                        <div class="name {{ $nameClass }}">{{ $memberName }}</div>
 
-                        <div class="row">
-                            <span class="label">Phone</span>
-                            <span class="value">{{ $sticker->user?->mobile ?? 'N/A' }}</span>
-                        </div>
+                        <div class="info">
+                            <div class="row">
+                                <span class="label">Phone</span>
+                                <span class="value">{{ $sticker->user?->mobile ?? 'N/A' }}</span>
+                            </div>
 
-                        <div class="row">
-                            <span class="label">Record</span>
-                            <span class="value">{{ $sticker->record_number ?? 'N/A' }}</span>
-                        </div>
+                            <div class="row">
+                                <span class="label">Record</span>
+                                <span class="value">{{ $sticker->record_number ?? 'N/A' }}</span>
+                            </div>
 
-                        <div class="row">
-                            <span class="label">Price</span>
-                            <span class="value">৳{{ number_format((float) ($sticker->order?->unit_price ?? 0), 2) }}</span>
-                        </div>
+                            <div class="row">
+                                <span class="label">Price</span>
+                                <span class="value">৳{{ number_format((float) ($sticker->order?->unit_price ?? 0), 2) }}</span>
+                            </div>
 
-                        <div class="row">
-                            <span class="label">Issued</span>
-                            <span class="value">{{ $sticker->created_at?->format('d-m-Y h:i A') }}</span>
+                            <div class="row">
+                                <span class="label">Issued</span>
+                                <span class="value">{{ $sticker->created_at?->format('d-m-Y h:i A') }}</span>
+                            </div>
                         </div>
                     </div>
-</div>
+                </div>
 
                 <div class="barcode-area">
                     <svg class="barcode"
@@ -337,23 +349,11 @@
                 });
             });
 
-            // Wait until every image (member photos + watermark) is loaded.
-            const images = Array.from(document.images);
-
-            Promise.all(images.map(function (img) {
-                if (img.complete) {
-                    return Promise.resolve();
-                }
-
-                return new Promise(function (resolve) {
-                    img.addEventListener('load', resolve);
-                    img.addEventListener('error', resolve);
-                });
-            })).then(function () {
-                setTimeout(function () {
-                    window.print();
-                }, 200);
-            });
+            // Photo and logo are embedded as base64 background images,
+            // so a short delay is enough for them to be decoded.
+            setTimeout(function () {
+                window.print();
+            }, 500);
         });
 
         // Close this tab automatically after the print dialog is finished.

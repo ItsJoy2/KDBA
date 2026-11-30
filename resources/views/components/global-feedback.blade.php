@@ -1,4 +1,3 @@
-
 {{-- Success Message --}}
 @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 rounded-3"
@@ -130,6 +129,13 @@ document.addEventListener('DOMContentLoaded', function () {
      | js-confirm
      | js-delete-confirm (backward compatible)
      |
+     | Forms that open in a new tab/window (target="_blank")
+     | close this modal right after submitting, because the
+     | current page never navigates away.
+     |
+     | Optional: data-confirm-close="true" forces the modal to
+     | close after submit (for example, file downloads).
+     |
      --------------------------------------------------------- */
 
     const modalElement = document.getElementById('globalConfirmModal');
@@ -146,6 +152,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let currentForm = null;
     let submitting = false;
+
+
+    /* ---------------------------------------------------------
+     | DOES THE FORM STAY ON THIS PAGE?
+     |
+     | True when the form opens in another tab/window or is
+     | explicitly marked with data-confirm-close.
+     --------------------------------------------------------- */
+
+    function staysOnCurrentPage(form) {
+
+        if (form.dataset.confirmClose === 'true') {
+            return true;
+        }
+
+        const target = (form.getAttribute('target') || '').toLowerCase();
+
+        return target !== '' && target !== '_self';
+
+    }
 
 
     /* ---------------------------------------------------------
@@ -269,6 +295,29 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        const form = currentForm;
+
+        // The form opens elsewhere (new tab) or downloads a file.
+        // This page will not reload, so close the modal right away.
+        if (staysOnCurrentPage(form)) {
+
+            form.dataset.confirmed = 'true';
+
+            form.requestSubmit();
+
+            // Safety: the flag is normally removed by the submit
+            // handler above, but never leave it behind.
+            delete form.dataset.confirmed;
+
+            resetConfirmation();
+
+            modal.hide();
+
+            return;
+
+        }
+
+        // Normal form: the page navigates, so show the processing state.
         submitting = true;
 
         confirmBtn.disabled = true;
@@ -277,10 +326,10 @@ document.addEventListener('DOMContentLoaded', function () {
             '<span class="spinner-border spinner-border-sm me-2"></span>' +
             'Processing...';
 
-        currentForm.dataset.confirmed = 'true';
+        form.dataset.confirmed = 'true';
 
         // Submit original form.
-        currentForm.requestSubmit();
+        form.requestSubmit();
 
     });
 
@@ -296,11 +345,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
     });
-
-
-    /* ---------------------------------------------------------
-     | BROWSER BACK / CACHE RESTORE
-     --------------------------------------------------------- */
 
     window.addEventListener('pageshow', function () {
 

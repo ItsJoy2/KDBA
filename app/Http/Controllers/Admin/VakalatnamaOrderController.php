@@ -125,45 +125,52 @@ class VakalatnamaOrderController extends Controller
             ->with('success', 'Vakalatnama sticker order created successfully.');
     }
 
-public function adminShow(
-    Request $request,
-    VakalatnamaStickerOrder $order
-): View {
-    $user = $request->user();
+    public function adminShow(
+        Request $request,
+        VakalatnamaStickerOrder $order
+    ): View {
+        $user = $request->user();
 
-    abort_unless(
-        $user->hasPermission('vakalatnama.view'),
-        403
-    );
-
-    if (! $user->hasPermission('vakalatnama.view_all')) {
         abort_unless(
-            (int) $order->created_by === (int) $user->id,
+            $user->hasPermission('vakalatnama.view'),
             403
+        );
+
+        if (! $user->hasPermission('vakalatnama.view_all')) {
+            abort_unless(
+                (int) $order->created_by === (int) $user->id,
+                403
+            );
+        }
+
+        $order->load([
+            'user',
+            'creator',
+            'approver',
+            'transaction.paymentGateway',
+            'stickers' => function ($query) {
+                $query->with([
+                    'printLogs' => function ($logQuery) {
+                        $logQuery->with('printer:id,full_name')
+                            ->latest('printed_at');
+                    },
+                ])->orderBy('id');
+            },
+        ]);
+
+        return view(
+            'admin.vakalatnama-stickers.show',
+            compact('order')
         );
     }
 
-    $order->load([
-        'user',
-        'creator',
-        'approver',
-        'transaction.paymentGateway',
-        'stickers' => function ($query) {
-            $query->with([
-                'printLogs' => function ($logQuery) {
-                    $logQuery->with('printer:id,full_name')
-                        ->latest('printed_at');
-                },
-            ])->orderBy('id');
-        },
-    ]);
-
-    return view(
-        'admin.vakalatnama-stickers.show',
-        compact('order')
-    );
-}
-
+    /**
+     * Admin: Record payment on behalf of a member.
+     *
+     * The payment is approved immediately: the order is marked as
+     * paid and the sticker numbers are issued in the same step,
+     * with no separate payment verification.
+     */
     public function adminPay(
         StoreVakalatnamaStickerPaymentRequest $request,
         VakalatnamaStickerOrder $order
@@ -226,9 +233,13 @@ public function adminShow(
 
         $stickers = $this->printOrderStickers($order, $user);
 
+        $photoDataUri = $this->memberPhotoDataUri(
+            $stickers->first()?->user ?? $order->user
+        );
+
         return view(
             'admin.vakalatnama-stickers.print',
-            compact('order', 'stickers')
+            compact('order', 'stickers', 'photoDataUri')
         );
     }
 
@@ -303,6 +314,13 @@ public function adminShow(
         return view('member.vakalatnama-stickers.show', compact('order'));
     }
 
+    /**
+     * Member: Submit payment.
+     *
+     * The payment goes to payment verification.
+     * The receipt is stored on a private disk so that it
+     * cannot be accessed through a public URL.
+     */
     public function memberPay(
         StoreVakalatnamaStickerPaymentRequest $request,
         VakalatnamaStickerOrder $order
@@ -357,9 +375,13 @@ public function adminShow(
 
         $stickers = $this->printOrderStickers($order, $user);
 
+        $photoDataUri = $this->memberPhotoDataUri(
+            $stickers->first()?->user ?? $order->user
+        );
+
         return view(
             'admin.vakalatnama-stickers.print',
-            compact('order', 'stickers')
+            compact('order', 'stickers', 'photoDataUri')
         );
     }
 
@@ -375,6 +397,44 @@ public function adminShow(
             ->get(['id', 'name', 'type', 'account_number', 'instruction']);
     }
 
+    /**
+     * Read the member photo from storage and return it as a
+     * base64 data URI, so it can be embedded in the print view.
+     *
+     * The photo path is saved like "members/photos/xxxx.jpg".
+     * Private (local) storage is checked first, then public storage.
+     */
+    protected function memberPhotoDataUri(?User $member): ?string
+    {
+        $path = ltrim((string) ($member?->photo ?? ''), '/');
+
+        if ($path === '') {
+            return null;
+        }
+
+        foreach (['local', 'public'] as $diskName) {
+            $disk = Storage::disk($diskName);
+
+            if ($disk->exists($path)) {
+                $mime = $disk->mimeType($path) ?: 'image/jpeg';
+
+                return 'data:' . $mime . ';base64,'
+                    . base64_encode($disk->get($path));
+            }
+        }
+
+        // Fallback: file inside the public directory.
+        foreach ([public_path($path), public_path('storage/' . $path)] as $file) {
+            if (is_file($file)) {
+                $mime = mime_content_type($file) ?: 'image/jpeg';
+
+                return 'data:' . $mime . ';base64,'
+                    . base64_encode(file_get_contents($file));
+            }
+        }
+
+        return null;
+    }
 
     protected function printOrderStickers(
         VakalatnamaStickerOrder $order,
