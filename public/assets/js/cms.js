@@ -531,3 +531,143 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 })();
+
+/* ==========================================================================
+   GALLERY — FULL SCRIPT
+   Home album (data-images, 3 photos per box) AND /gallery page
+   Filter + Load More + Lightbox with Prev / Next + Counter + Keyboard
+   Paste at the very end of scripts.js, after })();
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  initGallery();
+});
+
+function initGallery() {
+  const $ = id => document.getElementById(id);
+
+  const cards = [...document.querySelectorAll('.gallery-card')];
+  const filterBtns = [...document.querySelectorAll('.filter-btn')];
+  if (!cards.length && !filterBtns.length) return;
+
+  const items = [...document.querySelectorAll('.gallery-item')];
+  const loadMoreBtn = $('loadMoreBtn');
+  const noResult = $('noResult');
+  let expanded = false;
+
+  /* ---------- Filter + Load More ---------- */
+  function isVisible(card) {
+    const item = card.closest('.gallery-item');
+    if (!item) return true;
+    return !item.classList.contains('d-none') && item.style.display !== 'none';
+  }
+
+  function applyFilter(filter) {
+    let visible = 0;
+    items.forEach(item => {
+      const match = (filter === 'all' || item.dataset.category === filter);
+      const isExtra = item.classList.contains('extra-gallery');
+      const show = match && (!isExtra || expanded || filter !== 'all');
+      item.classList.toggle('d-none', !show);
+      if (show) visible++;
+    });
+    if (noResult) noResult.classList.toggle('d-none', visible > 0);
+    if (loadMoreBtn) loadMoreBtn.style.display = (filter === 'all' && !expanded) ? '' : 'none';
+  }
+
+  filterBtns.forEach(btn => btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilter(btn.dataset.filter);
+  }));
+
+  if (loadMoreBtn) loadMoreBtn.addEventListener('click', () => {
+    expanded = true;
+    applyFilter('all');
+  });
+
+  /* ---------- Lightbox ---------- */
+  const modalEl = $('galleryModal');
+  if (!modalEl || !window.bootstrap) { applyFilter('all'); return; }
+
+  const modal = new bootstrap.Modal(modalEl);
+  const modalImg = $('galleryModalImg');
+  const modalTitle = $('galleryModalTitle');
+  const modalCat = $('galleryModalCat');
+  const modalCounter = $('galleryModalCounter');
+  const prevBtn = $('prevImg');
+  const nextBtn = $('nextImg');
+
+  let mode = 'album';        // 'album' = home, oi box er 3 ta image | 'gallery' = /gallery, visible card gulo
+  let albumImages = [];
+  let albumIndex = 0;
+  let visibleCards = [];
+  let galleryIndex = 0;
+
+  function setCounter(text) {
+    if (modalCounter) modalCounter.textContent = text;
+  }
+
+  function setMeta(card) {
+    if (modalTitle) modalTitle.textContent = card.querySelector('h5') ? card.querySelector('h5').textContent : '';
+    if (modalCat) modalCat.textContent = card.querySelector('.g-cat') ? card.querySelector('.g-cat').textContent : '';
+  }
+
+  function showAlbumImage(index) {
+    if (!albumImages.length) return;
+    albumIndex = (index + albumImages.length) % albumImages.length;
+    modalImg.src = albumImages[albumIndex];
+    setCounter((albumIndex + 1) + ' / ' + albumImages.length);
+  }
+
+  function showGalleryCard(index) {
+    if (!visibleCards.length) return;
+    galleryIndex = (index + visibleCards.length) % visibleCards.length;
+    const card = visibleCards[galleryIndex];
+    modalImg.src = card.querySelector('img').src;
+    setMeta(card);
+    setCounter((galleryIndex + 1) + ' / ' + visibleCards.length);
+  }
+
+  function openLightbox(card) {
+    let images = [];
+    try { images = JSON.parse(card.dataset.images || '[]'); } catch (e) { images = []; }
+
+    if (images.length > 1) {
+      // Home: oi box er 3 ta image
+      mode = 'album';
+      albumImages = images;
+      setMeta(card);
+      showAlbumImage(0);
+    } else {
+      // /gallery: sudhu visible card gulo diye ghurbe
+      mode = 'gallery';
+      visibleCards = cards.filter(isVisible);
+      galleryIndex = Math.max(0, visibleCards.indexOf(card));
+      showGalleryCard(galleryIndex);
+    }
+    modal.show();
+  }
+
+  function step(dir) {
+    if (mode === 'album') showAlbumImage(albumIndex + dir);
+    else showGalleryCard(galleryIndex + dir);
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => openLightbox(card));
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(card); }
+    });
+  });
+
+  if (prevBtn) prevBtn.addEventListener('click', e => { e.stopPropagation(); step(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', e => { e.stopPropagation(); step(1); });
+
+  modalEl.addEventListener('keydown', e => {
+    if (!modalEl.classList.contains('show')) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+
+  applyFilter('all');
+}

@@ -206,7 +206,7 @@
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="bg-light rounded p-3 mt-3 mt-md-0">
+                                    <div class=" rounded p-3 mt-3 mt-md-0">
                                         <small class="text-muted d-block">
                                             Price Per Sticker
                                         </small>
@@ -282,7 +282,7 @@
 
                     </div>
 
-                    <div class="card border-0 bg-light mt-3">
+                    <div class="card border-0 mt-3">
                         <div class="card-body">
 
                             <h6>

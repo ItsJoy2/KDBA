@@ -52,6 +52,7 @@ Route::get('/notices', fn () => view('cms.pages.notices'))->name('notices');
 Route::get('/committee', fn () => view('cms.pages.committees'))->name('committee');
 Route::get('/events', fn () => view('cms.pages.events'))->name('events');
 Route::get('/single-article', fn () => view('cms.pages.single-article'))->name('articles.show');
+Route::get('/gallery', fn () =>  view('cms.pages.gallery'))->name('gallery');
 
 
 
