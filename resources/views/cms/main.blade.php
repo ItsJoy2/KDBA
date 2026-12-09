@@ -19,7 +19,7 @@
     <meta name="theme-color" content="#0c1e3a">
 
     {{-- Theme --}}
-    <script>
+    {{-- <script>
         (function () {
             let theme = localStorage.getItem('theme') || 'auto';
 
@@ -29,7 +29,7 @@
 
             document.documentElement.setAttribute('data-bs-theme', mode);
         })();
-    </script>
+    </script> --}}
 
 
 
@@ -51,7 +51,7 @@
 
     <link rel="stylesheet" href="{{ asset('assets/css/bangla-font.css') }}">
         
-    {{-- @include('layouts.partials.__theme-init') --}}
+    @include('layouts.partials.__theme-init')
 
 
     @stack('styles')
