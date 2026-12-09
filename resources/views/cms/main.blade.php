@@ -31,6 +31,12 @@
         })();
     </script>
 
+        {{-- Custom CSS --}}
+    <link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">
+
+
+    <link rel="stylesheet" href="{{ asset('assets/css/bangla-font.css') }}">
+
     {{-- Google Fonts --}}
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap"
         rel="stylesheet">
@@ -44,11 +50,7 @@
         rel="stylesheet">
         
     @include('layouts.partials.__theme-init')
-    {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">
 
-
-    <link rel="stylesheet" href="{{ asset('assets/css/bangla-font.css') }}">
 
     @stack('styles')
 </head>
