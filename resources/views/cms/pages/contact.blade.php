@@ -45,7 +45,7 @@
           <p class="text-muted">Explore committee information, upcoming programs, and official notices.</p>
           <div class="d-flex flex-wrap gap-2 mt-2">
             <a class="btn btn-outline-gold" href="{{ route('committee') }}">Committee</a>
-            <a class="btn btn-outline-gold" href="{{ route('events') }}">Events</a>
+            <a class="btn btn-outline-gold" href="{{ route('events.index') }}">Events</a>
             <a class="btn btn-outline-gold" href="{{ route('notices') }}">Notices</a>
           </div>
         </article>

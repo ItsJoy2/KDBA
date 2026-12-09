@@ -10,7 +10,7 @@
     <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menu"><i class="bi bi-list fs-3"></i></button>
     <div class="collapse navbar-collapse" id="menu">
       <ul class="navbar-nav mx-auto">
-        <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">Home</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('about') }}">About</a></li>
         <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle"
@@ -23,19 +23,19 @@
 
             <ul class="dropdown-menu" aria-labelledby="committeeDropdown">
                 <li>
-                    <a class="dropdown-item" href="{{ route('committee') }}#current-committee">
+                    <a class="dropdown-item" href="{{ route('committee') }}">
                         Current Committee
                     </a>
                 </li>
 
                 <li>
-                    <a class="dropdown-item" href="{{ route('committee') }}#founder-committee">
+                    <a class="dropdown-item" href="{{ route('founders') }}">
                         Founder Committee
                     </a>
                 </li>
 
                 <li>
-                    <a class="dropdown-item" href="{{ route('committee') }}#digitalization-committee">
+                    <a class="dropdown-item" href="{{ route('digitalization.committee') }}">
                         Digitalization Committee
                     </a>
                 </li>
