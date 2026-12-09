@@ -737,3 +737,52 @@ footer li{margin-bottom:.5rem}
 .album-nav .carousel-control-next-icon{filter:invert(1);width:16px;height:16px;}
 .gallery-card:hover .album-nav{opacity:1;}
 
+/* =========================================================
+   NAVBAR COMMITTEE DROPDOWN - THEME SUPPORT
+   ========================================================= */
+
+/* Keep main Committee link consistent with navbar theme */
+.navbar .navbar-nav .nav-item.dropdown > .nav-link,
+.navbar .navbar-nav .nav-item.dropdown > .nav-link.show {
+    color: #d7deea !important;
+}
+
+/* Preserve existing hover color */
+.navbar .navbar-nav .nav-item.dropdown > .nav-link:hover,
+.navbar .navbar-nav .nav-item.dropdown > .nav-link.show:hover {
+    color: var(--gold-2) !important;
+}
+
+/* Dropdown menu background */
+.navbar .dropdown-menu {
+    min-width: 220px;
+    padding: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+/* Dropdown item */
+.navbar .dropdown-menu .dropdown-item {
+    padding: 10px 12px;
+    border-radius: 5px;
+    color: var(--ink);
+    background: transparent;
+    font-size: 14px;
+    transition: background .2s ease, color .2s ease;
+}
+
+/* Dropdown hover */
+.navbar .dropdown-menu .dropdown-item:hover,
+.navbar .dropdown-menu .dropdown-item:focus {
+    background: rgba(184, 147, 90, 0.14);
+    color: var(--gold);
+}
+
+/* Dropdown active */
+.navbar .dropdown-menu .dropdown-item.active,
+.navbar .dropdown-menu .dropdown-item:active {
+    background: var(--navy-2);
+    color: var(--gold-2);
+}

@@ -136,7 +136,7 @@
 
                                             <option value="mother_member"
                                                 @selected(request('member_type') === 'mother_member')>
-                                                Mother Member
+                                                Main Member
                                             </option>
 
                                             <option value="sub_member"
@@ -353,7 +353,7 @@
                                                     @if ($member->member_type)
                                                         <div class="small text-body-secondary mt-1">
                                                             {{ $member->member_type === 'mother_member'
-                                                                ? 'Mother Member'
+                                                                ? 'Main Member'
                                                                 : 'Sub Member' }}
                                                         </div>
                                                     @endif

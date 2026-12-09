@@ -12,7 +12,35 @@
       <ul class="navbar-nav mx-auto">
         <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#home">Home</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('about') }}">About</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ route('committee') }}">Committee</a></li>
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle"
+            href="{{ route('committee') }}"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false">
+                Committee
+            </a>
+
+            <ul class="dropdown-menu" aria-labelledby="committeeDropdown">
+                <li>
+                    <a class="dropdown-item" href="{{ route('committee') }}#current-committee">
+                        Current Committee
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item" href="{{ route('committee') }}#founder-committee">
+                        Founder Committee
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item" href="{{ route('committee') }}#digitalization-committee">
+                        Digitalization Committee
+                    </a>
+                </li>
+            </ul>
+        </li>
         <li class="nav-item"><a class="nav-link" href="{{ route('notices') }}">Notices</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('events.index') }}">Events</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('articles') }}">Articles</a></li>

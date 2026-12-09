@@ -492,17 +492,17 @@
                                     $expenseGrowth = $financialSummary['expense_growth'];
                                 @endphp
 
-                                @if ($expenseGrowth !== null)
+                                {{-- @if ($expenseGrowth !== null)
                                     <span class="{{ $expenseGrowth <= 0 ? 'text-success' : 'text-danger' }}">
                                         <i class="bi {{ $expenseGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
                                         {{ abs($expenseGrowth) }}%
                                     </span>
-                                @endif
+                                @endif --}}
 
                                 <h5 class="fw-bold mb-0">
                                     ৳{{ number_format($financialSummary['expense'], 2) }}
                                 </h5>
-                                <small>TOTAL COST</small>
+                                <small>TOTAL EXPENSE</small>
                             </div>
 
                             {{-- Total Profit --}}
@@ -521,7 +521,7 @@
                                 <h5 class="fw-bold mb-0">
                                     ৳{{ number_format($financialSummary['profit'], 2) }}
                                 </h5>
-                                <small>TOTAL PROFIT</small>
+                                <small>GROSS MARGIN</small>
                             </div>
 
                             {{-- Total Transactions --}}

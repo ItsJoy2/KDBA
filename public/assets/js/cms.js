@@ -1,4 +1,3 @@
-
 /* ==========================================================================
    Khagrachari District Bar Association: scripts.js
    One file for every page. Each page sets <body data-view="..."> and only
@@ -231,22 +230,32 @@ const founders = [
 const digital = [
     [
         "Adv. Md. Abdul Malek",
-        "Digitalization Committee Member",
+        "Advisor",
         "/assets/images/association-people/adv-abdul-malek-mintu.jpg"
     ],
     [
         "Adv. Shaikh Md. Jamal Hossain Siddiky",
-        "Digitalization Committee Member",
-        "/assets/images/association-people/adv-shaikh-md-jamal-hossain-siddiky.jpeg"
+        "Advisor",
+        "/assets/images/association-people/adv-shaikh-md-jamal-hossain-siddiky.jpg"
     ],
     [
-        "Adv. Karim Ullah",
-        "Digitalization Committee Member",
-        "/assets/images/association-people/karim-ulla.jpg"
+        "Adv. Karim Ulla",
+        "Convener",
+        "/assets/images/association-people/karim_ulla.jpg"
     ],
-    ["Adv. Md. Shazahan", "Digitalization Committee Member", null],
-    ["Adv. Md. Robiul Islam", "Digitalization Committee Member", null],
-    ["Adv. Md. Faruk Ahmmed", "Digitalization Committee Member", null]
+    [   "Adv. Md. Faruk Ahmmed", 
+        "Member", 
+        "/assets/images/association-people/Faruk_Ahmmed.jpg"
+    ],
+    [   "Adv. Md. Robiul Islam", 
+        "Member", 
+        "/assets/images/association-people/Md_Robiul_Islam.jpg"
+    ],
+    [   
+        "Adv. Md. Shazahan", 
+        "Member", 
+        null
+    ],
 ];
 
 /* Articles and authors */
@@ -650,104 +659,11 @@ function renderPeopleDirectory() {
 }
 
 /* ==========================================================================
-   PEOPLE SLIDER
-   Executive Committee, Founders, Digitalization
+   SLIDER CORE (shared)
+   Used by every slider: Committee, Founders, Digitalization, Notices, Events
    ========================================================================== */
 
-function initSlider(id, list) {
-    const root = $(id);
-
-    if (!root) return;
-
-    const track = root.querySelector('.track');
-    const nextBtn = root.querySelector('.r');
-    const prevBtn = root.querySelector('.l');
-
-    if (!track || !nextBtn || !prevBtn || !Array.isArray(list)) {
-        return;
-    }
-
-    track.innerHTML = list.map(personCard).join('');
-
-    if (!list.length) return;
-
-    const step = () => {
-        const first = track.firstElementChild;
-
-        if (!first) return 0;
-
-        const style = window.getComputedStyle(track);
-        const gap = parseFloat(style.columnGap || style.gap) || 20;
-
-        return first.getBoundingClientRect().width + gap;
-    };
-
-    const next = () => {
-        const amount = step();
-
-        if (!amount) return;
-
-        const maxScroll = track.scrollWidth - track.clientWidth;
-
-        if (track.scrollLeft + amount >= maxScroll - 4) {
-            track.scrollTo({
-                left: 0,
-                behavior: 'smooth'
-            });
-        } else {
-            track.scrollBy({
-                left: amount,
-                behavior: 'smooth'
-            });
-        }
-    };
-
-    const prev = () => {
-        const amount = step();
-
-        if (!amount) return;
-
-        const maxScroll = track.scrollWidth - track.clientWidth;
-
-        if (track.scrollLeft <= 4) {
-            track.scrollTo({
-                left: maxScroll,
-                behavior: 'smooth'
-            });
-        } else {
-            track.scrollBy({
-                left: -amount,
-                behavior: 'smooth'
-            });
-        }
-    };
-
-    nextBtn.addEventListener('click', next);
-    prevBtn.addEventListener('click', prev);
-
-    let timer = setInterval(next, 3200);
-
-    root.addEventListener('mouseenter', () => {
-        clearInterval(timer);
-    });
-
-    root.addEventListener('mouseleave', () => {
-        clearInterval(timer);
-        timer = setInterval(next, 3200);
-    });
-}
-
-/* ==========================================================================
-   BLADE CONTENT SLIDERS
-   Notice and Event data are rendered by Laravel Blade.
-   JavaScript only handles slider navigation.
-   ========================================================================== */
-
-function initContentSlider(id) {
-    const root = $(id);
-
-    if (!root) return;
-
+function bindSlider(root, autoplay) {
     const track = root.querySelector('.track');
     const nextBtn = root.querySelector('.r');
     const prevBtn = root.querySelector('.l');
@@ -760,50 +676,87 @@ function initContentSlider(id) {
         if (!item) return 0;
 
         const style = window.getComputedStyle(track);
-        const gap = parseFloat(style.columnGap || style.gap) || 16;
+        const gap = parseFloat(style.columnGap || style.gap) || 20;
 
         return item.getBoundingClientRect().width + gap;
     };
 
-    nextBtn.addEventListener('click', () => {
+    const maxScroll = () => track.scrollWidth - track.clientWidth;
+
+    const go = dir => {
         const amount = getStep();
+        const max = maxScroll();
 
-        if (!amount) return;
+        if (!amount || max <= 4) return;
 
-        const maxScroll = track.scrollWidth - track.clientWidth;
+        const cur = track.scrollLeft;
+        const base = Math.round(cur / amount) * amount;
+        let target;
 
-        if (track.scrollLeft + amount >= maxScroll - 4) {
-            track.scrollTo({
-                left: 0,
-                behavior: 'smooth'
-            });
+        if (dir > 0) {
+            target = cur >= max - 4
+                ? 0
+                : Math.min(base + amount, max);
         } else {
-            track.scrollBy({
-                left: amount,
-                behavior: 'smooth'
-            });
+            target = cur <= 4
+                ? max
+                : Math.max(base - amount, 0);
         }
-    });
 
-    prevBtn.addEventListener('click', () => {
-        const amount = getStep();
+        track.scrollTo({
+            left: target,
+            behavior: 'smooth'
+        });
+    };
 
-        if (!amount) return;
+    nextBtn.addEventListener('click', () => go(1));
+    prevBtn.addEventListener('click', () => go(-1));
 
-        const maxScroll = track.scrollWidth - track.clientWidth;
+    if (autoplay) {
+        let timer = setInterval(() => go(1), 3200);
 
-        if (track.scrollLeft <= 4) {
-            track.scrollTo({
-                left: maxScroll,
-                behavior: 'smooth'
-            });
-        } else {
-            track.scrollBy({
-                left: -amount,
-                behavior: 'smooth'
-            });
-        }
-    });
+        root.addEventListener('mouseenter', () => {
+            clearInterval(timer);
+        });
+
+        root.addEventListener('mouseleave', () => {
+            clearInterval(timer);
+            timer = setInterval(() => go(1), 3200);
+        });
+    }
+}
+
+/* ==========================================================================
+   PEOPLE SLIDER (data from JS): Founders, Digitalization
+   ========================================================================== */
+
+function initSlider(id, list) {
+    const root = $(id);
+
+    if (!root || !Array.isArray(list)) return;
+
+    const track = root.querySelector('.track');
+
+    if (!track) return;
+
+    track.innerHTML = list.map(personCard).join('');
+
+    if (!list.length) return;
+
+    bindSlider(root, true);
+}
+
+/* ==========================================================================
+   BLADE CONTENT SLIDERS (data from Laravel): Committee, Notices, Events
+   Autoplay only if the element has data-autoplay="true"
+   ========================================================================== */
+
+function initContentSlider(id) {
+    const root = $(id);
+
+    if (!root) return;
+
+    bindSlider(root, root.dataset.autoplay === 'true');
 }
 
 /* ==========================================================================
@@ -921,26 +874,17 @@ const pages = {
                 .join('');
         }
 
-        /* Executive Committee */
+        /* Executive Committee: Blade data, JS slider only */
 
-        initSlider(
-            'sCommittee',
-            withRole(terms[0].names)
-        );
+        initContentSlider('sCommittee');
 
         /* Founders */
 
-        initSlider(
-            'sFounders',
-            founders
-        );
+        initSlider('sFounders', founders);
 
         /* Digitalization Committee */
 
-        initSlider(
-            'sDigital',
-            digital
-        );
+        initSlider('sDigital', digital);
 
         /* Notices: Blade data, JS slider only */
 

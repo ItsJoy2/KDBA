@@ -14,7 +14,7 @@
     ];
 
     $memberTypes = [
-        'mother_member' => 'Mother Member',
+        'mother_member' => 'Main Member',
         'sub_member' => 'Sub Member',
     ];
 

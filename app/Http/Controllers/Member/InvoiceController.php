@@ -21,6 +21,10 @@ class InvoiceController extends Controller
     {
         $invoices = Invoice::query()
             ->where('user_id', auth()->id())
+            ->where(function ($query) {
+                $query->where('cycle_key', '!=', 'registration')
+                    ->orWhere('status', 'paid');
+            })
             ->with([
                 'transactions.paymentGateway',
             ])

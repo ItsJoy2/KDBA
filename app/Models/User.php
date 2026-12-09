@@ -245,7 +245,7 @@ class User extends Authenticatable
     public function getMemberTypeLabelAttribute(): ?string
     {
         return match ($this->member_type) {
-            self::MEMBER_TYPE_MOTHER => 'Mother Member',
+            self::MEMBER_TYPE_MOTHER => 'Main Member',
             self::MEMBER_TYPE_SUB => 'Sub Member',
             default => null,
         };

@@ -175,12 +175,12 @@
                                             {{-- Mother Member --}}
                                             <div class="col-12 col-md-6">
                                                 <label for="mother_admission" class="form-label">
-                                                    Mother Member Admission Fee
+                                                    Main Member Admission Fee
 
                                                     <i class="bi bi-info-circle text-muted ms-1"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-placement="top"
-                                                        title="One-time admission fee for a new mother member."></i>
+                                                        title="One-time admission fee for a new Main member."></i>
                                                 </label>
 
                                                 <div class="input-group">

@@ -144,7 +144,7 @@
                 <div class="col-lg-6">
                     <article class="msg">
                         <div class="head">
-                            <img src="{{ asset('assets/images/member/adv-shaikh-md-jamal-hossain-siddiky.jpeg') }}" class="photo" alt="Adv. Shaikh Md. Jamal Hossain Siddiky, General Secretary">
+                            <img src="{{ asset('assets/images/member/adv-shaikh-md-jamal-hossain-siddiky.jpg') }}" class="photo" alt="Adv. Shaikh Md. Jamal Hossain Siddiky, General Secretary">
                             <div>
                                 <h3 class="h3">Adv. Shaikh Md. Jamal Hossain Siddiky</h3>
                                 <div class="role">General Secretary</div>
@@ -300,7 +300,7 @@
             <h2 class="sec-title">Current executive committee</h2>
             <div class="rule"></div>
 
-            <div class="slider" id="sCommittee">
+            <div class="slider" id="sCommittee"  data-autoplay="true">
                 <button class="nav-arrow l" type="button" aria-label="Previous">
                     <i class="bi bi-chevron-left"></i>
                 </button>
@@ -582,6 +582,3 @@
     </section>
 
 @endsection
-@push('scripts')
-    <script src="{{ asset('assets/js/committee-current.js') }}"></script>
-@endpush
