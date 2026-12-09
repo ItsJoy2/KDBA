@@ -13,6 +13,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('invoice_id')->nullable()->constrained('invoices')->nullOnDelete();
             $table->foreignId('order_id')->nullable()->constrained('orders')->nullOnDelete();
+            $table->foreignId('event_reg_id')->nullable()->constrained('cms_event_registrations')->nullOnDelete();
             // $table->foreignId('vakalatnama_sticker_order_id')->nullable()->constrained('vakalatnama_sticker_orders')->restrictOnDelete();
             $table->foreignId('invoice_item_id')->nullable()->index('transactions_invoice_item_id_index')->constrained('invoice_items')->restrictOnDelete();
             $table->foreignId('user_id')->constrained()->restrictOnDelete();

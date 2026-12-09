@@ -43,6 +43,9 @@
 
     {{-- JavaScript --}}
     @include('layouts.partials.__script')
+
+    <script src="{{ asset('assets/js/slug-generator.js') }}"></script>
+
     @stack('scripts')
 
 </body>

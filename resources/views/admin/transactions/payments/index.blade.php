@@ -8,7 +8,6 @@
 
     @include('components.global-feedback')
 
-
     <div class="card">
 
         <div class="card-header">
@@ -25,7 +24,7 @@
                         <tr>
                             <th>#</th>
                             <th>Member</th>
-                            <th>Invoice / Order</th>
+                            <th>Payment Reference</th>
                             <th>Gateway</th>
                             <th>TrxID</th>
                             <th>Sender</th>
@@ -48,7 +47,7 @@
                                 </td>
 
                                 {{-- Member --}}
-                                <td>
+                                <td class="text-nowrap">
                                     <strong>
                                         {{ $transaction->user?->full_name ?? 'N/A' }}
                                     </strong>
@@ -60,10 +59,22 @@
                                     </small>
                                 </td>
 
-                                {{-- Invoice / Order --}}
+                                {{-- Payment Reference --}}
                                 <td class="text-nowrap">
 
-                                    @if($transaction->invoice)
+                                    @if($transaction->vakalatnamaStickerOrder)
+
+                                        <strong>
+                                            {{ $transaction->vakalatnamaStickerOrder->order_number }}
+                                        </strong>
+
+                                        <br>
+
+                                        <small class="text-muted">
+                                            Vakalatnama Sticker
+                                        </small>
+
+                                    @elseif($transaction->invoice)
 
                                         <strong>
                                             {{ $transaction->invoice->invoice_number }}
@@ -72,16 +83,10 @@
                                         <br>
 
                                         <small class="text-muted">
-                                            {{ ucfirst($transaction->invoice->invoice_type ?? 'N/A') }}
+                                            {{ ucfirst($transaction->invoice->invoice_type ?? 'Invoice') }}
                                         </small>
 
-                                    @endif
-
-                                    @if($transaction->order)
-
-                                        @if($transaction->invoice)
-                                            <hr class="my-1">
-                                        @endif
+                                    @elseif($transaction->order)
 
                                         <strong>
                                             {{ $transaction->order->order_number }}
@@ -93,10 +98,28 @@
                                             Order
                                         </small>
 
-                                    @endif
+                                    @elseif($transaction->event_reg_id && $transaction->eventRegistration)
 
-                                    @if(!$transaction->invoice && !$transaction->order)
+                                        <strong>
+                                            {{ $transaction->eventRegistration->registration_no }}
+                                        </strong>
+
+                                        <br>
+
+                                        <small class="text-muted">
+                                            Event Registration
+                                        </small>
+
+                                        <br>
+
+                                        {{-- <small class="text-primary">
+                                            {{ $transaction->eventRegistration->event?->title ?? 'Event' }}
+                                        </small> --}}
+
+                                    @else
+
                                         —
+
                                     @endif
 
                                 </td>
@@ -148,7 +171,7 @@
                                         {{ ucfirst($transaction->status) }}
                                     </span>
 
-                                    @if($transaction->status === 'rejected')
+                                    @if($transaction->status === 'rejected' && $transaction->rejection_reason)
                                         <br>
                                         <small class="text-danger">
                                             {{ $transaction->rejection_reason }}
@@ -167,7 +190,15 @@
 
                                     <div class="d-flex gap-1 flex-wrap">
 
-                                        {{-- Approve --}}
+                                        @php
+                                            $paymentType = match (true) {
+                                                $transaction->event_reg_id !== null => 'event',
+                                                $transaction->order_id !== null => 'order',
+                                                default => 'invoice',
+                                            };
+                                        @endphp
+
+                                        {{-- Approve / Reject --}}
                                         @if($transaction->status === 'pending')
 
                                             <button
@@ -176,7 +207,7 @@
                                                 onclick="openVerifyModal(
                                                     '{{ route('admin.payment-transactions.verify', $transaction) }}',
                                                     'approved',
-                                                    '{{ $transaction->order_id ? 'order' : 'invoice' }}'
+                                                    '{{ $paymentType }}'
                                                 )">
 
                                                 <i class="bi bi-check-lg"></i>
@@ -184,14 +215,13 @@
 
                                             </button>
 
-                                            {{-- Reject --}}
                                             <button
                                                 type="button"
                                                 class="btn btn-sm btn-danger"
                                                 onclick="openVerifyModal(
                                                     '{{ route('admin.payment-transactions.verify', $transaction) }}',
                                                     'rejected',
-                                                    '{{ $transaction->order_id ? 'order' : 'invoice' }}'
+                                                    '{{ $paymentType }}'
                                                 )">
 
                                                 <i class="bi bi-x-lg"></i>
@@ -226,6 +256,7 @@
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#orderDetailsModal{{ $transaction->id }}"
                                                 title="View Order">
+
                                                 <i class="bi bi-cart3"></i>
 
                                             </button>
@@ -255,7 +286,6 @@
                     </tbody>
 
                 </table>
-
             </div>
         </div>
 
@@ -292,7 +322,6 @@
 
                 <div class="modal-content">
 
-                    {{-- Header --}}
                     <div class="modal-header">
 
                         <div>
@@ -301,23 +330,12 @@
                                 class="modal-title"
                                 id="invoiceItemsTitle{{ $transaction->id }}">
                                 Invoice Details
-
                             </h5>
 
                             <small class="text-muted">
-
                                 Invoice:
                                 {{ $transaction->invoice->invoice_number }}
-
                             </small>
-
-                            @if($transaction->order)
-                                <br>
-                                <small class="text-primary">
-                                    Order:
-                                    {{ $transaction->order->order_number }}
-                                </small>
-                            @endif
 
                         </div>
 
@@ -340,7 +358,6 @@
                         <div class="row g-3 mb-4">
 
                             <div class="col-md-6">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -358,11 +375,9 @@
                                     </small>
 
                                 </div>
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -374,11 +389,9 @@
                                     </h5>
 
                                 </div>
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -390,11 +403,9 @@
                                     </strong>
 
                                 </div>
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -406,7 +417,6 @@
                                     </strong>
 
                                 </div>
-
                             </div>
 
                         </div>
@@ -485,7 +495,6 @@
                                 </tbody>
 
                                 <tfoot>
-
                                     <tr>
                                         <th colspan="3" class="text-end">
                                             Invoice Total
@@ -495,7 +504,6 @@
                                             {{ number_format((float) $transaction->invoice->amount, 2) }}
                                         </th>
                                     </tr>
-
                                 </tfoot>
 
                             </table>
@@ -512,7 +520,6 @@
                             <div class="row g-3">
 
                                 <div class="col-md-6">
-
                                     <small class="text-muted d-block">
                                         Payment Gateway
                                     </small>
@@ -520,11 +527,9 @@
                                     <strong>
                                         {{ $transaction->paymentGateway?->name ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-6">
-
                                     <small class="text-muted d-block">
                                         Transaction ID
                                     </small>
@@ -532,11 +537,9 @@
                                     <strong>
                                         {{ $transaction->trx_id ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-6">
-
                                     <small class="text-muted d-block">
                                         Sender Mobile
                                     </small>
@@ -544,11 +547,9 @@
                                     <strong>
                                         {{ $transaction->sender_mobile ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-6">
-
                                     <small class="text-muted d-block">
                                         Payment Amount
                                     </small>
@@ -556,11 +557,9 @@
                                     <strong class="text-primary">
                                         {{ number_format((float) $transaction->amount, 2) }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-6">
-
                                     <small class="text-muted d-block">
                                         Payment Status
                                     </small>
@@ -568,11 +567,9 @@
                                     <span class="badge bg-{{ $transaction->status === 'approved' ? 'success' : ($transaction->status === 'rejected' ? 'danger' : 'warning') }}">
                                         {{ ucfirst($transaction->status) }}
                                     </span>
-
                                 </div>
 
                                 <div class="col-md-6">
-
                                     <small class="text-muted d-block">
                                         Submitted At
                                     </small>
@@ -580,7 +577,6 @@
                                     <strong>
                                         {{ $transaction->submitted_at?->format('d M Y h:i A') ?? '—' }}
                                     </strong>
-
                                 </div>
 
                             </div>
@@ -595,9 +591,7 @@
                             type="button"
                             class="btn btn-secondary"
                             data-bs-dismiss="modal">
-
                             Close
-
                         </button>
 
                     </div>
@@ -632,11 +626,10 @@
             aria-labelledby="orderDetailsTitle{{ $transaction->id }}"
             aria-hidden="true">
 
-            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" max-width="500px">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
 
                 <div class="modal-content">
 
-                    {{-- Header --}}
                     <div class="modal-header">
 
                         <div>
@@ -645,7 +638,6 @@
                                 class="modal-title"
                                 id="orderDetailsTitle{{ $transaction->id }}">
                                 Order Details
-
                             </h5>
 
                             <small class="text-muted">
@@ -674,22 +666,23 @@
                         <div class="row g-3 mb-4">
 
                             <div class="col-md-6">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <strong>
                                         Order Number: {{ $order->order_number }}
-                                    </strong><br>
-                                    <small text-muted>
-                                        Order Date: {{ $order->created_at?->format('d M Y h:i A') ?? '—' }}
+                                    </strong>
+
+                                    <br>
+
+                                    <small class="text-muted">
+                                        Order Date:
+                                        {{ $order->created_at?->format('d M Y h:i A') ?? '—' }}
                                     </small>
 
                                 </div>
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -701,11 +694,9 @@
                                     </h5>
 
                                 </div>
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -717,11 +708,9 @@
                                     </strong>
 
                                 </div>
-
                             </div>
 
                             <div class="col-md-3">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -741,11 +730,9 @@
                                     </span>
 
                                 </div>
-
                             </div>
 
                             <div class="col-md-3">
-
                                 <div class="border rounded p-3 h-100">
 
                                     <small class="text-muted d-block">
@@ -765,11 +752,9 @@
                                     </span>
 
                                 </div>
-
                             </div>
 
                         </div>
-
 
                         {{-- Order Items --}}
                         <h6 class="mb-3">
@@ -835,7 +820,6 @@
                                 </tbody>
 
                                 <tfoot>
-
                                     <tr>
                                         <th colspan="4" class="text-end">
                                             Grand Total
@@ -845,13 +829,11 @@
                                             {{ number_format((float) $order->total_amount, 2) }}
                                         </th>
                                     </tr>
-
                                 </tfoot>
 
                             </table>
 
                         </div>
-
 
                         {{-- Serial Numbers --}}
                         @if($order->serials->isNotEmpty())
@@ -874,7 +856,6 @@
 
                         @endif
 
-
                         {{-- Current Payment Information --}}
                         <h6 class="mb-3">
                             Current Payment Information
@@ -885,7 +866,6 @@
                             <div class="row g-3">
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Gateway
                                     </small>
@@ -893,11 +873,9 @@
                                     <strong>
                                         {{ $transaction->paymentGateway?->name ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Transaction ID
                                     </small>
@@ -905,11 +883,9 @@
                                     <strong>
                                         {{ $transaction->trx_id ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Sender Mobile
                                     </small>
@@ -917,11 +893,9 @@
                                     <strong>
                                         {{ $transaction->sender_mobile ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Payment Amount
                                     </small>
@@ -929,11 +903,9 @@
                                     <strong class="text-primary">
                                         {{ number_format((float) $transaction->amount, 2) }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Payment Status
                                     </small>
@@ -949,11 +921,9 @@
                                     <span class="badge bg-{{ $currentStatusClass }}">
                                         {{ ucfirst($transaction->status) }}
                                     </span>
-
                                 </div>
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Submitted At
                                     </small>
@@ -961,11 +931,9 @@
                                     <strong>
                                         {{ $transaction->submitted_at?->format('d M Y h:i A') ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Verified By
                                     </small>
@@ -973,11 +941,9 @@
                                     <strong>
                                         {{ $transaction->verifier?->full_name ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 <div class="col-md-3">
-
                                     <small class="text-muted d-block">
                                         Verified At
                                     </small>
@@ -985,7 +951,6 @@
                                     <strong>
                                         {{ $transaction->verified_at?->format('d M Y h:i A') ?? '—' }}
                                     </strong>
-
                                 </div>
 
                                 @if($transaction->rejection_reason)
@@ -1008,9 +973,9 @@
 
                         </div>
 
-
                         {{-- Order Payment History --}}
                         <h6 class="mb-3">
+
                             Order Payment History
 
                             <span class="badge bg-secondary">
@@ -1108,16 +1073,13 @@
 
                     </div>
 
-                    {{-- Footer --}}
                     <div class="modal-footer">
 
                         <button
                             type="button"
                             class="btn btn-secondary"
                             data-bs-dismiss="modal">
-
                             Close
-
                         </button>
 
                     </div>
@@ -1152,7 +1114,6 @@
 
             <div class="modal-content">
 
-                {{-- Header --}}
                 <div class="modal-header">
 
                     <h5 class="modal-title" id="verifyTitle">
@@ -1168,7 +1129,6 @@
 
                 </div>
 
-                {{-- Body --}}
                 <div class="modal-body">
 
                     <input
@@ -1182,11 +1142,8 @@
                         id="rejectionReasonWrapper">
 
                         <label class="form-label">
-
                             Rejection Reason
-
                             <span class="text-danger">*</span>
-
                         </label>
 
                         <textarea
@@ -1205,32 +1162,25 @@
                     <div
                         class="alert alert-warning mb-0"
                         id="verifyMessage">
-
                         Confirm this payment action.
-
                     </div>
 
                 </div>
 
-                {{-- Footer --}}
                 <div class="modal-footer">
 
                     <button
                         type="button"
                         class="btn btn-secondary"
                         data-bs-dismiss="modal">
-
                         Cancel
-
                     </button>
 
                     <button
                         type="submit"
                         class="btn btn-primary"
                         id="verifySubmit">
-
                         Confirm
-
                     </button>
 
                 </div>
@@ -1253,9 +1203,11 @@
 @push('scripts')
 
 <script>
-
     /**
      * Open payment verification modal.
+     *
+     * Supported payment types:
+     * invoice, order, event
      */
     function openVerifyModal(url, status, paymentType = 'invoice') {
 
@@ -1269,11 +1221,19 @@
             'rejectionReason'
         );
 
+        const submitButton = document.getElementById(
+            'verifySubmit'
+        );
+
         const isApproved = status === 'approved';
 
-        const type = paymentType === 'order'
-            ? 'Order'
-            : 'Invoice';
+        const paymentLabels = {
+            invoice: 'Invoice',
+            order: 'Order',
+            event: 'Event Registration',
+        };
+
+        const type = paymentLabels[paymentType] ?? 'Payment';
 
         // Form action
         form.action = url;
@@ -1288,29 +1248,38 @@
                 : 'Reject Payment';
 
         // Confirmation message
+        const messages = {
+            invoice: {
+                approved: 'Approving this payment will mark the related invoice as paid.',
+                rejected: 'Rejecting this payment will allow another payment submission for this invoice.',
+            },
+            order: {
+                approved: 'Approving this payment will mark the related order as paid.',
+                rejected: 'Rejecting this payment will allow another payment submission for this order.',
+            },
+            event: {
+                approved: 'Approving this payment will confirm the event registration.',
+                rejected: 'Rejecting this payment will return the registration to pending payment, allowing another payment submission.',
+            },
+        };
+
         document.getElementById('verifyMessage').textContent =
-            isApproved
-                ? `Approving this payment will mark the related ${type} as paid.`
-                : `Rejecting this payment will allow another payment submission for this ${type}.`;
+            messages[paymentType]?.[status]
+            ?? (isApproved
+                ? `Approving this ${type} payment.`
+                : `Rejecting this ${type} payment.`);
 
         // Submit button
-        const submitButton = document.getElementById('verifySubmit');
+        submitButton.textContent = isApproved
+            ? 'Approve Payment'
+            : 'Reject Payment';
 
-        submitButton.textContent =
-            isApproved
-                ? 'Approve Payment'
-                : 'Reject Payment';
-
-        submitButton.className =
-            isApproved
-                ? 'btn btn-success'
-                : 'btn btn-danger';
+        submitButton.className = isApproved
+            ? 'btn btn-success'
+            : 'btn btn-danger';
 
         // Rejection reason
-        reasonWrapper.classList.toggle(
-            'd-none',
-            isApproved
-        );
+        reasonWrapper.classList.toggle('d-none', isApproved);
 
         reasonInput.required = !isApproved;
 
@@ -1320,9 +1289,7 @@
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('verifyModal')
         ).show();
-
     }
-
 </script>
 
 @endpush

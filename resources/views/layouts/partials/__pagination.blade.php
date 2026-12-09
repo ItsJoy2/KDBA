@@ -7,8 +7,15 @@
 
         @if ($items->hasPages())
             <div class="float-end">
-                {{ $items->onEachSide(1)->links('admin.layouts.partials.pagination-links') }}
+                {{ $items->onEachSide(1)->links('pagination::bootstrap-5') }}
             </div>
         @endif
     </div>
 @endif
+
+<style>
+    .card-footer .pagination-info,
+.card-footer .small.text-muted {
+    display: none !important;
+}
+</style>

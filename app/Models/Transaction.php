@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Cms\CmsEventRegistration;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\PaymentGateway;
@@ -16,6 +17,7 @@ class Transaction extends Model
         'invoice_id',
         'order_id',
         'vakalatnama_sticker_order_id',
+        'event_reg_id',
         'invoice_item_id',
         'order_item_id',
         'user_id',
@@ -89,5 +91,9 @@ class Transaction extends Model
             VakalatnamaStickerOrder::class,
             'transaction_id'
         );
+    }
+    public function eventRegistration(): BelongsTo
+    {
+        return $this->belongsTo(CmsEventRegistration::class, 'event_reg_id');
     }
 }

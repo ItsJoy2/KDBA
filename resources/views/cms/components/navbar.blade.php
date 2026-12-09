@@ -14,7 +14,7 @@
         <li class="nav-item"><a class="nav-link" href="{{ route('about') }}">About</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('committee') }}">Committee</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('notices') }}">Notices</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ route('events') }}">Events</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ route('events.index') }}">Events</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('articles') }}">Articles</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('contact') }}">Contact</a></li>
       </ul>

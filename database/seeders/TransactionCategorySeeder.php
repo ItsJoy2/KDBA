@@ -14,6 +14,7 @@ class TransactionCategorySeeder extends Seeder
             'membership-fees',
             'monthly-fees',
             'yearly-fees',
+            'event-registration',
         ];
 
         $categories = [
@@ -71,6 +72,12 @@ class TransactionCategorySeeder extends Seeder
                 'slug' => 'vakalatnama-sticker',
                 'type' => 'income',
                 'description' => 'Income from Vakalatnama sticker orders.',
+            ],
+            [
+                'name' => 'Event Registration',
+                'slug' => 'event-registration',
+                'type' => 'income',
+                'description' => 'Income received from event registration fees.',
             ],
 
             // Expense Categories

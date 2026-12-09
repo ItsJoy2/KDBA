@@ -154,7 +154,7 @@ class UserController extends Controller
 
         $users = $query
             ->latest('id')
-            ->paginate((int) ($filters['per_page'] ?? 20))
+            ->paginate((int) ($filters['per_page'] ?? 10))
             ->withQueryString();
 
         // Private Photo URL

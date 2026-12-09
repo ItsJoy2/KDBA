@@ -402,6 +402,149 @@
                     </li>
                 @endif
 
+
+
+
+                {{-- ==================== CMS MANAGEMENT ==================== --}}
+
+                @php
+                    $user = auth()->user();
+
+                    $canAccessArticles = collect([
+                        'cms.articles.create',
+                        'cms.articles.edit_own',
+                        'cms.articles.view_all',
+                        'cms.articles.publish',
+                        'cms.articles.approve',
+                        'cms.articles.reject',
+                        'cms.articles.delete',
+                    ])->contains(fn ($permission) => $user->hasPermission($permission));
+
+                    $canAccessCommittee = collect([
+                        'cms.committee.view',
+                        'cms.committee.create',
+                        'cms.committee.edit',
+                        'cms.committee.delete',
+                        'cms.designations.manage',
+                    ])->contains(fn ($permission) => $user->hasPermission($permission));
+                @endphp
+
+                {{-- HERO SLIDES --}}
+                {{-- @if($user->hasPermission('cms.home.manage'))
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.home.hero-slides.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.cms.home.hero-slides.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-images"></i>
+                            <p>Hero Slides</p>
+                        </a>
+                    </li>
+                @endif --}}
+
+                {{-- ABOUT CONTENTS --}}
+                @if($user->hasPermission('cms.home.manage'))
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.about-contents.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.cms.about-contents.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-file-earmark-text"></i>
+                            <p>About Contents</p>
+                        </a>
+                    </li>
+                @endif
+
+                {{-- NOTICES --}}
+                @if($user->hasPermission('cms.notices.manage'))
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.notices.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.cms.notices.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-megaphone"></i>
+                            <p>Notices</p>
+                        </a>
+                    </li>
+                @endif
+
+                {{-- GALLERY --}}
+                {{-- @if($user->hasPermission('cms.gallery.manage'))
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.gallery.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.cms.gallery.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-images"></i>
+                            <p>Gallery</p>
+                        </a>
+                    </li>
+                @endif --}}
+
+                {{-- EXECUTIVE COMMITTEE --}}
+                @if($canAccessCommittee)
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.committee.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.cms.committee.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-people"></i>
+                            <p>Executive Committee</p>
+                        </a>
+                    </li>
+                @endif
+
+                {{-- ARTICLES --}}
+                {{-- @if($canAccessArticles)
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.articles.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.cms.articles.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-newspaper"></i>
+                            <p>Articles</p>
+                        </a>
+                    </li>
+                @endif --}}
+
+
+                {{-- EVENTS --}}
+                @if($user->hasPermission('cms.events.manage'))
+                    @php
+                        $isEventMenuActive = request()->routeIs(
+                            'admin.cms.events.*',
+                            'admin.cms.event-categories.*'
+                        );
+                    @endphp
+
+                    <li class="nav-item {{ $isEventMenuActive ? 'menu-open' : '' }}">
+
+                        <a href="#"
+                        class="nav-link {{ $isEventMenuActive ? 'active' : '' }}">
+
+                            <i class="nav-icon bi bi-calendar-event"></i>
+
+                            <p>
+                                Events
+                                <i class="nav-arrow bi bi-chevron-right"></i>
+                            </p>
+                        </a>
+
+                        <ul class="nav nav-treeview">
+
+                            {{-- ALL EVENTS --}}
+                            <li class="nav-item">
+                                <a href="{{ route('admin.cms.events.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.cms.events.*') ? 'active' : '' }}">
+
+                                    <i class="nav-icon bi bi-circle"></i>
+                                    <p>All Events</p>
+                                </a>
+                            </li>
+
+                            {{-- EVENT CATEGORIES --}}
+                            <li class="nav-item">
+                                <a href="{{ route('admin.cms.event-categories.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.cms.event-categories.*') ? 'active' : '' }}">
+
+                                    <i class="nav-icon bi bi-circle"></i>
+                                    <p>Event Categories</p>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+                @endif
+
+
                 {{-- ==================== SETTINGS ==================== --}}
 
                 @if(

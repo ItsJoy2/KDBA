@@ -18,6 +18,10 @@ class DatabaseSeeder extends Seeder
             VakalatnamaStickerSettingSeeder::class,
             VakalatnamaStickerTransactionCategorySeeder::class,
             VakalatnamaStickerPermissionSeeder::class,
+            CmsPermissionSeeder::class,
+            CmsInitialDataSeeder::class,
+            CmsAboutContentSeeder::class,
+            Committee2026_2027Seeder::class,
         ]);
     }
 }

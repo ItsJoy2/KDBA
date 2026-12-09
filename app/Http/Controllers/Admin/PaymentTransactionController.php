@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VerifyTransactionRequest;
+use App\Models\Cms\CmsEventRegistration;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Transaction;
@@ -28,7 +29,8 @@ class PaymentTransactionController extends Controller
             ->where(function ($query) {
                 $query->whereNotNull('invoice_id')
                     ->orWhereNotNull('order_id')
-                    ->orWhereHas('vakalatnamaStickerOrder');
+                    ->orWhereHas('vakalatnamaStickerOrder')
+                    ->orWhereNotNull('event_reg_id');
             })
             ->with([
                 'user:id,full_name,membership_number',
@@ -52,6 +54,9 @@ class PaymentTransactionController extends Controller
 
                 'vakalatnamaStickerOrder.user:id,full_name,membership_number',
                 'vakalatnamaStickerOrder.creator:id,full_name',
+
+                'eventRegistration.event:id,title',
+                'eventRegistration.user:id,full_name,membership_number',
             ])
             ->latest()
             ->paginate(20);
@@ -137,6 +142,66 @@ class PaymentTransactionController extends Controller
                     $data,
                     $verifiedBy
                 );
+
+                return;
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Event Registration Payment Verification
+            |--------------------------------------------------------------------------
+            */
+            if ($lockedTransaction->event_reg_id !== null) {
+                $registration = CmsEventRegistration::query()
+                    ->whereKey($lockedTransaction->event_reg_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($registration->status !== 'pending_verification') {
+                    throw ValidationException::withMessages([
+                        'registration' => 'The event registration is not awaiting verification.',
+                    ]);
+                }
+
+                if (! Amount::equals(
+                    (string) $lockedTransaction->amount,
+                    (string) $registration->fee_amount
+                )) {
+                    throw ValidationException::withMessages([
+                        'amount' => 'Payment amount does not match the event registration fee.',
+                    ]);
+                }
+
+                if ($data['status'] === 'approved') {
+                    $lockedTransaction->update([
+                        'status' => 'approved',
+                        'verified_by' => $verifiedBy,
+                        'verified_at' => now(),
+                        'rejection_reason' => null,
+                    ]);
+
+                    $registration->update([
+                        'status' => 'approved',
+                        'confirmed_at' => now(),
+                        'rejection_reason' => null,
+                    ]);
+                } else {
+                    $reason = $data['rejection_reason'] ?? null;
+
+                    $lockedTransaction->update([
+                        'status' => 'rejected',
+                        'verified_by' => $verifiedBy,
+                        'verified_at' => now(),
+                        'rejection_reason' => $reason,
+                    ]);
+
+                    // Member can submit payment again.
+                    $registration->update([
+                        'status' => 'pending_payment',
+                        'confirmed_at' => null,
+                        'rejection_reason' => $reason,
+                    ]);
+                }
 
                 return;
             }

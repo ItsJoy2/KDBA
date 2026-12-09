@@ -12,7 +12,14 @@
       </div>
       <div class="col-6 col-lg-2">
         <h5>Quick links</h5>
-        <ul><li><a href="{{ route('about') }}">About</a></li><li><a href="{{ route('committee') }}">Committee</a></li><li><a href="{{ route('notices') }}">Notices</a></li><li><a href="{{ route('events') }}">Events</a></li><li><a href="{{ route('articles') }}">Articles</a></li><li><a href="{{ route('contact') }}">Contact</a></li></ul>
+        <ul>
+          <li><a href="{{ route('about') }}">About</a></li>
+          <li><a href="{{ route('committee') }}">Committee</a></li>
+          <li><a href="{{ route('notices') }}">Notices</a></li>
+          <li><a href="{{ route('events.index') }}">Events</a></li>
+          <li><a href="{{ route('articles') }}">Articles</a></li>
+          <li><a href="{{ route('contact') }}">Contact</a></li>
+        </ul>
       </div>
       <div class="col-lg-6">
         <h5><i class="bi bi-telephone-fill me-2 text-warning"></i>Emergency contacts, Khagrachari</h5>

@@ -31,7 +31,7 @@
                     <div class="container">
                         <h1>Learning, ethics and advocacy</h1>
                         <p>Seminars, workshops and training that keep our members sharp and our profession respected.</p>
-                        <a href="{{ route('events') }}" class="btn btn-gold me-2">Upcoming events</a>
+                        <a href="{{ route('events.index') }}" class="btn btn-gold me-2">Upcoming events</a>
                         <a href="#articles" class="btn btn-line">Read articles</a>
                     </div>
                 </div>
@@ -60,15 +60,31 @@
 
 
     <!-- ===== HISTORY & CORE VALUES ===== -->
+    @php
+        $history = $aboutContents->get('history');
+        $integrity = $aboutContents->get('core-value-integrity');
+        $independence = $aboutContents->get('core-value-independence');
+        $inclusion = $aboutContents->get('core-value-inclusion');
+    @endphp
+
     <section id="history">
         <div class="container">
             <div class="row g-5 align-items-stretch">
                 <div class="col-lg-7">
-                    <h2 class="sec-title">Our history and establishment</h2>
+                    <h2 class="sec-title">
+                        {{ $history->title ?? 'Our history and establishment' }}
+                    </h2>
                     <div class="rule"></div>
-                    <p class="lead serif">The Khagrachari District Bar Association began as a small gathering of advocates who believed that justice in the hills should be as accessible as it is anywhere in the country.</p>
-                    <p>Over the decades it has grown into the professional home of the district’s legal community, defending the independence of the Bar, protecting the dignity of its members and serving citizens of every community, language and background.</p>
-                    <a href="#leadership-messages" class="btn btn-gold mt-2">Read more <i class="bi bi-arrow-right ms-1"></i></a>
+
+                    <p class="lead serif">
+                        {{ $history->short_description ?? '' }}
+                    </p>
+
+                    <p>{{ $history->content ?? '' }}</p>
+
+                    <a href="#leadership-messages" class="btn btn-gold mt-2">
+                        Read more <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
                 </div>
 
                 <div class="col-lg-5">
@@ -78,24 +94,24 @@
                         <div class="pillar">
                             <i class="bi bi-shield-check"></i>
                             <div>
-                                <h5>Integrity</h5>
-                                <p>Honest, ethical advocacy in every case.</p>
+                                <h5>{{ $integrity->title ?? 'Integrity' }}</h5>
+                                <p>{{ $integrity->short_description ?? $integrity->content ?? '' }}</p>
                             </div>
                         </div>
 
                         <div class="pillar">
                             <i class="bi bi-award"></i>
                             <div>
-                                <h5>Independence</h5>
-                                <p>A free Bar that serves clients without fear or favour.</p>
+                                <h5>{{ $independence->title ?? 'Independence' }}</h5>
+                                <p>{{ $independence->short_description ?? $independence->content ?? '' }}</p>
                             </div>
                         </div>
 
                         <div class="pillar">
                             <i class="bi bi-people"></i>
                             <div>
-                                <h5>Inclusion</h5>
-                                <p>Equal access to justice for every community in the hills.</p>
+                                <h5>{{ $inclusion->title ?? 'Inclusion' }}</h5>
+                                <p>{{ $inclusion->short_description ?? $inclusion->content ?? '' }}</p>
                             </div>
                         </div>
                     </div>
@@ -148,34 +164,61 @@
             <h2 class="sec-title">Notice board</h2>
             <div class="rule"></div>
 
-            <div class="row gx-4" id="noticeList"></div>
+            <div class="row gx-4" id="noticeList">
+                @forelse($notices->chunk(5) as $noticeColumn)
+                    <div class="col-lg-6">
+                        @foreach($noticeColumn as $notice)
+                            @php
+                                $pdfUrl = $notice->attachment_path
+                                    ? asset('storage/' . ltrim($notice->attachment_path, '/'))
+                                    : null;
+                            @endphp
+
+                            <div class="notice">
+                                <div class="date">
+                                    <b>{{ $notice->published_at->format('d') }}</b>
+                                    <span>{{ $notice->published_at->format('M Y') }}</span>
+                                </div>
+
+                                @if($pdfUrl)
+                                    <a class="t"
+                                    href="{{ $pdfUrl }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Open PDF in new tab">
+                                        {{ $notice->title }}
+                                    </a>
+
+                                    <a class="pdf-btn"
+                                    href="{{ $pdfUrl }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Open PDF: {{ $notice->title }}">
+                                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                                        <span class="d-none d-sm-inline">View</span>
+                                    </a>
+                                @else
+                                    <a class="t" href="{{ route('notices') }}">
+                                        {{ $notice->title }}
+                                    </a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <p class="text-center">No notices available.</p>
+                    </div>
+                @endforelse
+            </div>
 
             <div class="text-center mt-4">
-                <a href="{{ route('notices') }}" class="btn btn-outline-gold">View all notices <i class="bi bi-arrow-right ms-1"></i></a>
+                <a href="{{ route('notices') }}" class="btn btn-outline-gold">
+                    View all notices <i class="bi bi-arrow-right ms-1"></i>
+                </a>
             </div>
         </div>
     </section>
-
-
-    <!-- PDF preview modal -->
-    <div class="modal fade" id="pdfModal" tabindex="-1">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="pdfTitle"></h5>
-                    <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body p-0">
-                    <iframe id="pdfFrame" class="pdf-frame" title="PDF preview"></iframe>
-                </div>
-
-                <div class="modal-footer">
-                    <a id="pdfDl" class="btn btn-gold" download><i class="bi bi-download me-2"></i>Download PDF</a>
-                </div>
-            </div>
-        </div>
-    </div>
 
 
     <!-- ===== EVENTS ===== -->
@@ -184,10 +227,68 @@
             <h2 class="sec-title">Events and seminars</h2>
             <div class="rule"></div>
 
-            <div class="row g-4" id="eventList" data-events-url="{{ route('events') }}"></div>
+            <div class="row g-4" id="eventList">
+                @forelse($events as $event)
+                    @php
+                        $eventDate = $event->starts_at;
+                        $isPastEvent = $event->ends_at
+                            ? $event->ends_at->isPast()
+                            : ($eventDate && $eventDate->isPast());
+                    @endphp
+
+                    <div class="col-md-6 col-lg-4">
+                        <article class="event {{ $isPastEvent ? 'past' : '' }}">
+                            <div class="top">
+                                <b>
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    {{ $eventDate?->format('d F Y') ?? 'Date not set' }}
+                                </b>
+
+                                <span class="tag">
+                                    {{ $isPastEvent ? 'Completed' : ($event->category->name ?? 'Event') }}
+                                </span>
+                            </div>
+
+                            <div class="body">
+                                <h4>{{ $event->title }}</h4>
+
+                                <p class="meta mb-1">
+                                    <i class="bi bi-clock me-2"></i>
+                                    @if($eventDate)
+                                        {{ $eventDate->format('h:i A') }}
+                                        @if($event->ends_at)
+                                            – {{ $event->ends_at->format('h:i A') }}
+                                        @endif
+                                    @else
+                                        Time not announced
+                                    @endif
+                                </p>
+
+                                <p class="meta">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    {{ $event->venue ?? 'Venue not announced' }}
+                                </p>
+
+                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($event->description ?? ''), 150) }}</p>
+
+                                <a href="{{ route('events.index') }}"
+                                class="btn {{ $isPastEvent ? 'btn-outline-gold' : 'btn-gold' }} mt-auto align-self-start">
+                                    {{ $isPastEvent ? 'View details' : 'View event' }}
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <p class="text-center">No upcoming events available.</p>
+                    </div>
+                @endforelse
+            </div>
 
             <div class="text-center mt-4">
-                <a href="{{ route('events') }}" class="btn btn-outline-gold">View all events <i class="bi bi-arrow-right ms-1"></i></a>
+                <a href="{{ route('events.index') }}" class="btn btn-outline-gold">
+                    View all events <i class="bi bi-arrow-right ms-1"></i>
+                </a>
             </div>
         </div>
     </section>
@@ -200,13 +301,55 @@
             <div class="rule"></div>
 
             <div class="slider" id="sCommittee">
-                <button class="nav-arrow l" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
-                <div class="track"></div>
-                <button class="nav-arrow r" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+                <button class="nav-arrow l" type="button" aria-label="Previous">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <div class="track">
+                    @forelse($currentCommittee?->members ?? [] as $member)
+                        @php
+                            $memberName = $member->user->full_name
+                                ?? $member->user->name
+                                ?? 'Member';
+
+                            $designationName = $member->designation->title
+                                ?? $member->designation->name
+                                ?? 'Executive Member';
+
+                            $photo = $member->user->photo
+                                ?? $member->user->profile_photo_path
+                                ?? null;
+
+                            $photoUrl = $photo
+                                ? (str_starts_with($photo, 'http')
+                                    ? $photo
+                                    : asset('storage/' . ltrim($photo, '/')))
+                                : asset('assets/images/member/default-avatar.jpg');
+                        @endphp
+
+                        <div class="person">
+                            <img src="{{ $photoUrl }}"
+                                alt="{{ $memberName }}"
+                                loading="lazy"
+                                onerror="this.onerror=null;this.src='{{ asset('assets/images/member/default-avatar.jpg') }}'">
+
+                            <h5>{{ $memberName }}</h5>
+                            <p>{{ $designationName }}</p>
+                        </div>
+                    @empty
+                        <p class="text-center">Current committee information is not available.</p>
+                    @endforelse
+                </div>
+
+                <button class="nav-arrow r" type="button" aria-label="Next">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
             </div>
 
             <div class="text-center mt-4">
-                <a href="{{ route('committee') }}" class="btn btn-outline-gold">Committee archive <i class="bi bi-arrow-right ms-1"></i></a>
+                <a href="{{ route('committee') }}" class="btn btn-outline-gold">
+                    Committee archive <i class="bi bi-arrow-right ms-1"></i>
+                </a>
             </div>
         </div>
     </section>
@@ -238,6 +381,10 @@
                 <button class="nav-arrow l" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
                 <div class="track"></div>
                 <button class="nav-arrow r" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ route('digitalization.committee') }}" class="btn btn-outline-gold">All  Founder Member <i class="bi bi-arrow-right ms-1"></i></a>
             </div>
         </div>
     </section>
@@ -426,6 +573,10 @@
                 <button class="nav-arrow l" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
                 <div class="track"></div>
                 <button class="nav-arrow r" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ route('digitalization.committee') }}" class="btn btn-outline-gold">All Member <i class="bi bi-arrow-right ms-1"></i></a>
             </div>
         </div>
     </section>
