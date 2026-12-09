@@ -31,11 +31,7 @@
         })();
     </script>
 
-        {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">
 
-
-    <link rel="stylesheet" href="{{ asset('assets/css/bangla-font.css') }}">
 
     {{-- Google Fonts --}}
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap"
@@ -48,8 +44,14 @@
     {{-- Bootstrap Icons --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
         rel="stylesheet">
+
+                {{-- Custom CSS --}}
+    <link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">
+
+
+    <link rel="stylesheet" href="{{ asset('assets/css/bangla-font.css') }}">
         
-    @include('layouts.partials.__theme-init')
+    {{-- @include('layouts.partials.__theme-init') --}}
 
 
     @stack('styles')
