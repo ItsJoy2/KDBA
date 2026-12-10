@@ -246,7 +246,7 @@ const digital = [
     [   
         "Adv. Md. Shazahan", 
         "Member", 
-        null
+        "/assets/images/association-people/md-shazahan.jpg"
     ],
     [   "Adv. Md. Robiul Islam", 
         "Member", 
