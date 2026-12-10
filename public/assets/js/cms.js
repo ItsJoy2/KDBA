@@ -243,18 +243,18 @@ const digital = [
         "Convener",
         "/assets/images/association-people/karim_ulla.jpg"
     ],
-    [   "Adv. Md. Faruk Ahmmed", 
+    [   
+        "Adv. Md. Shazahan", 
         "Member", 
-        "/assets/images/association-people/Faruk_Ahmmed.jpg"
+        null
     ],
     [   "Adv. Md. Robiul Islam", 
         "Member", 
         "/assets/images/association-people/Md_Robiul_Islam.jpg"
     ],
-    [   
-        "Adv. Md. Shazahan", 
+    [   "Adv. Faruk Ahmmed", 
         "Member", 
-        null
+        "/assets/images/association-people/Faruk_Ahmmed.jpg"
     ],
 ];
 
