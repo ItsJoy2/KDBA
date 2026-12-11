@@ -196,7 +196,7 @@
                         <tr>
                             <th>#</th>
                             <th>Date</th>
-                            <th>Reference</th>
+                            <th>Note</th>
                             <th>Category</th>
                             <th class="text-end">Amount</th>
                             <th>Status</th>
@@ -213,7 +213,7 @@
                                     {{ $transaction->created_at?->format('d M Y, h:i A') }}
                                 </td>
 
-                                <td>
+                                {{-- <td>
                                     @if($transaction->invoice)
                                         <strong>{{ $transaction->user?->full_name ?? 'Unknown User' }}</strong>
                                         <div class="small text-muted">
@@ -226,6 +226,28 @@
                                         </div>
                                     @else
                                         <code>{{ $transaction->trx_id }}</code>
+                                    @endif
+                                </td> --}}
+
+                                <td>
+                                    @php
+                                        $note = trim($transaction->note ?? '');
+                                        $length = mb_strlen($note);
+                                    @endphp
+
+                                    @if($length > 20)
+                                        <span>{{ mb_substr($note, 0, 14) }}...{{ mb_substr($note, -3) }}</span>
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-link text-primary p-0 ms-1"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#noteModal"
+                                                data-note="{{ $note }}"
+                                                title="View full note">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    @else
+                                        {{ $note ?: '—' }}
                                     @endif
                                 </td>
 
@@ -296,5 +318,23 @@
 </div>
 
 @include('admin.finance.transactions.partials.__form')
+@include('admin.finance.transactions.partials.__view')
+
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const noteModal = document.getElementById('noteModal');
+    const fullNoteContent = document.getElementById('fullNoteContent');
+
+    if (!noteModal || !fullNoteContent) return;
+
+    noteModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        fullNoteContent.textContent = button?.getAttribute('data-note') || '';
+    });
+});
+</script>
+@endpush
 
 @endsection

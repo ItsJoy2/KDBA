@@ -203,32 +203,6 @@ Route::middleware(['auth', 'active.user', 'two-factor.complete', 'session.harden
         Route::get('/', [CacheManagementController::class,'index',])->name('index');
         Route::post('/clear', [CacheManagementController::class,'clear',])->name('clear');
     });
-    
-    // Route::prefix('admin')->name('admin.')->group(function () {
-
-    //     Route::prefix('membership-fees')->name('membership-fees.')->controller(MembershipFeeController::class)->group(function () {
-    //         Route::get('/', 'index')->middleware('permission:fees.manage')->name('index');
-    //         Route::put('/', 'update')->middleware('permission:fees.manage')->name('update');
-    //     });
-
-    //     Route::prefix('payment-gateways')->name('payment-gateways.')->controller(PaymentGatewayController::class)->group(function () {
-    //         Route::get('/', 'index')->middleware('permission:gateways.manage')->name('index');
-
-    //             Route::post('/', 'store')->middleware('permission:gateways.manage')->name('store');
-    //             Route::put('/{gateway}', 'update')->middleware('permission:gateways.manage')->name('update');
-    //             Route::delete('/{gateway}', 'destroy')->middleware('permission:gateways.manage')->name('destroy');
-    //         });
-
-    //     Route::prefix('invoices')->name('invoices.')->controller(InvoiceController::class)->group(function () {
-    //         Route::get('/', 'index')->middleware('permission:invoices.view')->name('index');
-    //         Route::post('/', 'store')->middleware('permission:invoices.create')->name('store');
-    //     });
-
-    //     Route::prefix('payment-transactions')->name('payment-transactions.')->controller(PaymentTransactionController::class)->group(function () {
-    //         Route::get('/', 'index')->middleware('permission:transactions.view')->name('index');
-    //         Route::post('/{transaction}/verify', 'verify')->middleware('permission:transactions.verify')->name('verify');
-    //     });
-    // });
 
     Route::prefix('admin')->name('admin.')->group(function () {
 

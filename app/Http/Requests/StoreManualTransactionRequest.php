@@ -37,10 +37,10 @@ class StoreManualTransactionRequest extends FormRequest
                     ->where('is_active', true),
             ],
 
-            'description' => [
-                'required',
+            'note' => [
+                'nullable',
                 'string',
-                'max:5000',
+                'max:200',
             ],
         ];
     }
@@ -58,7 +58,7 @@ class StoreManualTransactionRequest extends FormRequest
 
             'payment_gateway_id.exists' => 'The selected payment gateway is invalid or inactive.',
 
-            'description.required' => 'Transaction description is required.',
+            'note.max' => 'Transaction note may not exceed 200 characters.',
         ];
     }
 }

@@ -28,6 +28,7 @@ return new class extends Migration
             $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('verified_at')->nullable();
             $table->text('rejection_reason')->nullable();
+            $table->text('note')->nullable();
             $table->string('receipt_path')->nullable();
             $table->timestamp('submitted_at')->nullable();
             $table->timestamps();

@@ -210,6 +210,7 @@ class UserController extends Controller
                 'id',
                 'full_name',
                 'membership_number',
+                'doe',
             ]);
 
         return view('admin.users.create', compact(
@@ -477,6 +478,7 @@ class UserController extends Controller
                 'id',
                 'full_name',
                 'membership_number',
+                'doe',
             ]);
 
         return view('admin.users.edit', compact(

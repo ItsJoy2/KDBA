@@ -32,6 +32,7 @@ return new class extends Migration
 
             // Membership Information
             $table->string('membership_number', 50)->nullable()->unique();
+            $table->date('doe')->nullable();
             $table->date('bar_join_date')->nullable();
             $table->string('sanad_number', 100)->nullable();
             $table->date('sanad_date')->nullable();

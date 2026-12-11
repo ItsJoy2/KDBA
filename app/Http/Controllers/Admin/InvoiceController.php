@@ -26,43 +26,43 @@ class InvoiceController extends Controller
     /**
      * Admin invoice listing.
      */
-   public function index(Request $request): View
-{
-    $search = trim($request->input('search', ''));
+    public function index(Request $request): View
+    {
+        $search = trim($request->input('search', ''));
 
-    $invoices = Invoice::query()
-        ->with([
-            'user:id,full_name,email,membership_number,mobile',
-            'items',
-        ])
-        ->when($search !== '', function ($query) use ($search) {
-            $query->where(function ($invoiceQuery) use ($search) {
-                $invoiceQuery
-                    ->where('invoice_number', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($userQuery) use ($search) {
-                        $userQuery
-                            ->where('full_name', 'like', "%{$search}%")
-                            ->orWhere('membership_number', 'like', "%{$search}%")
-                            ->orWhere('mobile', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%");
-                    });
-            });
-        })
-        ->latest('id')
-        ->paginate(15)
-        ->withQueryString();
+        $invoices = Invoice::query()
+            ->with([
+                'user:id,full_name,email,membership_number,mobile',
+                'items',
+            ])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($invoiceQuery) use ($search) {
+                    $invoiceQuery
+                        ->where('invoice_number', 'like', "%{$search}%")
+                        ->orWhereHas('user', function ($userQuery) use ($search) {
+                            $userQuery
+                                ->where('full_name', 'like', "%{$search}%")
+                                ->orWhere('membership_number', 'like', "%{$search}%")
+                                ->orWhere('mobile', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
 
-    $paymentGateways = PaymentGateway::query()
-        ->where('is_active', true)
-        ->orderBy('sort_order')
-        ->get();
+        $paymentGateways = PaymentGateway::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
 
-    return view('admin.invoices.index', compact(
-        'invoices',
-        'search',
-        'paymentGateways'
-    ));
-}
+        return view('admin.invoices.index', compact(
+            'invoices',
+            'search',
+            'paymentGateways'
+        ));
+    }
 
     public function store(
         StoreInvoiceRequest $request,

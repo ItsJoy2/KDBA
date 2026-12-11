@@ -96,6 +96,12 @@ class AdminStoreTransactionRequest extends FormRequest
                 ] : []),
             ],
 
+            'note' => [
+                'nullable',
+                'string',
+                'max:200',
+            ],
+
             'receipt' => [
                 'nullable',
                 'file',
@@ -103,11 +109,6 @@ class AdminStoreTransactionRequest extends FormRequest
                 'max:5120',
             ],
 
-            /*
-            |--------------------------------------------------------------------------
-            | Transaction Status
-            |--------------------------------------------------------------------------
-            */
 
             'status' => [
                 'required',

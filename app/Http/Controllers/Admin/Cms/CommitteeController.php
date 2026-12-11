@@ -10,9 +10,7 @@ use App\Models\Cms\CommitteeDesignation;
 use App\Models\Cms\CommitteeTerm;
 use App\Models\User;
 use App\Services\Cms\CommitteeManagementService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CommitteeController extends Controller
@@ -121,87 +119,67 @@ class CommitteeController extends Controller
             'members.designation',
         ]);
 
+        $eligibleMembers = User::query()
+            ->whereIn('member_status', [
+                'member',
+                'life_member',
+            ])
+            ->where('approval_status', 'approved')
+            ->select([
+                'id',
+                'full_name',
+                'email',
+                'membership_number',
+            ])
+            ->orderBy('full_name')
+            ->get();
+
         return view('admin.cms.committee.board', [
             'term' => $term,
             'designations' => $this->committeeService->designations(),
             'members' => $term->members,
+            'eligibleMembers' => $eligibleMembers,
         ]);
     }
 
     /**
      * Save committee board assignments.
      */
+
     public function updateBoard(
         CommitteeBoardRequest $request,
         CommitteeTerm $term
     ): RedirectResponse {
         $data = $request->validated();
 
-        if (
-            (int) $data['committee_term_id']
-            !== (int) $term->id
-        ) {
-            abort(422, 'Invalid committee term.');
-        }
+        abort_unless(
+            (int) $data['committee_term_id'] === (int) $term->id,
+            422,
+            'Invalid committee term.'
+        );
+
+        // Map request field to the actual database foreign key.
+        $members = collect($data['members'])
+            ->map(function (array $member): array {
+                $member['designation_id'] = $member['committee_designation_id'];
+
+                unset($member['committee_designation_id']);
+
+                return $member;
+            })
+            ->values()
+            ->all();
 
         $this->committeeService->saveBoard(
             $term,
-            $data['members']
+            $members
         );
 
-        return back()->with(
-            'success',
-            'Committee board saved successfully.'
-        );
+        return redirect()
+            ->route('admin.cms.committee.edit', $term)
+            ->with('success', 'Committee board saved successfully.');
     }
 
-    /**
-     * Search eligible association members.
-     */
-    public function searchMembers(Request $request): JsonResponse
-    {
-        abort_unless(
-            $request->user()?->hasPermission('cms.committee.create')
-            || $request->user()?->hasPermission('cms.committee.edit'),
-            403
-        );
-
-        $validated = $request->validate([
-            'search' => [
-                'required',
-                'string',
-                'min:2',
-                'max:100',
-            ],
-        ]);
-
-        $search = trim($validated['search']);
-
-        $members = User::query()
-            ->whereIn('member_status', [
-                'member',
-                'life_member',
-            ])
-            ->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
-            })
-            ->select([
-                'id',
-                'name',
-                'email',
-                'phone',
-                'member_status',
-            ])
-            ->orderBy('name')
-            ->limit(20)
-            ->get();
-
-        return response()->json([
-            'data' => $members,
-        ]);
-    }
 
     /**
      * Display committee designations.

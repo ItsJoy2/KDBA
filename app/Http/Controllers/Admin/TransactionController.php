@@ -291,6 +291,7 @@ class TransactionController extends Controller
 
                     'amount'             => $invoice->amount,
                     'status'             => $paymentStatus,
+                    'note' => $validated['note'] ?? null,
                     'source'             => 'admin',
                     'recorded_by'        => $userId,
                     'verified_by'        => $autoApprove ? $userId : null,
@@ -394,7 +395,7 @@ class TransactionController extends Controller
                 'category_id' => $category->id,
                 'sender_mobile' => null,
                 'amount' => $validated['amount'],
-                // 'description' => $validated['description'],
+                'note' => $validated['note'] ?? null,
 
                 // Manual financial entries are recorded as approved.
                 'status' => 'approved',
@@ -409,10 +410,9 @@ class TransactionController extends Controller
         app(FinancialTransactionService::class)
             ->clearFinancialCache();
 
-        return back()->with(
-            'success',
-            'Financial transaction recorded successfully.'
-        );
+        return redirect()
+            ->route('admin.finance.transactions.index')
+            ->with('success', 'Financial transaction recorded successfully.');
     }
     public function createManual(): View
     {
@@ -420,7 +420,7 @@ class TransactionController extends Controller
             ->active()
             ->orderBy('type')
             ->orderBy('name')
-            ->get();
+            ->get(['id', 'name', 'type']);
 
         $paymentGateways = PaymentGateway::query()
             ->where('is_active', true)
@@ -555,7 +555,7 @@ class TransactionController extends Controller
                     'amount'            => $order->total_amount,
                     'status'            => 'approved',
                     'source'            => 'admin',
-
+                    'note' => $validated['note'] ?? null,
                     'recorded_by'       => $user->id,
                     'verified_by'       => $user->id,
                     'verified_at'       => $now,
@@ -691,7 +691,7 @@ class TransactionController extends Controller
                     'amount' => $lockedOrder->total_amount,
                     'status' => 'pending',
                     'source' => 'member',
-
+                    'note' => $validated['note'] ?? null,
                     'recorded_by' => auth()->id(),
                     'verified_by' => null,
                     'verified_at' => null,
@@ -833,8 +833,7 @@ class TransactionController extends Controller
                         : $validated['sender_mobile'],
 
                     'amount' => $stickerOrder->total_amount,
-                    'description' => 'Vakalatnama Sticker Order: '
-                        . $stickerOrder->order_number,
+                    'note' => $validated['note'] ?? null,
 
                     'status' => 'approved',
                     'source' => 'admin',

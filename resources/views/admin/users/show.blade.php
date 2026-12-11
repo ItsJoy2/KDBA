@@ -155,7 +155,7 @@
         </div>
 
         <div class="col-xl-8">
-            @if( auth()->user()?->hasPermission('users.approve') || auth()->user()?->roles()->where('slug', 'super-admin')->exists())
+            {{-- @if( auth()->user()?->hasPermission('users.approve') || auth()->user()?->roles()->where('slug', 'super-admin')->exists())
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header py-3">
                         <strong><i class="bi bi-patch-check me-2"></i>Approval</strong>
@@ -184,7 +184,7 @@
                         </form>
                     </div>
                 </div>
-            @endif
+            @endif --}}
 
             @php
                 $canAssignRoles = auth()->user()?->roles()->where('slug', 'super-admin')->exists()
@@ -197,7 +197,7 @@
                 <div class="row g-4 mt-1 mb-4">
 
                     {{-- Change User Role --}}
-                    @if($canAssignRoles)
+                    {{-- @if($canAssignRoles)
                         <div class="col-12 col-md-6">
                             <div class="card border-0 shadow-sm h-100">
                                 <div class="card-header py-3">
@@ -237,11 +237,11 @@
                                 </div>
                             </div>
                         </div>
-                    @endif
+                    @endif --}}
 
                     {{-- Member Status --}}
                     @if($canChangeStatus)
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-12">
                             <div class="card border-0 shadow-sm h-100">
                                 <div class="card-header py-3">
                                     <strong><i class="bi bi-person-gear me-2"></i>Member Status</strong>
@@ -258,27 +258,31 @@
 
                                         <div class="mb-3">
                                             <label class="form-label">Member status</label>
-
-                                            <select name="member_status" class="form-select" required>
-                                                @foreach([
-                                                    'member' => 'Member',
-                                                    'inactive' => 'Inactive',
-                                                    'suspended' => 'Suspended',
-                                                    'deceased' => 'Deceased',
-                                                    'life_member' => 'Life Member',
-                                                    'apprentice' => 'Apprentice',
-                                                    'lawyer_assistant' => 'Lawyer Assistant',
-                                                    'office_staff' => 'Office Staff',
-                                                ] as $value => $label)
-                                                    <option value="{{ $value }}"
-                                                        @selected(old('member_status', $user->member_status) === $value)>
-                                                        {{ $label }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
+                                            <div class="row g-2">
+                                                <div class="col-md-9">
+                                                    <select name="member_status" class="form-select" required>
+                                                        @foreach([
+                                                            'member' => 'Member',
+                                                            'inactive' => 'Inactive',
+                                                            'suspended' => 'Suspended',
+                                                            'deceased' => 'Deceased',
+                                                            'life_member' => 'Life Member',
+                                                            'apprentice' => 'Apprentice',
+                                                            'lawyer_assistant' => 'Lawyer Assistant',
+                                                            'office_staff' => 'Office Staff',
+                                                        ] as $value => $label)
+                                                            <option value="{{ $value }}"
+                                                                @selected(old('member_status', $user->member_status) === $value)>
+                                                                {{ $label }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-3 d-grid">
+                                                    <button type="submit" class="btn btn-outline-primary">Update Status</button>
+                                                </div>
+                                            </div>
                                         </div>
-
-                                        <button type="submit" class="btn btn-outline-primary">Update Status</button>
                                     </form>
                                 </div>
                             </div>

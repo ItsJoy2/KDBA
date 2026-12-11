@@ -335,6 +335,22 @@
                                    required>
                         </div>
 
+                        {{-- Transaction Note --}}
+                        <div class="col-12">
+                            <label for="payment_note" class="form-label">
+                                Note <span class="text-muted">(Optional)</span>
+                            </label>
+
+                            <textarea
+                                name="note"
+                                id="payment_note"
+                                class="form-control"
+                                rows="2"
+                                maxlength="5000"
+                                placeholder="Enter payment note..."
+                            ></textarea>
+                        </div>
+
                         {{-- Receipt --}}
                         <div class="col-md-6">
                             <label class="form-label">Payment Receipt</label>
@@ -348,7 +364,7 @@
                                 JPG, JPEG, PNG or PDF. Maximum 5 MB.
                             </small>
                         </div>
-
+                        
                         {{-- Payment Status --}}
                         <div class="col-md-6">
                             <label class="form-label">

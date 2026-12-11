@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Cms\CommitteeDesignation;
 use App\Models\Cms\CommitteeMember;
 use App\Models\Cms\CommitteeTerm;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,7 @@ class Committee2026_2027Seeder extends Seeder
             [
                 'name' => 'Adv. Sheikh Md. Jamal Hossen Siddiky',
                 'role' => 'General Secretary',
-                'photo' => 'assets/images/committee/2026-2027/adv-shaikh-md-jamal-hossain-siddiky.jpeg',
+                'photo' => 'assets/images/committee/2026-2027/adv-shaikh-md-jamal-hossain-siddiky.jpg',
             ],
             [
                 'name' => 'Adv. Md. Mokhlesur Rahman Bhuiyan',
@@ -87,15 +88,26 @@ class Committee2026_2027Seeder extends Seeder
 
         DB::transaction(function () use ($members) {
 
+            $memberRole = Role::query()
+                ->where('slug', 'member')
+                ->firstOrFail();
+
             /*
-             * Create or update committee term.
+             * Set previous current committee as non-current.
              */
             CommitteeTerm::query()
                 ->where('is_current', true)
-                ->update(['is_current' => false]);
+                ->update([
+                    'is_current' => false,
+                ]);
 
+            /*
+             * Create or update committee term.
+             */
             $term = CommitteeTerm::updateOrCreate(
-                ['term_label' => self::TERM_LABEL],
+                [
+                    'term_label' => self::TERM_LABEL,
+                ],
                 [
                     'start_year' => 2026,
                     'end_year' => 2027,
@@ -106,7 +118,7 @@ class Committee2026_2027Seeder extends Seeder
             );
 
             /*
-             * Create users and committee designations.
+             * Create users and assign application Member role.
              */
             foreach ($members as $index => $memberData) {
 
@@ -133,6 +145,9 @@ class Committee2026_2027Seeder extends Seeder
                     $userData['photo'] = $memberData['photo'];
                 }
 
+                /*
+                 * Create or update user by email.
+                 */
                 $user = User::updateOrCreate(
                     [
                         'email' => "member{$emailNumber}@gmail.com",
@@ -141,12 +156,23 @@ class Committee2026_2027Seeder extends Seeder
                 );
 
                 /*
-                 * Reuse existing designation if available.
+                 * Assign application-level Member role.
+                 * Existing roles will not be removed.
+                 */
+                $user->roles()->syncWithoutDetaching([
+                    $memberRole->id,
+                ]);
+
+                /*
+                 * Create or update committee designation.
+                 * President, General Secretary, etc.
                  */
                 $slug = Str::slug($memberData['role']);
 
                 $designation = CommitteeDesignation::updateOrCreate(
-                    ['slug' => $slug],
+                    [
+                        'slug' => $slug,
+                    ],
                     [
                         'name' => $memberData['role'],
                         'description' => $memberData['role'],
@@ -175,16 +201,11 @@ class Committee2026_2027Seeder extends Seeder
             }
         });
 
-        $this->command->info(
-            '2026-2027 Executive Committee seeded successfully.'
-        );
-
-        $this->command->info('Total demo members: ' . count($members));
-        $this->command->info('Membership Numbers: 0010 to 0024');
-        $this->command->info('Emails: member2@gmail.com to member16@gmail.com');
-        $this->command->info('Password: ' . self::PASSWORD);
     }
 
+    /**
+     * Get committee designation sorting order.
+     */
     private function designationOrder(string $role): int
     {
         return match ($role) {

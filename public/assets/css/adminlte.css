@@ -16124,3 +16124,293 @@ fieldset legend {
     .login-logo-text { font-size: 1rem; }
     .login-logo-text small { font-size: .56rem; }
 }
+
+
+/* =====================================
+   Datepicker - Light Theme
+===================================== */
+
+.flatpickr-calendar {
+    background: #fff !important;
+    border: 1px solid #dee2e6 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .12) !important;
+    color: #212529 !important;
+}
+
+.flatpickr-months,
+.flatpickr-weekdays {
+    background: #fff !important;
+}
+
+.flatpickr-current-month,
+.flatpickr-current-month input,
+.flatpickr-monthDropdown-months,
+.flatpickr-weekday {
+    color: #212529 !important;
+}
+
+.flatpickr-monthDropdown-months,
+.flatpickr-current-month input {
+    background: #fff !important;
+}
+
+.flatpickr-day {
+    color: #212529 !important;
+}
+
+.flatpickr-day:hover {
+    background: #e9ecef !important;
+    border-color: #e9ecef !important;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+    background: #0d6efd !important;
+    border-color: #0d6efd !important;
+    color: #fff !important;
+}
+
+/* =====================================
+   Datepicker - Dark Theme
+===================================== */
+
+html[data-bs-theme="dark"] .flatpickr-calendar {
+    background: #212529 !important;
+    border-color: #495057 !important;
+    color: #f8f9fa !important;
+}
+
+html[data-bs-theme="dark"] .flatpickr-months,
+html[data-bs-theme="dark"] .flatpickr-weekdays {
+    background: #212529 !important;
+}
+
+html[data-bs-theme="dark"] .flatpickr-current-month,
+html[data-bs-theme="dark"] .flatpickr-current-month input,
+html[data-bs-theme="dark"] .flatpickr-monthDropdown-months,
+html[data-bs-theme="dark"] .flatpickr-weekday,
+html[data-bs-theme="dark"] .flatpickr-day {
+    color: #f8f9fa !important;
+}
+
+html[data-bs-theme="dark"] .flatpickr-monthDropdown-months,
+html[data-bs-theme="dark"] .flatpickr-current-month input {
+    background: #212529 !important;
+}
+
+html[data-bs-theme="dark"] .flatpickr-day:hover {
+    background: #343a40 !important;
+    border-color: #343a40 !important;
+}
+
+html[data-bs-theme="dark"] .flatpickr-day.selected {
+    background: #0d6efd !important;
+    border-color: #0d6efd !important;
+    color: #fff !important;
+}
+
+
+/* ==========================================
+   CUSTOM MONTH DROPDOWN
+========================================== */
+
+.custom-month-wrapper {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    z-index: 100;
+}
+
+.custom-month-toggle {
+    appearance: none !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #212529 !important;
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 3px 8px;
+}
+
+.custom-month-toggle:hover,
+.custom-month-toggle:focus,
+.custom-month-toggle:active {
+    background: #e9ecef !important;
+    color: #212529 !important;
+}
+
+.custom-month-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    max-height: 150px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 999999;
+    background: #fff !important;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+    padding: 4px 0;
+}
+
+.custom-month-dropdown.show {
+    display: block;
+}
+
+.custom-month-option {
+    appearance: none !important;
+    display: block;
+    width: 100%;
+    height: 34px;
+    padding: 7px 10px;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #212529 !important;
+    text-align: left;
+    font-size: 18px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.custom-month-option:hover,
+.custom-month-option:focus {
+    background: #e9ecef !important;
+    color: #212529 !important;
+}
+
+.custom-month-option.active {
+    background: #e9ecef !important;
+    color: #212529 !important;
+    font-weight: 600;
+}
+
+/* Scrollbar */
+.custom-month-dropdown::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-month-dropdown::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.custom-month-dropdown::-webkit-scrollbar-thumb {
+    background: #adb5bd;
+    border-radius: 10px;
+}
+
+/* ==========================================
+   DARK THEME
+========================================== */
+
+html[data-bs-theme="dark"] .custom-month-toggle {
+    color: #f8f9fa !important;
+}
+
+html[data-bs-theme="dark"] .custom-month-toggle:hover,
+html[data-bs-theme="dark"] .custom-month-toggle:focus,
+html[data-bs-theme="dark"] .custom-month-toggle:active {
+    background: #343a40 !important;
+    color: #f8f9fa !important;
+}
+
+html[data-bs-theme="dark"] .custom-month-dropdown {
+    background: #212529 !important;
+    border-color: #495057;
+}
+
+html[data-bs-theme="dark"] .custom-month-option {
+    background: transparent !important;
+    color: #f8f9fa !important;
+}
+
+html[data-bs-theme="dark"] .custom-month-option:hover,
+html[data-bs-theme="dark"] .custom-month-option:focus,
+html[data-bs-theme="dark"] .custom-month-option.active {
+    background: #343a40 !important;
+    color: #f8f9fa !important;
+}
+
+html[data-bs-theme="dark"] .custom-month-dropdown::-webkit-scrollbar-track {
+    background: #343a40;
+}
+
+html[data-bs-theme="dark"] .custom-month-dropdown::-webkit-scrollbar-thumb {
+    background: #6c757d;
+}
+
+/* ==========================================
+   FIX: CUSTOM MONTH DROPDOWN CLIPPING
+========================================== */
+
+/* Allow dropdown to overflow the month header */
+.flatpickr-calendar {
+    overflow: visible !important;
+    z-index: 1060 !important;
+}
+
+.flatpickr-months {
+    position: relative !important;
+    z-index: 20 !important;
+    overflow: visible !important;
+}
+
+.flatpickr-month,
+.flatpickr-current-month {
+    overflow: visible !important;
+}
+
+/* Keep month dropdown above calendar content */
+.custom-month-wrapper {
+    position: relative !important;
+    display: inline-block !important;
+    vertical-align: middle;
+    z-index: 9999 !important;
+}
+
+.custom-month-toggle {
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+}
+
+.custom-month-dropdown {
+    position: absolute !important;
+    top: calc(100% + 5px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+
+    width: 150px !important;
+    height: 250px !important;
+    max-height: 250px !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    z-index: 99999 !important;
+}
+
+/* Keep weekday and date grid below the dropdown */
+.flatpickr-weekdays,
+.flatpickr-days {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================================
+   DARK THEME FIX
+========================================== */
+
+html[data-bs-theme="dark"] .custom-month-dropdown {
+    background: #212529 !important;
+    border-color: #495057 !important;
+}

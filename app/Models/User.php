@@ -76,6 +76,7 @@ class User extends Authenticatable
         'nid_images',
         'photo',
         'membership_number',
+        'doe',
         'bar_join_date',
         'sanad_number',
         'sanad_date',
@@ -97,6 +98,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'dob' => 'date',
+            'doe' => 'date',
             'bar_join_date' => 'date',
             'sanad_date' => 'date',
             'nid_images' => 'array',

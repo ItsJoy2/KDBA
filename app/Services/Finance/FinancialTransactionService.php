@@ -232,7 +232,7 @@ class FinancialTransactionService
         TransactionCategory $category,
         int $userId,
         string $amount,
-        string $description
+        string $note
     ): void {
         // Prevent duplicate accounting entries for the same order.
         $exists = Transaction::query()
@@ -252,7 +252,7 @@ class FinancialTransactionService
             'trx_id' => $reference,
             'sender_mobile' => null,
             'amount' => $amount,
-            'description' => $description,
+            'note' => $note,
             'status' => 'approved',
             'source' => 'admin',
             'recorded_by' => null,
@@ -315,6 +315,7 @@ class FinancialTransactionService
                 'recorded_by' => $recordedBy,
                 'verified_by' => $recordedBy,
                 'verified_at' => now(),
+                'note' => null,
             ]);
         }
     }
@@ -434,6 +435,7 @@ class FinancialTransactionService
                     'trx_id' => $itemReference,
                     'sender_mobile' => $senderMobile,
                     'amount' => $item->amount,
+                    'note' => null,
                     'status' => $status,
                     'source' => 'admin',
                     'recorded_by' => $recordedBy,

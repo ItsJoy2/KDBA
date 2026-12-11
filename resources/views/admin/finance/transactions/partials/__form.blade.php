@@ -13,7 +13,7 @@
             <div class="modal-content border-0 shadow">
 
                 {{-- Header --}}
-                <div class="modal-header bg-light">
+                <div class="modal-header">
 
                     <div>
                         <h5 class="modal-title fw-bold"
@@ -168,9 +168,9 @@
                             </div>
 
                             <div class="col-12">
-                                <small class="text-muted">Description</small>
+                                <small class="text-muted">Note</small>
                                 <div class="fw-semibold">
-                                    {{ $transaction->description ?? '—' }}
+                                    {{ $transaction->note ?? '—' }}
                                 </div>
                             </div>
 
@@ -295,7 +295,7 @@
 
 
                 {{-- Footer --}}
-                <div class="modal-footer bg-light">
+                <div class="modal-footer">
 
                     <button type="button"
                             class="btn btn-secondary"

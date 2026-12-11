@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Validator;
@@ -214,6 +215,13 @@ class UpdateUserRequest extends FormRequest
                     ->ignore($userId),
             ],
 
+
+            'doe' => [
+                'sometimes',
+                'nullable', 
+                'date'
+            ],
+
             'bar_join_date' => [
                 'sometimes',
                 'nullable',
@@ -385,9 +393,38 @@ class UpdateUserRequest extends FormRequest
                         'You do not have permission to change member status.'
                     );
                 }
+                // Apprentice Senior Lawyer Eligibility
+                if (
+                    $this->input(
+                        'member_status',
+                        $this->route('user') instanceof User
+                            ? $this->route('user')->member_status
+                            : null
+                    ) === User::MEMBER_STATUS_APPRENTICE
+                    && $this->filled('lawyer_id')
+                ) {
+                    $lawyer = User::query()
+                        ->select(['id', 'doe', 'member_status'])
+                        ->find($this->input('lawyer_id'));
+
+                    $cutoffDate = Carbon::today()->subYears(10);
+
+                    if (
+                        !$lawyer
+                        || $lawyer->member_status !== User::MEMBER_STATUS_MEMBER
+                        || !$lawyer->doe
+                        || Carbon::parse($lawyer->doe)->gt($cutoffDate)
+                    ) {
+                        $validator->errors()->add(
+                            'lawyer_id',
+                            'An apprentice must be assigned to a member whose enrolment date is at least 10 years old.'
+                        );
+                    }
+                }
             },
         ];
     }
+    
 
     /**
      * Custom validation messages.
