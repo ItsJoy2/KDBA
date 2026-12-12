@@ -80,10 +80,29 @@
                 </li>
 
                 {{-- Member --}}
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle"
+                    href="#"
+                    id="memberDropdown"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
                         Member
                     </a>
+
+                    <ul class="dropdown-menu" aria-labelledby="memberDropdown">
+                        <li>
+                            <a class="dropdown-item" href="{{ route('members') }}">
+                                Member Directory
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{{ route('members.deceased') }}">
+                                Deceased Members
+                            </a>
+                        </li>
+                    </ul>
                 </li>
 
                 {{-- Member Message --}}

@@ -52,7 +52,7 @@
                 >
 
                 <button type="submit"
-                        class="btn btn-primary flex-shrink-0">
+                        class="btn btn-gold badge ">
                     <i class="bi bi-search me-1"></i>
                     Search
                 </button>
@@ -73,7 +73,7 @@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="mb-0"></h5>
 
-                    <span class="badge bg-primary">
+                    <span class="badge">
                         Total: {{ $members->total() }}
                     </span>
                 </div>

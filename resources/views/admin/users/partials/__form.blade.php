@@ -587,7 +587,10 @@
 
                             {{-- Member Photo --}}
                             <div class="col-md-6">
-                                <label class="form-label" for="wz-photo">Member Photo</label>
+                                <label class="form-label" for="wz-photo">
+                                    Member Photo
+                                    <small class="text-muted ms-1">(Recommended: 500 × 500 px)</small>
+                                </label>
 
                                 <input
                                     type="file"
@@ -614,6 +617,7 @@
                             <div class="col-md-6">
                                 <label class="form-label" for="wz-front">
                                     NID / Passport Front
+                                    <small class="text-muted ms-1">(Recommended: 1200 × 800 px)</small>
                                 </label>
 
                                 <input
@@ -640,6 +644,7 @@
                             <div class="col-md-6">
                                 <label class="form-label" for="wz-back">
                                     NID / Passport Back
+                                    <small class="text-muted ms-1">(Recommended: 1200 × 800 px)</small>
                                 </label>
 
                                 <input
