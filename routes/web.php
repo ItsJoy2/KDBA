@@ -37,6 +37,7 @@ use App\Http\Controllers\Cms\CommitteePageController;
 use App\Http\Controllers\Cms\EventPageController;
 use App\Http\Controllers\Cms\HomeController;
 use App\Http\Controllers\Cms\NoticePageController;
+use App\Http\Controllers\Cms\PublicGalleryController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Member\InvoiceController as MemberInvoiceController;
 use App\Http\Controllers\Member\TransactionController;
@@ -60,6 +61,7 @@ use Illuminate\Support\Facades\Route;
 
 
 
+
 // Route::get('/', fn () => view('cms.pages.home'))->name('home');
 Route::get('/contact', fn () => view('cms.pages.contact'))->name('contact');
 Route::get('/articles', fn () => view('cms.pages.articles'))->name('articles');
@@ -67,7 +69,6 @@ Route::get('/notices', fn () => view('cms.pages.notices'))->name('notices');
 // Route::get('/committee', fn () => view('cms.pages.committees'))->name('committee');
 Route::get('/events', fn () => view('cms.pages.events'))->name('events');
 Route::get('/single-article', fn () => view('cms.pages.single-article'))->name('articles.show');
-Route::get('/gallery', fn () =>  view('cms.pages.gallery'))->name('gallery');
 
 Route::get('/founders', fn () =>  view('cms.pages.founders'))->name('founders');
 Route::get('/digitalization-committee', fn () =>  view('cms.pages.digitalization-committee'))->name('digitalization.committee');
@@ -372,22 +373,27 @@ Route::prefix('cms')->name('cms.')->group(function () {
     
     // Gallery
     Route::middleware('permission:cms.gallery.manage')->prefix('gallery')->name('gallery.')->group(function () {
-        Route::prefix('categories')->name('categories.')->controller(CmsResourceController::class)->group(function () {
-            Route::get('/', 'index')->defaults('cmsResource', 'gallery-categories')->name('index');
-            Route::get('/create', 'create')->defaults('cmsResource', 'gallery-categories')->name('create');
-            Route::post('/', 'store')->defaults('cmsResource', 'gallery-categories')->name('store');
-            Route::get('/{record}/edit', 'edit')->defaults('cmsResource', 'gallery-categories')->whereNumber('record')->name('edit');
-            Route::put('/{record}', 'update')->defaults('cmsResource', 'gallery-categories')->whereNumber('record')->name('update');
-            Route::delete('/{record}', 'destroy')->defaults('cmsResource', 'gallery-categories')->whereNumber('record')->name('destroy');
+
+        // Gallery Categories
+        Route::prefix('categories')->name('categories.')->controller(GalleryManagementController::class)->group(function () {
+
+            Route::get('/', 'categoryIndex')->name('index');
+            Route::get('/create', 'categoryCreate')->name('create');
+            Route::post('/', 'categoryStore')->name('store');
+            Route::get('/{category}/edit', 'categoryEdit')->whereNumber('category')->name('edit');
+            Route::put('/{category}', 'categoryUpdate')->whereNumber('category')->name('update');
+            Route::delete('/{category}', 'categoryDestroy')->whereNumber('category')->name('destroy');
         });
 
-        Route::controller(GalleryManagementController::class)->group(function () {
-            Route::get('/items', 'index')->name('index');
-            Route::get('/items/create', 'create')->name('create');
-            Route::post('/items', 'store')->name('store');
-            Route::get('/items/{item}/edit', 'edit')->name('edit');
-            Route::put('/items/{item}', 'update')->name('update');
-            Route::delete('/items/{item}', 'destroy')->name('destroy');
+        // Gallery Items
+        Route::prefix('items')->name('items.')->controller(GalleryManagementController::class)->group(function () {
+
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{item}/edit', 'edit')->whereNumber('item')->name('edit');
+            Route::put('/{item}', 'update')->whereNumber('item')->name('update');
+            Route::delete('/{item}', 'destroy')->whereNumber('item')->name('destroy');
         });
     });
 
@@ -499,3 +505,5 @@ Route::prefix('events')->name('events.')->group(function () {
 });
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/gallery', [PublicGalleryController::class, 'index'])->name('gallery');

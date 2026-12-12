@@ -389,178 +389,201 @@
         </div>
     </section>
 
-    <!-- ===== PROGRAMME GALLERY ===== -->
-    <section id="gallery" class="alt gallery-section">
-        <div class="container">
-            <div class="mb-4">
-                <h2 class="sec-title mb-1">Programme Gallery</h2>
-                <div class="rule"></div>
-                <p class="sec-sub mb-0">The best moments from the cultural programs held during seminars, workshops, and training sessions.</p>
-            </div>
 
-            <!-- Filter -->
-            <div class="gallery-filters mb-4">
-                <button class="filter-btn active" data-filter="all">All Programmes</button>
-                <button class="filter-btn" data-filter="seminar">Seminar</button>
-                <button class="filter-btn" data-filter="training">Training</button>
-                <button class="filter-btn" data-filter="cultural">Cultural</button>
-                <button class="filter-btn" data-filter="legal-aid">Legal Aid</button>
-            </div>
+{{-- ===== PROGRAMME GALLERY ===== --}}
+<section id="gallery" class="alt gallery-section">
+    <div class="container">
 
-            <div class="row g-4" id="galleryGrid">
-
-                <!-- 1 : SEMINAR -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="seminar">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=900&auto=format&fit=crop" alt="Annual Legal Seminar">
-                        <figcaption>
-                            <span class="g-cat">Seminar</span>
-                            <h5>Annual Legal Seminar 2026</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 12 Jan 2026 • Khagrachari</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 2 : TRAINING -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="training">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=900&auto=format&fit=crop" alt="Advocacy Training Workshop">
-                        <figcaption>
-                            <span class="g-cat">Training</span>
-                            <h5>Advocacy Training Workshop</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 28 Dec 2025 • Bar Bhaban</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 3 : CULTURAL -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="cultural">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=900&auto=format&fit=crop" alt="Cultural Programme">
-                        <figcaption>
-                            <span class="g-cat">Cultural</span>
-                            <h5>Bar Annual Cultural Night</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 15 Dec 2025 • Khagrachari</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 4 : LEGAL AID -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="legal-aid">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=900&auto=format&fit=crop" alt="Legal Aid Camp">
-                        <figcaption>
-                            <span class="g-cat">Legal Aid</span>
-                            <h5>Free Legal Aid Camp</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 02 Dec 2025 • Dighinala</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 5 : SEMINAR -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="seminar">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=900&auto=format&fit=crop" alt="National Conference">
-                        <figcaption>
-                            <span class="g-cat">Seminar</span>
-                            <h5>National Lawyers Conference</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 20 Nov 2025 • Dhaka</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 6 : TRAINING -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="training">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=900&auto=format&fit=crop" alt="Young Lawyers Training">
-                        <figcaption>
-                            <span class="g-cat">Training</span>
-                            <h5>Young Lawyers Orientation</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 08 Nov 2025 • Bar Bhaban</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 7 : TRAINING -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="training">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=900&auto=format&fit=crop" alt="Team Building Workshop">
-                        <figcaption>
-                            <span class="g-cat">Training</span>
-                            <h5>Team Building Workshop</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 18 Oct 2025 • Bar Bhaban</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 8 : SEMINAR -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="seminar">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=900&auto=format&fit=crop" alt="Human Rights Seminar">
-                        <figcaption>
-                            <span class="g-cat">Seminar</span>
-                            <h5>Human Rights Seminar</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 05 Oct 2025 • Khagrachari</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-                <!-- 9 : CULTURAL -->
-                <div class="col-lg-4 col-md-6 gallery-item" data-category="cultural">
-                    <figure class="gallery-card" tabindex="0"
-                        data-images='["https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=1200&auto=format&fit=crop","https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop"]'>
-                        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=900&auto=format&fit=crop" alt="Members Family Day">
-                        <figcaption>
-                            <span class="g-cat">Cultural</span>
-                            <h5>Members Family Day</h5>
-                            <p><i class="bi bi-calendar3 me-1"></i> 22 Sep 2025 • Khagrachari</p>
-                        </figcaption>
-                        <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                    </figure>
-                </div>
-
-            </div>
-
-            <div class="text-center mt-5">
-                <a href="{{ route('gallery') }}" class="btn btn-outline-gold px-4">View Full Gallery <i class="bi bi-arrow-right ms-1"></i></a>
-            </div>
+        <div class="mb-4">
+            <h2 class="sec-title mb-1">Programme Gallery</h2>
+            <div class="rule"></div>
+            <p class="sec-sub mb-0">
+                The best moments from the cultural programs held during seminars,
+                workshops, and training sessions.
+            </p>
         </div>
 
-        <!-- Gallery Lightbox Modal : ektai, section er vitore -->
-        <div class="modal fade" id="galleryModal" tabindex="-1">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content bg-dark border-0 overflow-hidden position-relative">
-                    <button class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <button id="prevImg" class="lightbox-nav left" type="button"><i class="bi bi-chevron-left"></i></button>
-                    <img id="galleryModalImg" src="" class="w-100" style="max-height:75vh; object-fit:cover;" alt="Gallery preview">
-                    <button id="nextImg" class="lightbox-nav right" type="button"><i class="bi bi-chevron-right"></i></button>
-                    <div class="p-3 text-white d-flex justify-content-between align-items-center gap-3">
-                        <div>
-                            <h6 id="galleryModalTitle" class="mb-0"></h6>
-                            <small id="galleryModalCounter" class="text-white-50">1 / 3</small>
-                        </div>
-                        <span id="galleryModalCat" class="badge bg-warning text-dark"></span>
+        {{-- Category Filters --}}
+        <div class="gallery-filters mb-4">
+
+            <button
+                type="button"
+                class="filter-btn active"
+                data-filter="all"
+            >
+                All Programmes
+            </button>
+
+            @foreach($galleryCategories as $category)
+
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter="{{ $category->slug }}"
+                >
+                    {{ $category->name }}
+                </button>
+
+            @endforeach
+
+        </div>
+
+        {{-- Gallery Grid --}}
+        <div class="row g-4" id="galleryGrid">
+
+            @forelse($galleryPhotos as $photo)
+
+                <div
+                    class="col-lg-4 col-md-6 gallery-item"
+                    data-category="{{ $photo['cat'] }}"
+                >
+
+                    <figure
+                        class="gallery-card"
+                        tabindex="0"
+                        role="button"
+                        aria-label="View {{ $photo['title'] }}"
+                        data-images="{{ json_encode($photo['images'], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}"
+                        data-title="{{ $photo['title'] }}"
+                        data-category-label="{{ $photo['label'] }}"
+                    >
+
+                        {{-- Cover Image --}}
+                        <img
+                            src="{{ $photo['images'][0] }}"
+                            alt="{{ $photo['title'] }}"
+                            loading="lazy"
+                        >
+
+                        <figcaption>
+
+                            <span class="g-cat">
+                                {{ $photo['label'] }}
+                            </span>
+
+                            <h5>{{ $photo['title'] }}</h5>
+
+                            @if($photo['date'])
+                                <p>
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    {{ $photo['date'] }}
+                                </p>
+                            @endif
+
+                        </figcaption>
+
+                        <span class="g-zoom">
+                            <i class="bi bi-images me-1"></i>
+                            {{ count($photo['images']) }}
+                            {{ count($photo['images']) === 1 ? 'Photo' : 'Photos' }}
+                        </span>
+
+                    </figure>
+
+                </div>
+
+            @empty
+
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="bi bi-images display-4 text-muted"></i>
+
+                        <h5 class="mt-3">
+                            No Gallery Photos Available
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            Gallery photos will appear here when published.
+                        </p>
                     </div>
                 </div>
+
+            @endforelse
+
+        </div>
+
+        {{-- View Full Gallery --}}
+        <div class="text-center mt-5">
+            <a href="{{ route('gallery') }}" class="btn btn-outline-gold px-4">
+                View Full Gallery
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+    </div>
+
+    {{-- Gallery Lightbox Modal --}}
+    <div
+        class="modal fade"
+        id="galleryModal"
+        tabindex="-1"
+        aria-labelledby="galleryModalTitle"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content bg-dark border-0 overflow-hidden position-relative">
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+
+                <button
+                    id="prevImg"
+                    class="lightbox-nav left"
+                    type="button"
+                    aria-label="Previous image"
+                >
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <img
+                    id="galleryModalImg"
+                    src=""
+                    class="w-100"
+                    style="max-height:75vh; object-fit:cover;"
+                    alt="Gallery preview"
+                >
+
+                <button
+                    id="nextImg"
+                    class="lightbox-nav right"
+                    type="button"
+                    aria-label="Next image"
+                >
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <div class="p-3 text-white d-flex justify-content-between align-items-center gap-3">
+
+                    <div>
+                        <h6 id="galleryModalTitle" class="mb-0"></h6>
+
+                        <small
+                            id="galleryModalCounter"
+                            class="text-white-50"
+                        >
+                            1 / 1
+                        </small>
+                    </div>
+
+                    <span
+                        id="galleryModalCat"
+                        class="badge bg-warning text-dark"
+                    ></span>
+
+                </div>
+
             </div>
         </div>
-    </section>
+    </div>
+
+</section>
+
+
 
     <!-- ===== DIGITALIZATION COMMITTEE ===== -->
     <section id="digital" class="sec-flush-top">

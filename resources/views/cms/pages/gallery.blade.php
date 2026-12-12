@@ -1,3 +1,4 @@
+
 @extends('cms.main')
 
 @section('title', 'Gallery | Khagrachari District Bar Association')
@@ -5,92 +6,573 @@
 
 @section('content')
 
-@php
-    $photos = [
-        ['images' => ['https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'seminar', 'label' => 'Seminar', 'title' => 'Annual Legal Seminar 2026', 'date' => '12 Jan 2026 • Khagrachari'],
-        ['images' => ['https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'training', 'label' => 'Training', 'title' => 'Advocacy Training Workshop', 'date' => '28 Dec 2025 • Bar Bhaban'],
-        ['images' => ['https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'cultural', 'label' => 'Cultural', 'title' => 'Bar Annual Cultural Night', 'date' => '15 Dec 2025 • Khagrachari'],
-        ['images' => ['https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'legal-aid', 'label' => 'Legal Aid', 'title' => 'Free Legal Aid Camp', 'date' => '02 Dec 2025 • Dighinala'],
-        ['images' => ['https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'seminar', 'label' => 'Seminar', 'title' => 'National Lawyers Conference', 'date' => '20 Nov 2025 • Dhaka'],
-        ['images' => ['https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'training', 'label' => 'Training', 'title' => 'Young Lawyers Orientation', 'date' => '08 Nov 2025 • Bar Bhaban'],
-        ['images' => ['https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'court', 'label' => 'Court Events', 'title' => 'District Court Bar Day', 'date' => '25 Oct 2025 • Khagrachari'],
-        ['images' => ['https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'training', 'label' => 'Training', 'title' => 'Team Building Workshop', 'date' => '18 Oct 2025 • Bar Bhaban'],
-        ['images' => ['https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'seminar', 'label' => 'Seminar', 'title' => 'Human Rights Seminar', 'date' => '05 Oct 2025 • Khagrachari'],
-        ['images' => ['https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'cultural', 'label' => 'Cultural', 'title' => 'Members Family Day', 'date' => '22 Sep 2025 • Khagrachari'],
-        ['images' => ['https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'court', 'label' => 'Court Events', 'title' => 'New Members Welcome', 'date' => '10 Sep 2025 • District Court'],
-        ['images' => ['https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=1200&auto=format&fit=crop','https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=1200&auto=format&fit=crop'], 'cat' => 'legal-aid', 'label' => 'Legal Aid', 'title' => 'Legal Awareness Programme', 'date' => '01 Sep 2025 • Panchari'],
-    ];
-@endphp
-
-<!-- ===== PAGE HERO ===== -->
+{{-- PAGE HERO --}}
 <section class="page-hero">
     <div class="container">
-        <nav class="hero-crumb"><a href="{{ route('home') }}">Home</a> <i class="bi bi-chevron-right"></i> Gallery</nav>
+
+        <nav class="hero-crumb">
+            <a href="{{ route('home') }}">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            Gallery
+        </nav>
+
         <h1>Programme Gallery</h1>
-        <p>Seminar, workshop, training ar cultural programme er sera muhurto gulo ek jaygay.</p>
+
+        <p>
+            Seminar, workshop, training ar cultural programme er sera muhurto gulo ek jaygay.
+        </p>
+
         <div class="hero-stats">
-            <div><strong>{{ count($photos) }}</strong><span>Photos</span></div>
-            <div><strong>{{ count($photos) }}</strong><span>Programmes</span></div>
-            <div><strong>{{ count(array_unique(array_column($photos, 'cat'))) }}</strong><span>Categories</span></div>
+
+            <div>
+                <strong>{{ number_format($totalPhotos) }}</strong>
+                <span>Photos</span>
+            </div>
+
+            <div>
+                <strong>{{ number_format($photos->total()) }}</strong>
+                <span>Programmes</span>
+            </div>
+
+            <div>
+                <strong>{{ number_format($categories->count()) }}</strong>
+                <span>Categories</span>
+            </div>
+
         </div>
+
     </div>
 </section>
 
-<!-- ===== GALLERY ===== -->
+{{-- GALLERY --}}
 <section id="gallery-page" class="gallery-section">
     <div class="container">
 
-        <!-- Filter -->
+        {{-- CATEGORY FILTERS --}}
         <div class="gallery-filters justify-content-center mb-5">
-            <button class="filter-btn active" data-filter="all">All Programmes</button>
-            <button class="filter-btn" data-filter="seminar">Seminar</button>
-            <button class="filter-btn" data-filter="training">Training</button>
-            <button class="filter-btn" data-filter="cultural">Cultural</button>
-            <button class="filter-btn" data-filter="legal-aid">Legal Aid</button>
-            <button class="filter-btn" data-filter="court">Court Events</button>
-        </div>
 
-        <div class="row g-4" id="galleryGrid">
-            @foreach($photos as $index => $photo)
-            <div class="col-lg-4 col-md-6 gallery-item {{ $index >= 9 ? 'extra-gallery d-none' : '' }}" data-category="{{ $photo['cat'] }}">
-                <figure class="gallery-card" tabindex="0" data-images='{{ json_encode($photo['images']) }}'>
-                    <img src="{{ $photo['images'][0] }}" alt="{{ $photo['title'] }}" loading="lazy">
-                    <figcaption>
-                        <span class="g-cat">{{ $photo['label'] }}</span>
-                        <h5>{{ $photo['title'] }}</h5>
-                        <p><i class="bi bi-calendar3 me-1"></i> {{ $photo['date'] }}</p>
-                    </figcaption>
-                    <span class="g-zoom"><i class="bi bi-images me-1"></i>3 Photos</span>
-                </figure>
-            </div>
+            {{-- All Programmes --}}
+            <a
+                href="{{ route('gallery') }}"
+                class="filter-btn {{ empty($selectedCategory) ? 'active' : '' }}"
+            >
+                All Programmes
+            </a>
+
+            {{-- First 6 Categories --}}
+            @foreach($categories->take(6) as $category)
+
+                <a
+                    href="{{ route('gallery', ['category' => $category->slug]) }}"
+                    class="filter-btn {{ $selectedCategory === $category->slug ? 'active' : '' }}"
+                >
+                    {{ $category->name }}
+                </a>
+
             @endforeach
+
+            {{-- More Categories --}}
+            @if($categories->count() > 6)
+
+                <div class="dropdown d-inline-block">
+
+                    <button
+                        type="button"
+                        class="filter-btn dropdown-toggle {{ $categories->skip(6)->contains('slug', $selectedCategory) ? 'active' : '' }}"
+                        id="moreCategoriesDropdown"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        More
+                        <i class="bi bi-chevron-down ms-1"></i>
+                    </button>
+
+                    <ul
+                        class="dropdown-menu"
+                        aria-labelledby="moreCategoriesDropdown"
+                    >
+
+                        @foreach($categories->skip(6) as $category)
+
+                            <li>
+                                <a
+                                    href="{{ route('gallery', ['category' => $category->slug]) }}"
+                                    class="dropdown-item {{ $selectedCategory === $category->slug ? 'active' : '' }}"
+                                >
+                                    {{ $category->name }}
+                                </a>
+                            </li>
+
+                        @endforeach
+
+                    </ul>
+
+                </div>
+
+            @endif
+
         </div>
 
-        <div class="text-center mt-5">
-            <button id="loadMoreBtn" class="btn btn-gold px-4">Load More Photos <i class="bi bi-arrow-down ms-1"></i></button>
-            <p id="noResult" class="text-muted mt-3 d-none">Ei category te kono photo pawa jayni.</p>
+        {{-- ACTIVE FILTER INFORMATION --}}
+        @if($selectedCategory)
+
+            @php
+                $activeCategory = $categories->firstWhere('slug', $selectedCategory);
+            @endphp
+
+            @if($activeCategory)
+
+                <div class="text-center mb-4">
+                    <span class="text-muted">
+                        Showing programmes in:
+                    </span>
+
+                    <strong>{{ $activeCategory->name }}</strong>
+
+                    <a
+                        href="{{ route('gallery') }}"
+                        class="ms-2 text-decoration-none"
+                        aria-label="Clear category filter"
+                    >
+                        <i class="bi bi-x-circle"></i>
+                        Clear Filter
+                    </a>
+                </div>
+
+            @endif
+
+        @endif
+
+        {{-- GALLERY GRID --}}
+        <div class="row g-4" id="galleryGrid">
+
+            @forelse($photos as $photo)
+
+                @if(!empty($photo['images']))
+
+                    <div class="col-lg-4 col-md-6 gallery-item">
+
+                        <figure
+                            class="gallery-card"
+                            tabindex="0"
+                            role="button"
+                            aria-label="View {{ $photo['title'] }}"
+                            data-images="{{ json_encode($photo['images'], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}"
+                            data-title="{{ $photo['title'] }}"
+                            data-category-label="{{ $photo['label'] }}"
+                        >
+
+                            {{-- Cover Image --}}
+                            <img
+                                src="{{ $photo['images'][0] }}"
+                                alt="{{ $photo['title'] }}"
+                                loading="lazy"
+                            >
+
+                            <figcaption>
+
+                                <span class="g-cat">
+                                    {{ $photo['label'] }}
+                                </span>
+
+                                <h5>{{ $photo['title'] }}</h5>
+
+                                @if($photo['date'])
+                                    <p>
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ $photo['date'] }}
+                                    </p>
+                                @endif
+
+                            </figcaption>
+
+                            {{-- Photo Count --}}
+                            <span class="g-zoom">
+                                <i class="bi bi-images me-1"></i>
+
+                                {{ count($photo['images']) }}
+
+                                {{ count($photo['images']) === 1 ? 'Photo' : 'Photos' }}
+                            </span>
+
+                        </figure>
+
+                    </div>
+
+                @endif
+
+            @empty
+
+                <div class="col-12">
+
+                    <div class="text-center py-5">
+
+                        <i class="bi bi-images display-4 text-muted"></i>
+
+                        <h5 class="mt-3">
+                            No Gallery Photos Available
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            Gallery photos will appear here when published.
+                        </p>
+
+                        @if($selectedCategory)
+                            <a
+                                href="{{ route('gallery') }}"
+                                class="btn btn-outline-primary mt-3"
+                            >
+                                View All Programmes
+                            </a>
+                        @endif
+
+                    </div>
+
+                </div>
+
+            @endforelse
+
         </div>
+
+        {{-- PAGINATION --}}
+        @if($photos->hasPages())
+
+            <div class="mt-5 d-flex justify-content-center">
+                {{ $photos->links('pagination::bootstrap-5') }}
+            </div>
+
+        @endif
 
     </div>
 </section>
 
-<!-- Lightbox Modal -->
-<div class="modal fade" id="galleryModal" tabindex="-1">
+{{-- LIGHTBOX MODAL --}}
+<div
+    class="modal fade"
+    id="galleryModal"
+    tabindex="-1"
+    aria-labelledby="galleryModalTitle"
+    aria-hidden="true"
+>
     <div class="modal-dialog modal-lg modal-dialog-centered">
+
         <div class="modal-content bg-dark border-0 overflow-hidden position-relative">
-            <button class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
-            <button id="prevImg" class="lightbox-nav left" type="button"><i class="bi bi-chevron-left"></i></button>
-            <img id="galleryModalImg" src="" class="w-100" style="max-height:75vh; object-fit:cover;" alt="Gallery preview">
-            <button id="nextImg" class="lightbox-nav right" type="button"><i class="bi bi-chevron-right"></i></button>
+
+            {{-- Close Button --}}
+            <button
+                type="button"
+                class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+            ></button>
+
+            {{-- Previous Image --}}
+            <button
+                id="prevImg"
+                class="lightbox-nav left"
+                type="button"
+                aria-label="Previous image"
+            >
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            {{-- Preview Image --}}
+            <img
+                id="galleryModalImg"
+                src=""
+                class="w-100"
+                style="max-height:75vh; object-fit:cover;"
+                alt="Gallery preview"
+            >
+
+            {{-- Next Image --}}
+            <button
+                id="nextImg"
+                class="lightbox-nav right"
+                type="button"
+                aria-label="Next image"
+            >
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            {{-- Image Information --}}
             <div class="p-3 text-white d-flex justify-content-between align-items-center gap-3">
+
                 <div>
-                    <h6 id="galleryModalTitle" class="mb-0"></h6>
-                    <small id="galleryModalCounter" class="text-white-50">1 / 3</small>
+
+                    <h6
+                        id="galleryModalTitle"
+                        class="mb-0"
+                    ></h6>
+
+                    <small
+                        id="galleryModalCounter"
+                        class="text-white-50"
+                    >
+                        1 / 1
+                    </small>
+
                 </div>
-                <span id="galleryModalCat" class="badge bg-warning text-dark"></span>
+
+                <span
+                    id="galleryModalCat"
+                    class="badge bg-warning text-dark"
+                ></span>
+
             </div>
+
         </div>
+
     </div>
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | Gallery Elements
+    |--------------------------------------------------------------------------
+    */
+
+    const galleryGrid = document.getElementById('galleryGrid');
+
+    const modalElement = document.getElementById('galleryModal');
+
+    if (!galleryGrid || !modalElement) {
+        return;
+    }
+
+    const galleryCards = galleryGrid.querySelectorAll('.gallery-card');
+
+    const modalImage = document.getElementById('galleryModalImg');
+    const modalTitle = document.getElementById('galleryModalTitle');
+    const modalCounter = document.getElementById('galleryModalCounter');
+    const modalCategory = document.getElementById('galleryModalCat');
+
+    const prevButton = document.getElementById('prevImg');
+    const nextButton = document.getElementById('nextImg');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Bootstrap Modal
+    |--------------------------------------------------------------------------
+    */
+
+    const galleryModal = window.bootstrap
+        ? new bootstrap.Modal(modalElement)
+        : null;
+
+    if (!galleryModal) {
+        return;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Lightbox State
+    |--------------------------------------------------------------------------
+    */
+
+    let currentImages = [];
+    let currentImageIndex = 0;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open Gallery
+    |--------------------------------------------------------------------------
+    */
+
+    function openGallery(card) {
+
+        try {
+
+            currentImages = JSON.parse(
+                card.dataset.images || '[]'
+            );
+
+        } catch (error) {
+
+            console.error('Invalid gallery image data:', error);
+
+            currentImages = [];
+
+        }
+
+        if (!Array.isArray(currentImages) || currentImages.length === 0) {
+            return;
+        }
+
+        currentImageIndex = 0;
+
+        modalTitle.textContent = card.dataset.title || '';
+
+        modalCategory.textContent =
+            card.dataset.categoryLabel || '';
+
+        showImage();
+
+        galleryModal.show();
+
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Display Current Image
+    |--------------------------------------------------------------------------
+    */
+
+    function showImage() {
+
+        if (!currentImages.length) {
+            return;
+        }
+
+        modalImage.src = currentImages[currentImageIndex];
+
+        modalCounter.textContent =
+            (currentImageIndex + 1) + ' / ' + currentImages.length;
+
+        const hasMultipleImages = currentImages.length > 1;
+
+        prevButton.classList.toggle(
+            'd-none',
+            !hasMultipleImages
+        );
+
+        nextButton.classList.toggle(
+            'd-none',
+            !hasMultipleImages
+        );
+
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Previous Image
+    |--------------------------------------------------------------------------
+    */
+
+    prevButton.addEventListener('click', function () {
+
+        if (!currentImages.length) {
+            return;
+        }
+
+        currentImageIndex =
+            (currentImageIndex - 1 + currentImages.length) %
+            currentImages.length;
+
+        showImage();
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Next Image
+    |--------------------------------------------------------------------------
+    */
+
+    nextButton.addEventListener('click', function () {
+
+        if (!currentImages.length) {
+            return;
+        }
+
+        currentImageIndex =
+            (currentImageIndex + 1) % currentImages.length;
+
+        showImage();
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Gallery Card Click
+    |--------------------------------------------------------------------------
+    */
+
+    galleryCards.forEach(function (card) {
+
+        card.addEventListener('click', function () {
+            openGallery(card);
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Keyboard Accessibility
+        |--------------------------------------------------------------------------
+        */
+
+        card.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Enter' || event.key === ' ') {
+
+                event.preventDefault();
+
+                openGallery(card);
+
+            }
+
+        });
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Lightbox Keyboard Navigation
+    |--------------------------------------------------------------------------
+    */
+
+    modalElement.addEventListener('keydown', function (event) {
+
+        if (!currentImages.length) {
+            return;
+        }
+
+        if (event.key === 'ArrowLeft') {
+
+            event.preventDefault();
+
+            currentImageIndex =
+                (currentImageIndex - 1 + currentImages.length) %
+                currentImages.length;
+
+            showImage();
+
+        }
+
+        if (event.key === 'ArrowRight') {
+
+            event.preventDefault();
+
+            currentImageIndex =
+                (currentImageIndex + 1) % currentImages.length;
+
+            showImage();
+
+        }
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Reset Lightbox When Closed
+    |--------------------------------------------------------------------------
+    */
+
+    modalElement.addEventListener('hidden.bs.modal', function () {
+
+        modalImage.src = '';
+
+        currentImages = [];
+
+        currentImageIndex = 0;
+
+    });
+
+});
+</script>
+@endpush

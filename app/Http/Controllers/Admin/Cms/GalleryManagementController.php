@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Cms;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Cms\CmsGalleryCategoryRequest;
 use App\Http\Requests\Cms\CmsGalleryItemRequest;
 use App\Models\Cms\CmsGalleryCategory;
 use App\Models\Cms\CmsGalleryItem;
@@ -15,21 +16,46 @@ use Throwable;
 
 class GalleryManagementController extends Controller
 {
-    public function index(): View
-    {
-        return view('admin.cms.gallery.index', [
-            'items' => CmsGalleryItem::query()
-                ->with('category')
-                ->withCount('photos')
-                ->latest()
-                ->paginate(20),
 
-            'categories' => CmsGalleryCategory::query()
-                ->orderBy('sort_order')
-                ->get(),
-        ]);
+
+    public function index(Request $request): View
+    {
+        $items = CmsGalleryItem::query()
+            ->with('category')
+            ->withCount('photos')
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = trim($request->string('search')->toString());
+
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery
+                        ->where('title', 'like', "%{$search}%")
+                        ->orWhere('slug', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filled('category_id'), function ($query) use ($request) {
+                $query->where('category_id', $request->integer('category_id'));
+            })
+            ->when($request->has('status') && $request->input('status') !== '', function ($query) use ($request) {
+                $query->where('is_active', $request->input('status') === '1');
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        $categories = CmsGalleryCategory::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.cms.gallery.index', compact(
+            'items',
+            'categories'
+        ));
     }
 
+    /**
+     * Show gallery item creation form.
+     */
     public function create(): View
     {
         return view('admin.cms.gallery.create', [
@@ -37,6 +63,9 @@ class GalleryManagementController extends Controller
         ]);
     }
 
+    /**
+     * Store a new gallery item.
+     */
     public function store(
         CmsGalleryItemRequest $request
     ): RedirectResponse {
@@ -74,7 +103,6 @@ class GalleryManagementController extends Controller
 
                 $this->storePhotos(
                     $request,
-                    $data,
                     $item,
                     $newFiles
                 );
@@ -86,10 +114,13 @@ class GalleryManagementController extends Controller
         }
 
         return redirect()
-            ->route('admin.cms.gallery.index')
+            ->route('admin.cms.gallery.items.index')
             ->with('success', 'Gallery item created successfully.');
     }
 
+    /**
+     * Show gallery item edit form.
+     */
     public function edit(CmsGalleryItem $item): View
     {
         $item->load('photos');
@@ -100,6 +131,9 @@ class GalleryManagementController extends Controller
         ]);
     }
 
+    /**
+     * Update gallery item.
+     */
     public function update(
         CmsGalleryItemRequest $request,
         CmsGalleryItem $item
@@ -150,30 +184,33 @@ class GalleryManagementController extends Controller
 
                 $this->storePhotos(
                     $request,
-                    $data,
                     $item,
                     $newFiles
                 );
-
-                DB::afterCommit(function () use (&$oldFiles): void {
-                    Storage::disk('public')->delete(
-                        array_filter($oldFiles)
-                    );
-                });
             });
+
+            // Delete old files only after successful database commit.
+            Storage::disk('public')->delete(
+                array_filter($oldFiles)
+            );
         } catch (Throwable $exception) {
+            // Preserve old files and remove newly uploaded files.
             Storage::disk('public')->delete($newFiles);
 
             throw $exception;
         }
 
         return redirect()
-            ->route('admin.cms.gallery.index')
+            ->route('admin.cms.gallery.items.index')
             ->with('success', 'Gallery item updated successfully.');
     }
 
-    public function destroy(CmsGalleryItem $item): RedirectResponse
-    {
+    /**
+     * Delete gallery item and associated images.
+     */
+    public function destroy(
+        CmsGalleryItem $item
+    ): RedirectResponse {
         $paths = $item->photos()
             ->pluck('image_path')
             ->filter()
@@ -184,58 +221,176 @@ class GalleryManagementController extends Controller
             $paths[] = $item->cover_image;
         }
 
-        DB::transaction(function () use ($item, $paths): void {
+        DB::transaction(function () use ($item): void {
             $lockedItem = CmsGalleryItem::query()
                 ->lockForUpdate()
                 ->findOrFail($item->id);
 
             $lockedItem->delete();
-
-            DB::afterCommit(function () use ($paths): void {
-                Storage::disk('public')->delete($paths);
-            });
         });
 
+        Storage::disk('public')->delete(
+            array_filter($paths)
+        );
+
         return redirect()
-            ->route('admin.cms.gallery.index')
+            ->route('admin.cms.gallery.items.index')
             ->with('success', 'Gallery item deleted successfully.');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Gallery Category Management
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Display gallery categories.
+     */
+    public function categoryIndex(): View
+    {
+        return view('admin.cms.gallery.categories.index', [
+            'categories' => CmsGalleryCategory::query()
+                ->withCount('items')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->paginate(20),
+        ]);
+    }
+
+    /**
+     * Show category creation form.
+     */
+    public function categoryCreate(): View
+    {
+        return view('admin.cms.gallery.categories.create');
+    }
+
+    /**
+     * Store a new category.
+     */
+    public function categoryStore(
+        CmsGalleryCategoryRequest $request
+    ): RedirectResponse {
+        $data = $request->validated();
+
+        CmsGalleryCategory::create([
+            'name' => $data['name'],
+            'slug' => $data['slug'],
+            'description' => $data['description'] ?? null,
+            'sort_order' => $data['sort_order'] ?? 0,
+            'is_active' => $data['is_active'] ?? true,
+        ]);
+
+        return redirect()
+            ->route('admin.cms.gallery.categories.index')
+            ->with('success', 'Gallery category created successfully.');
+    }
+
+    /**
+     * Show category edit form.
+     */
+    public function categoryEdit(
+        CmsGalleryCategory $category
+    ): View {
+        return view('admin.cms.gallery.categories.edit', [
+            'category' => $category,
+        ]);
+    }
+
+    /**
+     * Update category.
+     */
+    public function categoryUpdate(
+        CmsGalleryCategoryRequest $request,
+        CmsGalleryCategory $category
+    ): RedirectResponse {
+        $data = $request->validated();
+
+        $category->update([
+            'name' => $data['name'],
+            'slug' => $data['slug'],
+            'description' => $data['description'] ?? null,
+            'sort_order' => $data['sort_order'] ?? 0,
+            'is_active' => $data['is_active'] ?? true,
+        ]);
+
+        return redirect()
+            ->route('admin.cms.gallery.categories.index')
+            ->with('success', 'Gallery category updated successfully.');
+    }
+
+    /**
+     * Delete category if it has no gallery items.
+     */
+    public function categoryDestroy(
+        CmsGalleryCategory $category
+    ): RedirectResponse {
+        if ($category->items()->exists()) {
+            return redirect()
+                ->route('admin.cms.gallery.categories.index')
+                ->with(
+                    'error',
+                    'This category cannot be deleted because gallery items are associated with it.'
+                );
+        }
+
+        $category->delete();
+
+        return redirect()
+            ->route('admin.cms.gallery.categories.index')
+            ->with('success', 'Gallery category deleted successfully.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Private Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Upload and save multiple gallery photos.
+     *
+     * Expected input: photos[]
+     */
     private function storePhotos(
         Request $request,
-        array $data,
         CmsGalleryItem $item,
         array &$newFiles
     ): void {
-        foreach ($request->file('photos', []) as $index => $photo) {
-            if (!isset($photo['image'])) {
+        $photos = $request->file('photos', []);
+
+        foreach ($photos as $index => $photo) {
+            if (!$photo || !$photo->isValid()) {
                 continue;
             }
 
-            $path = $photo['image']->store(
+            $path = $photo->store(
                 'cms/gallery/photos',
                 'public'
             );
 
             $newFiles[] = $path;
 
-            $photoData = $data['photos'][$index] ?? [];
-
             $item->photos()->create([
                 'image_path' => $path,
-                'alt_text' => $photoData['alt_text'] ?? null,
-                'caption' => $photoData['caption'] ?? null,
-                'sort_order' => $photoData['sort_order'] ?? $index,
+                'alt_text' => null,
+                'caption' => null,
+                'sort_order' => $index,
                 'is_active' => true,
             ]);
         }
     }
 
+    /**
+     * Get active categories for gallery item forms.
+     */
     private function activeCategories()
     {
         return CmsGalleryCategory::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
+            ->orderBy('name')
             ->get();
     }
 }

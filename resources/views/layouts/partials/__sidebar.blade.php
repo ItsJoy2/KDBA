@@ -463,15 +463,55 @@
                 @endif
 
                 {{-- GALLERY --}}
-                {{-- @if($user->hasPermission('cms.gallery.manage'))
-                    <li class="nav-item">
-                        <a href="{{ route('admin.cms.gallery.index') }}"
-                        class="nav-link {{ request()->routeIs('admin.cms.gallery.*') ? 'active' : '' }}">
+                @if($user->hasPermission('cms.gallery.manage'))
+                    @php
+                        $galleryMenuActive = request()->routeIs(
+                            'admin.cms.gallery.items.*',
+                            'admin.cms.gallery.categories.*'
+                        );
+                    @endphp
+
+                    <li class="nav-item {{ $galleryMenuActive ? 'menu-open' : '' }}">
+
+                        <a href="#"
+                        class="nav-link {{ $galleryMenuActive ? 'active' : '' }}">
+
                             <i class="nav-icon bi bi-images"></i>
-                            <p>Gallery</p>
+
+                            <p>
+                                Gallery
+                                <i class="nav-arrow bi bi-chevron-right"></i>
+                            </p>
+
                         </a>
+
+                        <ul class="nav nav-treeview">
+
+                            {{-- Gallery Albums --}}
+                            <li class="nav-item">
+                                <a href="{{ route('admin.cms.gallery.items.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.cms.gallery.items.*') ? 'active' : '' }}">
+
+                                    <i class="nav-icon bi bi-circle"></i>
+
+                                    <p>Gallery Albums</p>
+                                </a>
+                            </li>
+
+                            {{-- Gallery Categories --}}
+                            <li class="nav-item">
+                                <a href="{{ route('admin.cms.gallery.categories.index') }}"
+                                class="nav-link {{ request()->routeIs('admin.cms.gallery.categories.*') ? 'active' : '' }}">
+
+                                    <i class="nav-icon bi bi-circle"></i>
+
+                                    <p>Gallery Categories</p>
+                                </a>
+                            </li>
+
+                        </ul>
                     </li>
-                @endif --}}
+                @endif
 
                 {{-- EXECUTIVE COMMITTEE --}}
                 @if($canAccessCommittee)

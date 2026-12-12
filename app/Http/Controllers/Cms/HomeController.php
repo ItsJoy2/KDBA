@@ -7,7 +7,10 @@ use App\Models\Cms\CmsAboutContent;
 use App\Models\Cms\CmsEvent;
 use App\Models\Cms\CmsNotice;
 use App\Models\Cms\CommitteeTerm;
+use App\Models\Cms\CmsGalleryCategory;
+use App\Models\Cms\CmsGalleryItem;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
@@ -53,11 +56,116 @@ class HomeController extends Controller
             ])
             ->first();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Gallery Categories
+        |--------------------------------------------------------------------------
+        | Sort categories by their latest active photo upload.
+        */
+
+        $galleryCategories = CmsGalleryCategory::query()
+            ->where('is_active', true)
+            ->whereHas('items', function ($query) {
+                $query->where('is_active', true);
+            })
+            ->with([
+                'items' => function ($query) {
+                    $query->where('is_active', true)
+                        ->with([
+                            'photos' => function ($photoQuery) {
+                                $photoQuery->where('is_active', true)
+                                    ->orderByDesc('created_at');
+                            },
+                        ]);
+                },
+            ])
+            ->get([
+                'id',
+                'name',
+                'slug',
+                'sort_order',
+            ])
+            ->map(function ($category) {
+                $latestUpload = $category->items
+                    ->flatMap(function ($item) {
+                        return $item->photos->pluck('created_at');
+                    })
+                    ->filter()
+                    ->max();
+
+                $category->latest_photo_upload_at = $latestUpload;
+
+                return $category;
+            })
+            ->sortByDesc('latest_photo_upload_at')
+            ->values()
+            ->take(4);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Latest Gallery Albums
+        |--------------------------------------------------------------------------
+        */
+
+        $galleryItems = CmsGalleryItem::query()
+            ->with([
+                'category:id,name,slug',
+                'photos' => function ($query) {
+                    $query->where('is_active', true)
+                        ->orderBy('created_at')
+                        ->orderBy('id');
+                },
+            ])
+            ->where('is_active', true)
+            ->whereHas('category', function ($query) {
+                $query->where('is_active', true);
+            })
+            ->orderByDesc('event_date')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->limit(9)
+            ->get();
+
+        $galleryPhotos = $galleryItems
+            ->map(function ($item) {
+                $images = [];
+
+                // Cover image
+                if (!empty($item->cover_image)) {
+                    $images[] = Storage::disk('public')->url(
+                        $item->cover_image
+                    );
+                }
+
+                // Album photos
+                foreach ($item->photos as $photo) {
+                    if (!empty($photo->image_path)) {
+                        $images[] = Storage::disk('public')->url(
+                            $photo->image_path
+                        );
+                    }
+                }
+
+                return [
+                    'images' => array_values(array_unique($images)),
+                    'cat' => $item->category?->slug ?? '',
+                    'label' => $item->category?->name ?? '',
+                    'title' => $item->title,
+                    'date' => $item->event_date
+                        ? $item->event_date->format('d M Y')
+                        : null,
+                ];
+            })
+            ->filter(fn ($item) => !empty($item['images']))
+            ->values();
+
         return view('cms.pages.home', compact(
             'aboutContents',
             'notices',
             'events',
-            'currentCommittee'
+            'currentCommittee',
+            'galleryCategories',
+            'galleryPhotos'
         ));
     }
 }
