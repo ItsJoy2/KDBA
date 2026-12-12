@@ -121,41 +121,93 @@
     </section>
 
 
+
     <!-- ===== LEADERSHIP MESSAGES ===== -->
     <section id="about" class="alt">
         <div class="container">
+
             <h2 class="sec-title">Messages from our leadership</h2>
             <div class="rule"></div>
 
             <div class="row g-4">
-                <div class="col-lg-6">
-                    <article class="msg">
-                        <div class="head">
-                            <img src="{{ asset('assets/images/member/adv-abdul-malek-mintu.jpg') }}" class="photo" alt="Adv. Md. Abdul Malek Mintu, President">
-                            <div>
-                                <h3 class="h3">Adv. Md. Abdul Malek Mintu</h3>
-                                <div class="role">President</div>
-                            </div>
-                        </div>
-                        <blockquote>“Our bar stands on one promise: no one who seeks justice should be turned away. We will keep strengthening our members, our ethics and our service to the people of this district.”</blockquote>
-                    </article>
-                </div>
 
-                <div class="col-lg-6">
-                    <article class="msg">
-                        <div class="head">
-                            <img src="{{ asset('assets/images/member/adv-shaikh-md-jamal-hossain-siddiky.jpg') }}" class="photo" alt="Adv. Shaikh Md. Jamal Hossain Siddiky, General Secretary">
-                            <div>
-                                <h3 class="h3">Adv. Shaikh Md. Jamal Hossain Siddiky</h3>
-                                <div class="role">General Secretary</div>
+                {{-- President --}}
+                @if ($president = $leadershipMessages->get('president'))
+                    <div class="col-lg-6">
+                        <article class="msg">
+
+                            <div class="head">
+                                <img
+                                    src="{{ $president->photo
+                                        ? asset('storage/' . $president->photo)
+                                        : asset('assets/images/member/default-avatar.jpg') }}"
+                                    class="photo"
+                                    alt="{{ $president->person_name }}, President">
+
+                                <div>
+                                    <h3 class="h3">
+                                        {{ $president->person_name }}
+                                    </h3>
+
+                                    <div class="role">
+                                        {{ $president->designation ?: 'President' }}
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <blockquote>“Transparency and teamwork drive everything we do. From training to digital services, our focus is to make the Association open, accountable and useful to every advocate.”</blockquote>
-                    </article>
-                </div>
+
+                            <blockquote>
+                                {{ $president->message }}
+                            </blockquote>
+
+                        </article>
+                    </div>
+                @endif
+
+                {{-- General Secretary --}}
+                @if ($generalSecretary = $leadershipMessages->get('general_secretary'))
+                    <div class="col-lg-6">
+                        <article class="msg">
+
+                            <div class="head">
+                                <img
+                                    src="{{ $generalSecretary->photo
+                                        ? asset('storage/' . $generalSecretary->photo)
+                                        : asset('assets/images/member/default-avatar.jpg') }}"
+                                    class="photo"
+                                    alt="{{ $generalSecretary->person_name }}, General Secretary">
+
+                                <div>
+                                    <h3 class="h3">
+                                        {{ $generalSecretary->person_name }}
+                                    </h3>
+
+                                    <div class="role">
+                                        {{ $generalSecretary->designation ?: 'General Secretary' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <blockquote>
+                                {{ $generalSecretary->message }}
+                            </blockquote>
+
+                        </article>
+                    </div>
+                @endif
+
+                {{-- No Messages --}}
+                @if (!$leadershipMessages->has('president') && !$leadershipMessages->has('general_secretary'))
+                    <div class="col-12">
+                        <p class="text-center text-muted mb-0">
+                            Leadership messages will be available soon.
+                        </p>
+                    </div>
+                @endif
+
             </div>
         </div>
     </section>
+
 
 
     <!-- ===== NOTICE BOARD ===== -->
@@ -390,200 +442,198 @@
     </section>
 
 
-{{-- ===== PROGRAMME GALLERY ===== --}}
-<section id="gallery" class="alt gallery-section">
-    <div class="container">
+    {{-- ===== PROGRAMME GALLERY ===== --}}
+    <section id="gallery" class="alt gallery-section">
+        <div class="container">
 
-        <div class="mb-4">
-            <h2 class="sec-title mb-1">Programme Gallery</h2>
-            <div class="rule"></div>
-            <p class="sec-sub mb-0">
-                The best moments from the cultural programs held during seminars,
-                workshops, and training sessions.
-            </p>
-        </div>
+            <div class="mb-4">
+                <h2 class="sec-title mb-1">Programme Gallery</h2>
+                <div class="rule"></div>
+                <p class="sec-sub mb-0">
+                    The best moments from the cultural programs held during seminars,
+                    workshops, and training sessions.
+                </p>
+            </div>
 
-        {{-- Category Filters --}}
-        <div class="gallery-filters mb-4">
-
-            <button
-                type="button"
-                class="filter-btn active"
-                data-filter="all"
-            >
-                All Programmes
-            </button>
-
-            @foreach($galleryCategories as $category)
+            {{-- Category Filters --}}
+            <div class="gallery-filters mb-4">
 
                 <button
                     type="button"
-                    class="filter-btn"
-                    data-filter="{{ $category->slug }}"
+                    class="filter-btn active"
+                    data-filter="all"
                 >
-                    {{ $category->name }}
+                    All Programmes
                 </button>
 
-            @endforeach
+                @foreach($galleryCategories as $category)
 
-        </div>
-
-        {{-- Gallery Grid --}}
-        <div class="row g-4" id="galleryGrid">
-
-            @forelse($galleryPhotos as $photo)
-
-                <div
-                    class="col-lg-4 col-md-6 gallery-item"
-                    data-category="{{ $photo['cat'] }}"
-                >
-
-                    <figure
-                        class="gallery-card"
-                        tabindex="0"
-                        role="button"
-                        aria-label="View {{ $photo['title'] }}"
-                        data-images="{{ json_encode($photo['images'], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}"
-                        data-title="{{ $photo['title'] }}"
-                        data-category-label="{{ $photo['label'] }}"
+                    <button
+                        type="button"
+                        class="filter-btn"
+                        data-filter="{{ $category->slug }}"
                     >
+                        {{ $category->name }}
+                    </button>
 
-                        {{-- Cover Image --}}
-                        <img
-                            src="{{ $photo['images'][0] }}"
-                            alt="{{ $photo['title'] }}"
-                            loading="lazy"
-                        >
-
-                        <figcaption>
-
-                            <span class="g-cat">
-                                {{ $photo['label'] }}
-                            </span>
-
-                            <h5>{{ $photo['title'] }}</h5>
-
-                            @if($photo['date'])
-                                <p>
-                                    <i class="bi bi-calendar3 me-1"></i>
-                                    {{ $photo['date'] }}
-                                </p>
-                            @endif
-
-                        </figcaption>
-
-                        <span class="g-zoom">
-                            <i class="bi bi-images me-1"></i>
-                            {{ count($photo['images']) }}
-                            {{ count($photo['images']) === 1 ? 'Photo' : 'Photos' }}
-                        </span>
-
-                    </figure>
-
-                </div>
-
-            @empty
-
-                <div class="col-12">
-                    <div class="text-center py-5">
-                        <i class="bi bi-images display-4 text-muted"></i>
-
-                        <h5 class="mt-3">
-                            No Gallery Photos Available
-                        </h5>
-
-                        <p class="text-muted mb-0">
-                            Gallery photos will appear here when published.
-                        </p>
-                    </div>
-                </div>
-
-            @endforelse
-
-        </div>
-
-        {{-- View Full Gallery --}}
-        <div class="text-center mt-5">
-            <a href="{{ route('gallery') }}" class="btn btn-outline-gold px-4">
-                View Full Gallery
-                <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
-
-    </div>
-
-    {{-- Gallery Lightbox Modal --}}
-    <div
-        class="modal fade"
-        id="galleryModal"
-        tabindex="-1"
-        aria-labelledby="galleryModalTitle"
-        aria-hidden="true"
-    >
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-
-            <div class="modal-content bg-dark border-0 overflow-hidden position-relative">
-
-                <button
-                    type="button"
-                    class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
-
-                <button
-                    id="prevImg"
-                    class="lightbox-nav left"
-                    type="button"
-                    aria-label="Previous image"
-                >
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-
-                <img
-                    id="galleryModalImg"
-                    src=""
-                    class="w-100"
-                    style="max-height:75vh; object-fit:cover;"
-                    alt="Gallery preview"
-                >
-
-                <button
-                    id="nextImg"
-                    class="lightbox-nav right"
-                    type="button"
-                    aria-label="Next image"
-                >
-                    <i class="bi bi-chevron-right"></i>
-                </button>
-
-                <div class="p-3 text-white d-flex justify-content-between align-items-center gap-3">
-
-                    <div>
-                        <h6 id="galleryModalTitle" class="mb-0"></h6>
-
-                        <small
-                            id="galleryModalCounter"
-                            class="text-white-50"
-                        >
-                            1 / 1
-                        </small>
-                    </div>
-
-                    <span
-                        id="galleryModalCat"
-                        class="badge bg-warning text-dark"
-                    ></span>
-
-                </div>
+                @endforeach
 
             </div>
+
+            {{-- Gallery Grid --}}
+            <div class="row g-4" id="galleryGrid">
+
+                @forelse($galleryPhotos as $photo)
+
+                    <div
+                        class="col-lg-4 col-md-6 gallery-item"
+                        data-category="{{ $photo['cat'] }}"
+                    >
+
+                        <figure
+                            class="gallery-card"
+                            tabindex="0"
+                            role="button"
+                            aria-label="View {{ $photo['title'] }}"
+                            data-images="{{ json_encode($photo['images'], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}"
+                            data-title="{{ $photo['title'] }}"
+                            data-category-label="{{ $photo['label'] }}"
+                        >
+
+                            {{-- Cover Image --}}
+                            <img
+                                src="{{ $photo['images'][0] }}"
+                                alt="{{ $photo['title'] }}"
+                                loading="lazy"
+                            >
+
+                            <figcaption>
+
+                                <span class="g-cat">
+                                    {{ $photo['label'] }}
+                                </span>
+
+                                <h5>{{ $photo['title'] }}</h5>
+
+                                @if($photo['date'])
+                                    <p>
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        {{ $photo['date'] }}
+                                    </p>
+                                @endif
+
+                            </figcaption>
+
+                            <span class="g-zoom">
+                                <i class="bi bi-images me-1"></i>
+                                {{ count($photo['images']) }}
+                                {{ count($photo['images']) === 1 ? 'Photo' : 'Photos' }}
+                            </span>
+
+                        </figure>
+
+                    </div>
+
+                @empty
+
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="bi bi-images display-4 text-muted"></i>
+
+                            <h5 class="mt-3">
+                                No Gallery Photos Available
+                            </h5>
+
+                            <p class="text-muted mb-0">
+                                Gallery photos will appear here when published.
+                            </p>
+                        </div>
+                    </div>
+
+                @endforelse
+
+            </div>
+
+            {{-- View Full Gallery --}}
+            <div class="text-center mt-5">
+                <a href="{{ route('gallery') }}" class="btn btn-outline-gold px-4">
+                    View Full Gallery
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
         </div>
-    </div>
 
-</section>
+        {{-- Gallery Lightbox Modal --}}
+        <div
+            class="modal fade"
+            id="galleryModal"
+            tabindex="-1"
+            aria-labelledby="galleryModalTitle"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-lg modal-dialog-centered">
 
+                <div class="modal-content bg-dark border-0 overflow-hidden position-relative">
 
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
+
+                    <button
+                        id="prevImg"
+                        class="lightbox-nav left"
+                        type="button"
+                        aria-label="Previous image"
+                    >
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <img
+                        id="galleryModalImg"
+                        src=""
+                        class="w-100"
+                        style="max-height:75vh; object-fit:cover;"
+                        alt="Gallery preview"
+                    >
+
+                    <button
+                        id="nextImg"
+                        class="lightbox-nav right"
+                        type="button"
+                        aria-label="Next image"
+                    >
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+
+                    <div class="p-3 text-white d-flex justify-content-between align-items-center gap-3">
+
+                        <div>
+                            <h6 id="galleryModalTitle" class="mb-0"></h6>
+
+                            <small
+                                id="galleryModalCounter"
+                                class="text-white-50"
+                            >
+                                1 / 1
+                            </small>
+                        </div>
+
+                        <span
+                            id="galleryModalCat"
+                            class="badge bg-warning text-dark"
+                        ></span>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </section>
 
     <!-- ===== DIGITALIZATION COMMITTEE ===== -->
     <section id="digital" class="sec-flush-top">

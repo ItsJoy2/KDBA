@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\Cms\CmsAboutContentController;
 use App\Http\Controllers\Admin\Cms\CmsArticleController;
 use App\Http\Controllers\Admin\Cms\CmsEventController;
 use App\Http\Controllers\Admin\Cms\CmsHeroSlideController;
+use App\Http\Controllers\Admin\Cms\CmsLeadershipMessageController;
 use App\Http\Controllers\Admin\Cms\CmsMenuController;
 use App\Http\Controllers\Admin\Cms\CmsNoticeController;
 use App\Http\Controllers\Admin\Cms\CmsResourceController;
@@ -36,6 +37,7 @@ use App\Http\Controllers\Cms\AboutController;
 use App\Http\Controllers\Cms\CommitteePageController;
 use App\Http\Controllers\Cms\EventPageController;
 use App\Http\Controllers\Cms\HomeController;
+use App\Http\Controllers\Cms\LeadershipMessageController;
 use App\Http\Controllers\Cms\NoticePageController;
 use App\Http\Controllers\Cms\PublicGalleryController;
 use App\Http\Controllers\Dashboard\DashboardController;
@@ -46,6 +48,8 @@ use App\Http\Controllers\ProductShowcaseController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VakalatnamaVerificationController;
 use Illuminate\Support\Facades\Route;
+
+
 
 
 
@@ -448,6 +452,15 @@ Route::prefix('cms')->name('cms.')->group(function () {
         Route::put('/{article}', 'update')->name('update');
     });
 
+    Route::middleware('permission:cms.leadership_messages.manage')->prefix('leadership-messages')->name('leadership-messages.')->controller(CmsLeadershipMessageController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{leadershipMessage}/edit', 'edit')->name('edit');
+        Route::put('/{leadershipMessage}', 'update')->name('update');
+        Route::delete('/{leadershipMessage}', 'destroy')->name('destroy');
+    });
+
 });
 
 
@@ -507,3 +520,5 @@ Route::prefix('events')->name('events.')->group(function () {
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/gallery', [PublicGalleryController::class, 'index'])->name('gallery');
+
+Route::get('/leadership-messages', [LeadershipMessageController::class, 'index'])->name('leadership.messages');

@@ -9,6 +9,7 @@ use App\Models\Cms\CmsNotice;
 use App\Models\Cms\CommitteeTerm;
 use App\Models\Cms\CmsGalleryCategory;
 use App\Models\Cms\CmsGalleryItem;
+use App\Models\Cms\CmsLeadershipMessage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 
@@ -55,6 +56,35 @@ class HomeController extends Controller
                 },
             ])
             ->first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Leadership Messages
+        |--------------------------------------------------------------------------
+        | Get the latest effective active message for each designation.
+        */
+
+        $today = now()->toDateString();
+
+        $leadershipMessages = CmsLeadershipMessage::query()
+            ->where('is_active', true)
+            ->whereIn('position', [
+                'president',
+                'general_secretary',
+            ])
+            ->where(function ($query) use ($today) {
+                $query->whereNull('effective_from')
+                    ->orWhereDate('effective_from', '<=', $today);
+            })
+            ->where(function ($query) use ($today) {
+                $query->whereNull('effective_until')
+                    ->orWhereDate('effective_until', '>=', $today);
+            })
+            ->orderByDesc('effective_from')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('position')
+            ->keyBy('position');
 
         /*
         |--------------------------------------------------------------------------
@@ -164,6 +194,7 @@ class HomeController extends Controller
             'notices',
             'events',
             'currentCommittee',
+            'leadershipMessages',
             'galleryCategories',
             'galleryPhotos'
         ));

@@ -6,44 +6,58 @@
 
 @section('content')
 
-{{-- PAGE HERO --}}
-<section class="page-hero">
+{{-- PAGE HEADER --}}
+<header class="page-head">
     <div class="container">
 
-        <nav class="hero-crumb">
-            <a href="{{ route('home') }}">Home</a>
-            <i class="bi bi-chevron-right"></i>
-            Gallery
+        {{-- Breadcrumb --}}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ route('home') }}">Home</a>
+                </li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Gallery
+                </li>
+            </ol>
         </nav>
 
         <h1>Programme Gallery</h1>
 
         <p>
-            Seminar, workshop, training ar cultural programme er sera muhurto gulo ek jaygay.
+            Explore memorable moments from seminars, workshops, training sessions,
+            and cultural programmes organised by Khagrachari District Bar Association.
         </p>
 
-        <div class="hero-stats">
+        {{-- Gallery Statistics --}}
+        {{-- <div class="d-flex flex-wrap gap-4 mt-4">
 
             <div>
-                <strong>{{ number_format($totalPhotos) }}</strong>
-                <span>Photos</span>
+                <strong class="d-block fs-4">
+                    {{ number_format($totalPhotos) }}
+                </strong>
+                <span class="small text-muted">Photos</span>
             </div>
 
             <div>
-                <strong>{{ number_format($photos->total()) }}</strong>
-                <span>Programmes</span>
+                <strong class="d-block fs-4">
+                    {{ number_format($photos->total()) }}
+                </strong>
+                <span class="small text-muted">Programmes</span>
             </div>
 
             <div>
-                <strong>{{ number_format($categories->count()) }}</strong>
-                <span>Categories</span>
+                <strong class="d-block fs-4">
+                    {{ number_format($categories->count()) }}
+                </strong>
+                <span class="small text-muted">Categories</span>
             </div>
 
-        </div>
+        </div> --}}
 
     </div>
-</section>
-
+</header>
 {{-- GALLERY --}}
 <section id="gallery-page" class="gallery-section">
     <div class="container">

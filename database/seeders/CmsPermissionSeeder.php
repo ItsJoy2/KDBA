@@ -22,6 +22,10 @@ class CmsPermissionSeeder extends Seeder
                 'description' => 'Manage homepage hero slides, association history, core values, statistics and leadership messages.',
             ],
 
+            'cms.leadership_messages.manage' => [
+                'name' => 'Manage Leadership Messages',
+                'description' => 'Create, edit, activate, deactivate and delete President and General Secretary leadership messages.',
+            ],
 
             'cms.committee.view' => [
                 'name' => 'View Committees',

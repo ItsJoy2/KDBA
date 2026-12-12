@@ -336,69 +336,39 @@
                     </li>
                 @endif
 
-                {{-- ==================== INVOICES ==================== --}}
+                {{-- ==================== ALL INVOICES ==================== --}}
 
-                @if(
-                    auth()->user()->hasPermission('invoices.view') ||
-                    auth()->user()->hasPermission('transactions.view')
-                )
-                    <li class="nav-item {{
-                        request()->routeIs(
-                            'admin.invoices.*',
-                            'admin.payment-transactions.*'
-                        ) ? 'menu-open' : ''
-                    }}">
-
-                        <a href="#"
-                           class="nav-link {{
-                               request()->routeIs(
-                                   'admin.invoices.*',
-                                   'admin.payment-transactions.*'
-                               ) ? 'active' : ''
-                           }}">
+                @if(auth()->user()->hasPermission('invoices.view'))
+                    <li class="nav-item">
+                        <a href="{{ route('admin.invoices.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}">
 
                             <i class="nav-icon bi bi-receipt"></i>
+                            <p>All Invoices</p>
+                        </a>
+                    </li>
+                @endif
+
+
+                {{-- ==================== PAYMENT VERIFICATION ==================== --}}
+
+                @if(auth()->user()->hasPermission('transactions.view'))
+                    <li class="nav-item">
+                        <a href="{{ route('admin.payment-transactions.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.payment-transactions.*') ? 'active' : '' }}">
+
+                            <i class="nav-icon bi bi-shield-check"></i>
 
                             <p>
-                                Invoices
-                                <i class="nav-arrow bi bi-chevron-right"></i>
+                                Payment Verification
+
+                                @if(($pendingPaymentRequestsCount ?? 0) > 0)
+                                    <span class="badge bg-danger ms-auto">
+                                        {{ $pendingPaymentRequestsCount > 99 ? '99+' : $pendingPaymentRequestsCount }}
+                                    </span>
+                                @endif
                             </p>
                         </a>
-
-                        <ul class="nav nav-treeview">
-
-                            {{-- All Invoices --}}
-                            @if(auth()->user()->hasPermission('invoices.view'))
-                                <li class="nav-item">
-                                    <a href="{{ route('admin.invoices.index') }}"
-                                       class="nav-link {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}">
-                                        <i class="nav-icon bi bi-circle"></i>
-                                        <p>All Invoices</p>
-                                    </a>
-                                </li>
-                            @endif
-
-                            {{-- Payment Verification --}}
-                            @if(auth()->user()->hasPermission('transactions.view'))
-                                <li class="nav-item">
-                                    <a href="{{ route('admin.payment-transactions.index') }}"
-                                       class="nav-link {{ request()->routeIs('admin.payment-transactions.*') ? 'active' : '' }}">
-                                        <i class="nav-icon bi bi-shield-check"></i>
-
-                                        <p>
-                                            Payment Verification
-
-                                            @if(($pendingPaymentRequestsCount ?? 0) > 0)
-                                                <span class="badge bg-danger ms-auto">
-                                                    {{ $pendingPaymentRequestsCount > 99 ? '99+' : $pendingPaymentRequestsCount }}
-                                                </span>
-                                            @endif
-                                        </p>
-                                    </a>
-                                </li>
-                            @endif
-
-                        </ul>
                     </li>
                 @endif
 
@@ -410,6 +380,34 @@
                 @php
                     $user = auth()->user();
 
+                    $cmsPermissions = [
+                        'cms.home.manage',
+                        'cms.notices.manage',
+                        'cms.gallery.manage',
+                        'cms.committee.view',
+                        'cms.committee.create',
+                        'cms.committee.edit',
+                        'cms.committee.delete',
+                        'cms.designations.manage',
+                        'cms.events.manage',
+                        'cms.articles.create',
+                        'cms.articles.edit_own',
+                        'cms.articles.view_all',
+                        'cms.articles.publish',
+                        'cms.articles.approve',
+                        'cms.articles.reject',
+                        'cms.articles.delete',
+                    ];
+
+                    $canAccessCms = collect($cmsPermissions)
+                        ->contains(fn ($permission) => $user->hasPermission($permission));
+
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Articles Permissions
+                    |--------------------------------------------------------------------------
+                    */
+
                     $canAccessArticles = collect([
                         'cms.articles.create',
                         'cms.articles.edit_own',
@@ -420,6 +418,12 @@
                         'cms.articles.delete',
                     ])->contains(fn ($permission) => $user->hasPermission($permission));
 
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Committee Permissions
+                    |--------------------------------------------------------------------------
+                    */
+
                     $canAccessCommittee = collect([
                         'cms.committee.view',
                         'cms.committee.create',
@@ -429,41 +433,61 @@
                     ])->contains(fn ($permission) => $user->hasPermission($permission));
                 @endphp
 
-                {{-- HERO SLIDES --}}
+
+                {{-- CMS SECTION TITLE --}}
+                @if($canAccessCms)
+                    <li class="nav-header text-uppercase">
+                        CMS Management
+                    </li>
+                @endif
+
+
+                {{-- ==================== HERO SLIDES ==================== --}}
+
                 {{-- @if($user->hasPermission('cms.home.manage'))
                     <li class="nav-item">
                         <a href="{{ route('admin.cms.home.hero-slides.index') }}"
                         class="nav-link {{ request()->routeIs('admin.cms.home.hero-slides.*') ? 'active' : '' }}">
+
                             <i class="nav-icon bi bi-images"></i>
                             <p>Hero Slides</p>
                         </a>
                     </li>
                 @endif --}}
 
-                {{-- ABOUT CONTENTS --}}
+
+                {{-- ==================== ABOUT CONTENTS ==================== --}}
+
                 @if($user->hasPermission('cms.home.manage'))
                     <li class="nav-item">
                         <a href="{{ route('admin.cms.about-contents.index') }}"
                         class="nav-link {{ request()->routeIs('admin.cms.about-contents.*') ? 'active' : '' }}">
+
                             <i class="nav-icon bi bi-file-earmark-text"></i>
                             <p>About Contents</p>
                         </a>
                     </li>
                 @endif
 
-                {{-- NOTICES --}}
+
+                {{-- ==================== NOTICES ==================== --}}
+
                 @if($user->hasPermission('cms.notices.manage'))
                     <li class="nav-item">
                         <a href="{{ route('admin.cms.notices.index') }}"
                         class="nav-link {{ request()->routeIs('admin.cms.notices.*') ? 'active' : '' }}">
+
                             <i class="nav-icon bi bi-megaphone"></i>
                             <p>Notices</p>
                         </a>
                     </li>
                 @endif
 
-                {{-- GALLERY --}}
+
+                {{-- ==================== GALLERY ==================== --}}
+
                 @if($user->hasPermission('cms.gallery.manage'))
+
                     @php
                         $galleryMenuActive = request()->routeIs(
                             'admin.cms.gallery.items.*',
@@ -482,7 +506,6 @@
                                 Gallery
                                 <i class="nav-arrow bi bi-chevron-right"></i>
                             </p>
-
                         </a>
 
                         <ul class="nav nav-treeview">
@@ -493,7 +516,6 @@
                                 class="nav-link {{ request()->routeIs('admin.cms.gallery.items.*') ? 'active' : '' }}">
 
                                     <i class="nav-icon bi bi-circle"></i>
-
                                     <p>Gallery Albums</p>
                                 </a>
                             </li>
@@ -504,7 +526,6 @@
                                 class="nav-link {{ request()->routeIs('admin.cms.gallery.categories.*') ? 'active' : '' }}">
 
                                     <i class="nav-icon bi bi-circle"></i>
-
                                     <p>Gallery Categories</p>
                                 </a>
                             </li>
@@ -513,22 +534,28 @@
                     </li>
                 @endif
 
-                {{-- EXECUTIVE COMMITTEE --}}
+
+                {{-- ==================== EXECUTIVE COMMITTEE ==================== --}}
+
                 @if($canAccessCommittee)
                     <li class="nav-item">
                         <a href="{{ route('admin.cms.committee.index') }}"
                         class="nav-link {{ request()->routeIs('admin.cms.committee.*') ? 'active' : '' }}">
+
                             <i class="nav-icon bi bi-people"></i>
                             <p>Executive Committee</p>
                         </a>
                     </li>
                 @endif
 
-                {{-- ARTICLES --}}
+
+                {{-- ==================== ARTICLES ==================== --}}
+
                 {{-- @if($canAccessArticles)
                     <li class="nav-item">
                         <a href="{{ route('admin.cms.articles.index') }}"
                         class="nav-link {{ request()->routeIs('admin.cms.articles.*') ? 'active' : '' }}">
+
                             <i class="nav-icon bi bi-newspaper"></i>
                             <p>Articles</p>
                         </a>
@@ -536,8 +563,10 @@
                 @endif --}}
 
 
-                {{-- EVENTS --}}
+                {{-- ==================== EVENTS ==================== --}}
+
                 @if($user->hasPermission('cms.events.manage'))
+
                     @php
                         $isEventMenuActive = request()->routeIs(
                             'admin.cms.events.*',
@@ -560,7 +589,7 @@
 
                         <ul class="nav nav-treeview">
 
-                            {{-- ALL EVENTS --}}
+                            {{-- All Events --}}
                             <li class="nav-item">
                                 <a href="{{ route('admin.cms.events.index') }}"
                                 class="nav-link {{ request()->routeIs('admin.cms.events.*') ? 'active' : '' }}">
@@ -570,7 +599,7 @@
                                 </a>
                             </li>
 
-                            {{-- EVENT CATEGORIES --}}
+                            {{-- Event Categories --}}
                             <li class="nav-item">
                                 <a href="{{ route('admin.cms.event-categories.index') }}"
                                 class="nav-link {{ request()->routeIs('admin.cms.event-categories.*') ? 'active' : '' }}">

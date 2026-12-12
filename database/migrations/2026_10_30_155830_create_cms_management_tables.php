@@ -241,10 +241,8 @@ return new class extends Migration
 
         Schema::create('cms_leadership_messages', function (Blueprint $table) {
             $table->id();
-
-            $table->enum('position', [
-                'president',
-                'general_secretary',
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->enum('position', ['president','general_secretary',
             ]);
 
             $table->string('person_name', 200);
@@ -259,10 +257,7 @@ return new class extends Migration
 
             $table->boolean('is_active')->default(true);
 
-            $table->foreignId('created_by')
-                ->nullable()
-                ->constrained('users')
-                ->nullOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
 
             $table->timestamps();
 

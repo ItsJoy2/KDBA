@@ -3,6 +3,7 @@
 namespace App\Models\Cms;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CmsLeadershipMessage extends CmsModel
@@ -10,10 +11,11 @@ class CmsLeadershipMessage extends CmsModel
     protected $table = 'cms_leadership_messages';
 
     protected $fillable = [
+        'user_id',
         'position',
         'person_name',
-        'designation',
         'photo',
+        'designation',
         'title',
         'message',
         'effective_from',
@@ -31,27 +33,32 @@ class CmsLeadershipMessage extends CmsModel
         ];
     }
 
+    public function person(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function scopePresident($query)
+    public function scopePresident(Builder $query): Builder
     {
         return $query->where('position', 'president');
     }
 
-    public function scopeGeneralSecretary($query)
+    public function scopeGeneralSecretary(Builder $query): Builder
     {
         return $query->where('position', 'general_secretary');
     }
 
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
-    public function scopeLatestFirst($query)
+    public function scopeLatestFirst(Builder $query): Builder
     {
         return $query->orderByDesc('effective_from')
             ->orderByDesc('id');
