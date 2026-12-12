@@ -250,11 +250,9 @@
 
         {{-- PAGINATION --}}
         @if($photos->hasPages())
-
             <div class="mt-5 d-flex justify-content-center">
-                {{ $photos->links('pagination::bootstrap-5') }}
+                {{ $photos->links('cms.components.pagination') }}
             </div>
-
         @endif
 
     </div>

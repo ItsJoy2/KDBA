@@ -38,6 +38,7 @@ use App\Http\Controllers\Cms\CommitteePageController;
 use App\Http\Controllers\Cms\EventPageController;
 use App\Http\Controllers\Cms\HomeController;
 use App\Http\Controllers\Cms\LeadershipMessageController;
+use App\Http\Controllers\Cms\MemberController;
 use App\Http\Controllers\Cms\NoticePageController;
 use App\Http\Controllers\Cms\PublicGalleryController;
 use App\Http\Controllers\Dashboard\DashboardController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\ProductShowcaseController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VakalatnamaVerificationController;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -522,3 +524,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/gallery', [PublicGalleryController::class, 'index'])->name('gallery');
 
 Route::get('/leadership-messages', [LeadershipMessageController::class, 'index'])->name('leadership.messages');
+Route::controller(MemberController::class)->group(function () {
+    Route::get('/members', 'index')->name('members');
+    Route::get('/deceased-members', 'deceased')->name('members.deceased');
+});

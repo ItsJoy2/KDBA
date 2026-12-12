@@ -23,24 +23,7 @@
         </div>
     </div>
 
-    @foreach(['success' => 'success', 'error' => 'danger'] as $key => $type)
-        @if(session($key))
-            <div class="alert alert-{{ $type }} alert-dismissible fade show">
-                {{ session($key) }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-    @endforeach
-
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+@include('components.global-feedback')
 
     <div class="row g-4">
         <div class="col-xl-4">
