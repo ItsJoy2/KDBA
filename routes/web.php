@@ -439,17 +439,21 @@ Route::prefix('cms')->name('cms.')->group(function () {
 
     // Articles
     Route::prefix('articles')->name('articles.')->controller(CmsArticleController::class)->group(function () {
+
         Route::get('/', 'index')->name('index');
 
         Route::middleware('permission:cms.articles.create')->group(function () {
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
+            Route::post('/upload-image', 'uploadImage')->name('upload-image');
         });
 
         Route::middleware('permission:cms.articles.publish')->post('/{article}/publish', 'publish')->name('publish');
-        Route::middleware('permission:cms.articles.reject')->post('/{article}/reject', 'reject')->name('reject');
-        Route::middleware('permission:cms.articles.delete')->delete('/{article}', 'destroy')->name('destroy');
 
+        Route::middleware('permission:cms.articles.reject')->post('/{article}/reject', 'reject')->name('reject');
+
+        // Delete
+        Route::middleware('permission:cms.articles.delete')->delete('/{article}', 'destroy')->name('destroy');
         Route::get('/{article}/edit', 'edit')->name('edit');
         Route::put('/{article}', 'update')->name('update');
     });

@@ -8,6 +8,7 @@ use App\Http\Requests\Cms\CmsArticleStoreRequest;
 use App\Http\Requests\Cms\CmsArticleUpdateRequest;
 use App\Models\Cms\CmsArticle;
 use App\Services\Cms\CmsArticleService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -28,10 +29,12 @@ class CmsArticleController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $user->hasPermission('cms.articles.create')
-            || $user->hasPermission('cms.articles.view_all')
-            || $user->hasPermission('cms.articles.publish')
-            || $user->hasPermission('cms.articles.edit_own'),
+            $user && (
+                $user->hasPermission('cms.articles.create')
+                || $user->hasPermission('cms.articles.view_all')
+                || $user->hasPermission('cms.articles.publish')
+                || $user->hasPermission('cms.articles.edit_own')
+            ),
             403
         );
 
@@ -58,18 +61,16 @@ class CmsArticleController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.cms.articles.index', [
-            'articles' => $articles,
-        ]);
+        return view('admin.cms.articles.index', compact('articles'));
     }
 
     /**
-     * Create article form.
+     * Show article creation form.
      */
     public function create(): View
     {
         abort_unless(
-            request()->user()->hasPermission('cms.articles.create'),
+            auth()->user()?->hasPermission('cms.articles.create'),
             403
         );
 
@@ -77,11 +78,13 @@ class CmsArticleController extends Controller
     }
 
     /**
-     * Store article.
+     * Store a new article.
      */
     public function store(
         CmsArticleStoreRequest $request
     ): RedirectResponse {
+        $user = $request->user();
+
         $data = $request->validated();
 
         if ($request->hasFile('featured_image')) {
@@ -91,78 +94,97 @@ class CmsArticleController extends Controller
         }
 
         $article = $this->articleService->create(
-            $request->user(),
+            $user,
             $data
         );
 
         return redirect()
-            ->route('admin.cms.articles.index', $article)
+            ->route('admin.cms.articles.index')
             ->with('success', 'Article saved successfully.');
     }
 
     /**
-     * Edit accessible article.
+     * Show article edit form.
      */
-    public function edit(
-        Request $request,
-        CmsArticle $article
-    ): View {
-        $this->authorizeArticle($request, $article);
+    public function edit(CmsArticle $article): View
+    {
+        $this->authorizeArticle($article);
 
-        return view('admin.cms.articles.edit', [
-            'article' => $article->load([
-                'author',
-                'reviewer',
-            ]),
-        ]);
+        $article->load(['author', 'reviewer']);
+
+        return view('admin.cms.articles.edit', compact('article'));
     }
 
     /**
-     * Update article.
+     * Update an existing article.
      */
     public function update(
         CmsArticleUpdateRequest $request,
         CmsArticle $article
     ): RedirectResponse {
-        $this->authorizeArticle($request, $article);
+        $user = $request->user();
+
+        $this->authorizeArticle($article);
 
         $data = $request->validated();
 
-        if ($request->hasFile('featured_image')) {
-            $oldImage = $article->featured_image;
+        $oldImage = $article->featured_image;
+        $newImagePath = null;
 
-            $data['featured_image'] = $request
+        if ($request->hasFile('featured_image')) {
+            $newImagePath = $request
                 ->file('featured_image')
                 ->store('cms/articles', 'public');
 
-            if ($oldImage) {
-                Storage::disk('public')->delete($oldImage);
+            if (!$newImagePath) {
+                return back()
+                    ->withInput()
+                    ->with('error', 'Unable to upload featured image.');
             }
+
+            $data['featured_image'] = $newImagePath;
         } else {
             unset($data['featured_image']);
         }
 
-        $this->articleService->update(
-            $request->user(),
-            $article,
-            $data
-        );
+        try {
+            /*
+             * Service signature used here:
+             * update(User $user, CmsArticle $article, array $data)
+             */
+            $this->articleService->update(
+                $user,
+                $article,
+                $data
+            );
+        } catch (\Throwable $exception) {
+            // Remove newly uploaded file if update fails.
+            if ($newImagePath) {
+                Storage::disk('public')->delete($newImagePath);
+            }
 
-        return back()->with(
-            'success',
-            'Article updated successfully.'
-        );
+            throw $exception;
+        }
+
+        // Delete old featured image only after successful update.
+        if ($newImagePath && $oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        return redirect()
+            ->route('admin.cms.articles.index')
+            ->with('success', 'Article updated successfully.');
     }
 
     /**
-     * Publish article.
+     * Publish a pending article.
      */
     public function publish(
         Request $request,
         CmsArticle $article
     ): RedirectResponse {
         abort_unless(
-            $request->user()->hasPermission('cms.articles.publish'),
+            $request->user()?->hasPermission('cms.articles.publish'),
             403
         );
 
@@ -178,14 +200,14 @@ class CmsArticleController extends Controller
     }
 
     /**
-     * Reject article.
+     * Reject a pending article.
      */
     public function reject(
         CmsArticleReviewRequest $request,
         CmsArticle $article
     ): RedirectResponse {
         abort_unless(
-            $request->user()->hasPermission('cms.articles.reject'),
+            $request->user()?->hasPermission('cms.articles.reject'),
             403
         );
 
@@ -204,21 +226,23 @@ class CmsArticleController extends Controller
     }
 
     /**
-     * Delete article.
+     * Delete an article.
      */
     public function destroy(
         Request $request,
         CmsArticle $article
     ): RedirectResponse {
+        $user = $request->user();
+
         abort_unless(
-            $request->user()->hasPermission('cms.articles.delete'),
+            $user?->hasPermission('cms.articles.delete'),
             403
         );
 
         $image = $article->featured_image;
 
         $this->articleService->delete(
-            $request->user(),
+            $user,
             $article
         );
 
@@ -232,31 +256,75 @@ class CmsArticleController extends Controller
     }
 
     /**
-     * Ensure an article is accessible.
+     * Authorize article access.
+     *
+     * Owners can edit their own articles with edit_own permission.
+     * Users with view_all or publish permission can manage all articles.
      */
-    protected function authorizeArticle(
-        Request $request,
-        CmsArticle $article
-    ): void {
-        $user = $request->user();
+    protected function authorizeArticle(CmsArticle $article): void
+    {
+        $user = auth()->user();
 
-        $canManageAll = $user->hasPermission(
-            'cms.articles.view_all'
-        ) || $user->hasPermission(
-            'cms.articles.publish'
-        );
+        abort_unless($user, 401);
 
         $isOwner = (int) $article->author_id === (int) $user->id;
 
-        if (!$canManageAll && !$isOwner) {
-            abort(403);
+        $canManageAll = $user->hasPermission('cms.articles.view_all')
+            || $user->hasPermission('cms.articles.publish');
+
+        $canEditOwn = $user->hasPermission('cms.articles.edit_own');
+
+        abort_unless(
+            $canManageAll || ($isOwner && $canEditOwn),
+            403,
+            'You are not authorized to access this article.'
+        );
+    }
+
+    /**
+     * Upload inline image for the rich text editor.
+     */
+    public function uploadImage(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $canUpload = $user && (
+            $user->hasPermission('cms.articles.create')
+            || $user->hasPermission('cms.articles.edit_own')
+            || $user->hasPermission('cms.articles.view_all')
+            || $user->hasPermission('cms.articles.publish')
+        );
+
+        abort_unless(
+            $canUpload,
+            403,
+            'You are not allowed to upload article images.'
+        );
+
+        $validated = $request->validate([
+            'upload' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+        ]);
+
+        $path = $validated['upload']->store(
+            'cms/articles/content',
+            'public'
+        );
+
+        if (!$path) {
+            return response()->json([
+                'error' => [
+                    'message' => 'Unable to upload the image. Please try again.',
+                ],
+            ], 500);
         }
 
-        if (
-            !$canManageAll
-            && !$user->hasPermission('cms.articles.edit_own')
-        ) {
-            abort(403);
-        }
+        return response()->json([
+            'url' => Storage::disk('public')->url($path),
+        ]);
     }
 }

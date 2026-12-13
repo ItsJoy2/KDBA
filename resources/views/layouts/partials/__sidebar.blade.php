@@ -551,7 +551,7 @@
 
                 {{-- ==================== ARTICLES ==================== --}}
 
-                {{-- @if($canAccessArticles)
+                @if($canAccessArticles)
                     <li class="nav-item">
                         <a href="{{ route('admin.cms.articles.index') }}"
                         class="nav-link {{ request()->routeIs('admin.cms.articles.*') ? 'active' : '' }}">
@@ -560,7 +560,7 @@
                             <p>Articles</p>
                         </a>
                     </li>
-                @endif --}}
+                @endif
 
 
                 {{-- ==================== EVENTS ==================== --}}

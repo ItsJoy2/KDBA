@@ -10,12 +10,10 @@ class CmsPermissionSeeder extends Seeder
     public function run(): void
     {
         $permissions = [
-
             'cms.settings.manage' => [
                 'name' => 'Manage CMS Settings',
                 'description' => 'Manage navigation menus, page headers, footer, social links, quick links and emergency contacts.',
             ],
-
 
             'cms.home.manage' => [
                 'name' => 'Manage Homepage',
@@ -52,28 +50,30 @@ class CmsPermissionSeeder extends Seeder
                 'description' => 'Create, edit, delete and reorder committee designations.',
             ],
 
-
             'cms.notices.manage' => [
                 'name' => 'Manage Notices',
                 'description' => 'Create, edit, publish, reorder and delete public notices.',
             ],
-
 
             'cms.events.manage' => [
                 'name' => 'Manage Events',
                 'description' => 'Manage event categories, events and event registrations.',
             ],
 
-
             'cms.gallery.manage' => [
                 'name' => 'Manage Gallery',
                 'description' => 'Manage gallery categories, albums and gallery photographs.',
             ],
 
+            /*
+            |--------------------------------------------------------------------------
+            | Article Permissions
+            |--------------------------------------------------------------------------
+            */
 
             'cms.articles.create' => [
                 'name' => 'Create Articles',
-                'description' => 'Write and submit articles for review.',
+                'description' => 'Write articles and submit them for editorial review.',
             ],
 
             'cms.articles.edit_own' => [
@@ -83,22 +83,17 @@ class CmsPermissionSeeder extends Seeder
 
             'cms.articles.view_all' => [
                 'name' => 'View All Articles',
-                'description' => 'View articles submitted by all authors, including drafts and pending reviews.',
+                'description' => 'View articles submitted by all authors, including drafts, pending reviews and rejected articles.',
             ],
 
             'cms.articles.publish' => [
-                'name' => 'Publish Articles',
-                'description' => 'Approve and publish articles publicly.',
-            ],
-
-            'cms.articles.approve' => [
-                'name' => 'Approve Articles',
-                'description' => 'Approve submitted articles for publication.',
+                'name' => 'Review and Publish Articles',
+                'description' => 'Review submitted articles and publish approved articles publicly.',
             ],
 
             'cms.articles.reject' => [
                 'name' => 'Reject Articles',
-                'description' => 'Reject submitted articles and provide rejection notes.',
+                'description' => 'Reject submitted articles and provide rejection notes to authors.',
             ],
 
             'cms.articles.delete' => [
@@ -109,21 +104,15 @@ class CmsPermissionSeeder extends Seeder
 
         DB::transaction(function () use ($permissions) {
             $now = now();
-
             $permissionIds = [];
 
             foreach ($permissions as $slug => $details) {
                 DB::table('permissions')->updateOrInsert(
-                    [
-                        'slug' => $slug,
-                    ],
+                    ['slug' => $slug],
                     [
                         'name' => $details['name'],
                         'module' => 'cms',
-                        'action' => substr(
-                            $slug,
-                            strlen('cms.')
-                        ),
+                        'action' => substr($slug, strlen('cms.')),
                         'description' => $details['description'],
                         'updated_at' => $now,
                         'created_at' => $now,
@@ -139,15 +128,17 @@ class CmsPermissionSeeder extends Seeder
                 }
             }
 
-
+            /*
+             * Assign all CMS permissions to Super Admin.
+             */
             $superAdmin = DB::table('roles')
                 ->where('slug', 'super-admin')
                 ->first(['id']);
 
-            if ($superAdmin && ! empty($permissionIds)) {
+            if ($superAdmin && !empty($permissionIds)) {
                 $assignments = [];
 
-                foreach ($permissionIds as $permissionId) {
+                foreach (array_unique($permissionIds) as $permissionId) {
                     $assignments[] = [
                         'role_id' => $superAdmin->id,
                         'permission_id' => $permissionId,
