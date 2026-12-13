@@ -156,7 +156,9 @@
                             </div>
 
                             <blockquote>
-                                {{ $president->message }}
+                                <i class="bi bi-quote"></i>
+                                    {{ $president->message }}
+                                    <i class="bi bi-quote quote-end"></i>
                             </blockquote>
 
                         </article>
@@ -188,7 +190,9 @@
                             </div>
 
                             <blockquote>
+                                <i class="bi bi-quote"></i>
                                 {{ $generalSecretary->message }}
+                                <i class="bi bi-quote quote-end"></i>
                             </blockquote>
 
                         </article>
