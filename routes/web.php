@@ -34,6 +34,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\TwoStepVerificationController;
 use App\Http\Controllers\Cms\AboutController;
+use App\Http\Controllers\Cms\ArticleController;
 use App\Http\Controllers\Cms\CommitteePageController;
 use App\Http\Controllers\Cms\EventPageController;
 use App\Http\Controllers\Cms\HomeController;
@@ -68,13 +69,13 @@ use Illuminate\Support\Facades\Route;
 
 
 
+
 // Route::get('/', fn () => view('cms.pages.home'))->name('home');
 Route::get('/contact', fn () => view('cms.pages.contact'))->name('contact');
-Route::get('/articles', fn () => view('cms.pages.articles'))->name('articles');
-Route::get('/notices', fn () => view('cms.pages.notices'))->name('notices');
+// Route::get('/articles', fn () => view('cms.pages.articles'))->name('articles');
+// Route::get('/notices', fn () => view('cms.pages.notices'))->name('notices');
 // Route::get('/committee', fn () => view('cms.pages.committees'))->name('committee');
-Route::get('/events', fn () => view('cms.pages.events'))->name('events');
-Route::get('/single-article', fn () => view('cms.pages.single-article'))->name('articles.show');
+// Route::get('/events', fn () => view('cms.pages.events'))->name('events');
 
 Route::get('/founders', fn () =>  view('cms.pages.founders'))->name('founders');
 Route::get('/digitalization-committee', fn () =>  view('cms.pages.digitalization-committee'))->name('digitalization.committee');
@@ -531,4 +532,9 @@ Route::get('/leadership-messages', [LeadershipMessageController::class, 'index']
 Route::controller(MemberController::class)->group(function () {
     Route::get('/members', 'index')->name('members');
     Route::get('/deceased-members', 'deceased')->name('members.deceased');
+});
+
+Route::controller(ArticleController::class)->group(function () {
+    Route::get('/articles', 'index')->name('articles');
+    Route::get('/articles/{slug}', 'show')->name('articles.show');
 });

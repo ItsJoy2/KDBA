@@ -120,7 +120,7 @@
 
     @if ($events->hasPages())
       <div class="mt-5 d-flex justify-content-center">
-        {{ $events->links('pagination::bootstrap-5') }}
+        {{ $events->links('cms.components.pagination') }}
       </div>
     @endif
 

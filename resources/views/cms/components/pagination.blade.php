@@ -1,12 +1,12 @@
 
 @if ($paginator->hasPages())
-    <nav aria-label="Pagination" class="cms-pagination mt-4">
-        <ul class="pagination justify-content-center align-items-center flex-wrap gap-1 mb-0">
+    <nav aria-label="Pagination" class="cms-pagination">
+        <ul class="pagination justify-content-center align-items-center mb-0">
 
-            {{-- Previous --}}
+            {{-- Previous Page --}}
             @if ($paginator->onFirstPage())
                 <li class="page-item disabled">
-                    <span class="page-link" aria-hidden="true">
+                    <span class="page-link" aria-disabled="true" aria-label="Previous page">
                         <i class="bi bi-chevron-left"></i>
                     </span>
                 </li>
@@ -21,14 +21,17 @@
                 </li>
             @endif
 
-            {{-- Page numbers --}}
+            {{-- Pagination Elements --}}
             @foreach ($elements as $element)
+
+                {{-- Separator --}}
                 @if (is_string($element))
-                    <li class="page-item disabled">
-                        <span class="page-link">{{ $element }}</span>
+                    <li class="page-item disabled" aria-disabled="true">
+                        <span class="page-link pagination-dots">{{ $element }}</span>
                     </li>
                 @endif
 
+                {{-- Page Links --}}
                 @if (is_array($element))
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
@@ -38,16 +41,18 @@
                         @else
                             <li class="page-item">
                                 <a class="page-link"
-                                   href="{{ $url }}">
+                                   href="{{ $url }}"
+                                   aria-label="Go to page {{ $page }}">
                                     {{ $page }}
                                 </a>
                             </li>
                         @endif
                     @endforeach
                 @endif
+
             @endforeach
 
-            {{-- Next --}}
+            {{-- Next Page --}}
             @if ($paginator->hasMorePages())
                 <li class="page-item">
                     <a class="page-link"
@@ -59,17 +64,12 @@
                 </li>
             @else
                 <li class="page-item disabled">
-                    <span class="page-link" aria-hidden="true">
+                    <span class="page-link" aria-disabled="true" aria-label="Next page">
                         <i class="bi bi-chevron-right"></i>
                     </span>
                 </li>
             @endif
 
         </ul>
-
-        <div class="text-center text-muted small mt-2">
-            Showing {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }}
-            of {{ $paginator->total() }} records
-        </div>
     </nav>
 @endif
