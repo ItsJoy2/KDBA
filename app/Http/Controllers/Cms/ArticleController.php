@@ -19,7 +19,7 @@ class ArticleController extends Controller
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
             ->latest('published_at')
-            ->paginate(3)
+            ->paginate(9)
             ->withQueryString();
 
         return view('cms.pages.articles.index', compact('articles'));
