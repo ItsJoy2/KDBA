@@ -194,7 +194,7 @@
 
             {{-- PAGINATION --}}
             @if($members->hasPages())
-                <div class="mt-5 d-flex justify-content-center">
+                <div class="mt-5 d-flex justify-content-center mb-4">
                     {{ $members->links('cms.components.pagination') }}
                 </div>
             @endif
