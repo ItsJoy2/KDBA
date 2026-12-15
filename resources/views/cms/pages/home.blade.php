@@ -28,21 +28,20 @@
                 <div class="carousel-item s{{ ($loop->index % 3) + 1 }} {{ $loop->first ? 'active' : '' }}"
                     @if ($slide->background_color) style="background-color: {{ $slide->background_color }};" @endif>
 
-                    {{-- Emblem: database theke asha video / image --}}
+                    {{-- Media: video hole <video>, image hole <img> --}}
                     @if ($slide->media_type)
                         <div class="hero-emblem" aria-hidden="true">
                             @if ($slide->media_type === 'video')
                                 <video class="hero-video"
                                     muted loop playsinline
-                                    preload="auto"
+                                    preload="{{ $loop->first ? 'auto' : 'metadata' }}"
                                     width="360" height="360"
-                                    @if ($loop->first) autoplay @endif>
-                                    <source src="{{ $slide->media_url }}" type="{{ $slide->video_mime }}">
-                                </video>
+                                    src="{{ $slide->media_url }}"
+                                    @if ($loop->first) autoplay @endif></video>
                             @else
                                 <img src="{{ $slide->media_url }}" alt="" width="360" height="360">
                             @endif
-                        </div>
+                                                    </div>
                     @endif
 
                     {{-- Caption --}}

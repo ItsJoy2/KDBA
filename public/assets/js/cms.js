@@ -760,59 +760,45 @@ function initContentSlider(id) {
 }
 
 /* ==========================================================================
-   HERO EMBLEM (video / image from database, synced with carousel)
+   HERO SLIDER MEDIA (video play/pause synced with carousel)
    ========================================================================== */
-
 function initHeroEmblem() {
     const hero = $('home');
     if (!hero) return;
 
     const videos = [...hero.querySelectorAll('video.hero-video')];
-    if (!videos.length) return; // image-only slider: nothing to do
+    if (!videos.length) return;
 
     const isActive = v => {
         const item = v.closest('.carousel-item');
-        return item && item.classList.contains('active');
+        return !!item && item.classList.contains('active');
     };
 
-    const play = v => {
-        v.muted = true;            // required for autoplay in Chrome/Safari
-        v.defaultMuted = true;
+    const play = (v, restart) => {
+        v.muted = true;
         v.playsInline = true;
         v.loop = true;
 
-        const attempt = () => {
-            const p = v.play();
-            if (p && p.catch) {
-                p.catch(err => console.warn('Hero video play blocked:', err.name, v.currentSrc));
-            }
-        };
+        if (restart) {
+            try { v.currentTime = 0; } catch (e) {}
+        }
 
-        // Make sure the file is actually loaded before playing
-        if (v.readyState >= 2) {
-            attempt();
-        } else {
-            v.addEventListener('canplay', function onReady() {
-                v.removeEventListener('canplay', onReady);
-                if (isActive(v)) attempt();
+        const p = v.play();
+        if (p && p.catch) {
+            p.catch(err => {
+                console.warn('Hero video play retry:', err.name, v.currentSrc);
+                v.addEventListener('canplay', function retry() {
+                    v.removeEventListener('canplay', retry);
+                    if (isActive(v)) v.play().catch(() => {});
+                });
             });
-            v.load();
         }
     };
 
-    const stop = v => {
-        if (!v.paused) v.pause();
-    };
+    const stop = v => { if (!v.paused) v.pause(); };
 
     const sync = () => {
-        videos.forEach(v => {
-            if (isActive(v)) {
-                v.currentTime = 0;
-                play(v);
-            } else {
-                stop(v);
-            }
-        });
+        videos.forEach(v => (isActive(v) ? (v.paused && play(v, false)) : stop(v)));
     };
 
     videos.forEach(v => {
@@ -821,19 +807,18 @@ function initHeroEmblem() {
         });
     });
 
-    // Initial slide
     sync();
 
-    // After every transition (autoplay, arrows, indicators)
+    hero.addEventListener('slide.bs.carousel', e => {
+        const next = e.relatedTarget && e.relatedTarget.querySelector('video.hero-video');
+        if (next) play(next, true);
+    });
+
     hero.addEventListener('slid.bs.carousel', sync);
 
-    // Pause while the tab is hidden, resume the active video when it returns
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            videos.forEach(stop);
-        } else {
-            videos.filter(isActive).forEach(play);
-        }
+        if (document.hidden) videos.forEach(stop);
+        else sync();
     });
 }
 
@@ -942,7 +927,6 @@ const pages = {
     home() {
 
         /* Latest Articles */
-
         const articleList = $('articleList');
 
         if (articleList && Array.isArray(articles)) {
@@ -952,25 +936,14 @@ const pages = {
                 .join('');
         }
 
-        /* Executive Committee: Blade data, JS slider only */
-
         initContentSlider('sCommittee');
-
-        /* Founders */
-
         initSlider('sFounders', founders);
-
-        /* Digitalization Committee */
-
         initSlider('sDigital', digital);
-
-        /* Notices: Blade data, JS slider only */
-
         initContentSlider('sNotices');
-
-        /* Events: Blade data, JS slider only */
-
         initContentSlider('sEvents');
+
+        /* Hero slider video play/pause */
+        initHeroEmblem();
     },
 
     /* ---------- Founders / Digitalization directory ---------- */

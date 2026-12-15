@@ -54,8 +54,10 @@ class CmsHeroSlideController extends Controller
      */
     public function create(): View
     {
-        // Always initialize an empty model for the create form.
         $heroSlide = new CmsHeroSlide();
+
+        // Show the next available sort order by default.
+        $heroSlide->sort_order = $this->nextSortOrder();
 
         return view(
             'admin.cms.home.hero-slides.create',
@@ -91,9 +93,17 @@ class CmsHeroSlideController extends Controller
 
             $data['is_active'] = $request->boolean('is_active');
 
-            $data['sort_order'] = $data['sort_order'] ?? 0;
+            DB::transaction(function () use (&$data) {
+                // Automatically assign the next order when value is 0 or empty.
+                if (
+                    !isset($data['sort_order'])
+                    || (int) $data['sort_order'] <= 0
+                ) {
+                    $data['sort_order'] = $this->nextSortOrder();
+                } else {
+                    $data['sort_order'] = (int) $data['sort_order'];
+                }
 
-            DB::transaction(function () use ($data) {
                 CmsHeroSlide::create($data);
             });
 
@@ -102,7 +112,7 @@ class CmsHeroSlideController extends Controller
                 ->with('success', 'Hero slide created successfully.');
 
         } catch (Throwable $exception) {
-            // Remove newly uploaded media if database operation fails.
+            // Remove uploaded media if database operation fails.
             if ($newMediaPath) {
                 Storage::disk(self::STORAGE_DISK)->delete($newMediaPath);
             }
@@ -159,9 +169,19 @@ class CmsHeroSlideController extends Controller
 
             $data['is_active'] = $request->boolean('is_active');
 
-            $data['sort_order'] = $data['sort_order'] ?? 0;
+            DB::transaction(function () use ($heroSlide, &$data) {
+                // If order is 0 or empty, move it to the next available order.
+                if (
+                    !isset($data['sort_order'])
+                    || (int) $data['sort_order'] <= 0
+                ) {
+                    $data['sort_order'] = $this->nextSortOrder(
+                        $heroSlide->id
+                    );
+                } else {
+                    $data['sort_order'] = (int) $data['sort_order'];
+                }
 
-            DB::transaction(function () use ($heroSlide, $data) {
                 $heroSlide->update($data);
             });
 
@@ -224,6 +244,22 @@ class CmsHeroSlideController extends Controller
             return back()
                 ->with('error', 'Unable to delete hero slide. Please try again.');
         }
+    }
+
+    /**
+     * Get the next available sort order.
+     *
+     * Excludes the current slide when updating.
+     */
+    private function nextSortOrder(?int $exceptId = null): int
+    {
+        $query = CmsHeroSlide::query();
+
+        if ($exceptId !== null) {
+            $query->where('id', '!=', $exceptId);
+        }
+
+        return ((int) $query->max('sort_order')) + 1;
     }
 
     /**

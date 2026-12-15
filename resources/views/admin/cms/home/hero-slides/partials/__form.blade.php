@@ -20,8 +20,9 @@
 <div class="row">
     <div class="col-lg-8">
 
+        {{-- Slide Information --}}
         <div class="card shadow-sm mb-3">
-            <div class="card-header bg-white">
+            <div class="card-header">
                 <h6 class="mb-0">Slide Information</h6>
             </div>
 
@@ -62,83 +63,106 @@
             </div>
         </div>
 
+        {{-- Background Media --}}
         <div class="card shadow-sm mb-3">
-            <div class="card-header bg-white">
+            <div class="card-header">
                 <h6 class="mb-0">Background Media</h6>
             </div>
 
             <div class="card-body">
 
-                <div class="mb-3">
-                    <label for="background_image" class="form-label">
-                        Background Image / Video
-                        @unless($isEdit)
-                            <span class="text-danger">*</span>
-                        @endunless
-                    </label>
+                <div class="row g-3 align-items-start">
 
-                    <input type="file"
-                           name="background_image"
-                           id="background_image"
-                           class="form-control @error('background_image') is-invalid @enderror"
-                           accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
-                           @required(!$isEdit)>
+                    {{-- File Input --}}
+                    <div class="col-12 col-md-7">
+                        <label for="background_image" class="form-label">
+                            Background Image / Video
 
-                    <div class="form-text">
-                        Supported formats: JPG, JPEG, PNG, WEBP, MP4 and WEBM.
-                        Image maximum: 15 MB. Video maximum: 50 MB.
-                        Transparent WEBM videos are supported.
-                    </div>
+                            @unless($isEdit)
+                                <span class="text-danger">*</span>
+                            @endunless
+                        </label>
 
-                    @error('background_image')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+                        <input type="file"
+                               name="background_image"
+                               id="background_image"
+                               class="form-control @error('background_image') is-invalid @enderror"
+                               accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
+                               @required(!$isEdit)>
 
-                <div class="mb-3">
-                    <label class="form-label">Media Preview</label>
+                        <div class="form-text mt-2">
+                            Supported formats: JPG, JPEG, PNG, WEBP, MP4 and WEBM.
+                            Image maximum: 15 MB. Video maximum: 50 MB.
+                            Transparent WEBM videos are supported.
+                        </div>
 
-                    <div id="heroMediaPreview"
-                         class="border rounded d-flex align-items-center justify-content-center overflow-hidden bg-light"
-                         style="min-height: 220px;">
-
-                        @if($currentMedia && $currentIsVideo)
-                            <video id="heroPreviewVideo"
-                                   class="w-100"
-                                   style="max-height: 350px; object-fit: contain;"
-                                   autoplay
-                                   muted
-                                   loop
-                                   playsinline
-                                   controls>
-                                <source src="{{ $currentMedia }}"
-                                        type="{{ $currentExtension === 'webm' ? 'video/webm' : 'video/mp4' }}">
-                            </video>
-                        @elseif($currentMedia)
-                            <img id="heroPreviewImage"
-                                 src="{{ $currentMedia }}"
-                                 alt="Current hero media"
-                                 class="img-fluid"
-                                 style="max-height: 350px; object-fit: contain;">
-                        @else
-                            <div class="text-center text-muted py-5" id="heroPreviewPlaceholder">
-                                <i class="bi bi-image fs-1"></i>
-                                <p class="mb-0 mt-2">No media selected</p>
+                        @error('background_image')
+                            <div class="invalid-feedback d-block">
+                                {{ $message }}
                             </div>
-                        @endif
-
+                        @enderror
                     </div>
 
-                    <small class="text-muted d-block mt-2">
-                        Transparent video areas are displayed without conversion.
-                    </small>
+                    {{-- Square Media Preview --}}
+                    <div class="col-12 col-md-5">
+                        <label class="form-label">Media Preview</label>
+
+                        <div id="heroMediaPreview"
+                             class="border rounded overflow-hidden d-flex align-items-center justify-content-center bg-light"
+                             style="width: 100%; max-width: 220px; aspect-ratio: 1 / 1;">
+
+                            @if($currentMedia && $currentIsVideo)
+
+                                <video id="heroPreviewVideo"
+                                       autoplay
+                                       muted
+                                       loop
+                                       playsinline
+                                       webkit-playsinline
+                                       preload="auto"
+                                       controls
+                                       style="width: 100%; height: 100%; object-fit: contain;">
+
+                                    <source src="{{ $currentMedia }}"
+                                            type="{{ $currentExtension === 'webm' ? 'video/webm' : 'video/mp4' }}">
+                                </video>
+
+                            @elseif($currentMedia)
+
+                                <img id="heroPreviewImage"
+                                     src="{{ $currentMedia }}"
+                                     alt="Current hero media"
+                                     style="width: 100%; height: 100%; object-fit: contain;">
+
+                            @else
+
+                                <div class="text-center text-muted"
+                                     id="heroPreviewPlaceholder">
+                                    <i class="bi bi-image fs-1"></i>
+                                    <p class="mb-0 mt-2 small">No media selected</p>
+                                </div>
+
+                            @endif
+
+                        </div>
+
+                        <small class="text-muted d-block mt-2">
+                            Square preview (220 × 220)
+                        </small>
+                    </div>
+
                 </div>
+
+                <small class="text-muted d-block mt-3">
+                    Transparent video areas are displayed without conversion.
+                </small>
 
             </div>
         </div>
 
+        {{-- Primary Button --}}
         <div class="card shadow-sm mb-3">
-            <div class="card-header bg-white">
+            <div class="card-header">
                 <h6 class="mb-0">Primary Button</h6>
             </div>
 
@@ -181,7 +205,9 @@
                     </div>
 
                     <div class="col-12">
-                        <input type="hidden" name="primary_button_new_tab" value="0">
+                        <input type="hidden"
+                               name="primary_button_new_tab"
+                               value="0">
 
                         <div class="form-check">
                             <input type="checkbox"
@@ -202,8 +228,9 @@
             </div>
         </div>
 
+        {{-- Secondary Button --}}
         <div class="card shadow-sm mb-3">
-            <div class="card-header bg-white">
+            <div class="card-header">
                 <h6 class="mb-0">Secondary Button</h6>
             </div>
 
@@ -246,7 +273,9 @@
                     </div>
 
                     <div class="col-12">
-                        <input type="hidden" name="secondary_button_new_tab" value="0">
+                        <input type="hidden"
+                               name="secondary_button_new_tab"
+                               value="0">
 
                         <div class="form-check">
                             <input type="checkbox"
@@ -269,10 +298,12 @@
 
     </div>
 
+    {{-- Right Sidebar --}}
     <div class="col-lg-4">
 
+        {{-- Display Settings --}}
         <div class="card shadow-sm mb-3">
-            <div class="card-header bg-white">
+            <div class="card-header">
                 <h6 class="mb-0">Display Settings</h6>
             </div>
 
@@ -287,15 +318,20 @@
                            name="sort_order"
                            id="sort_order"
                            min="0"
+                           step="1"
                            class="form-control @error('sort_order') is-invalid @enderror"
-                           value="{{ old('sort_order', $heroSlide->sort_order ?? 0) }}">
+                           value="{{ old('sort_order', $heroSlide->sort_order ?? 1) }}">
+
+                    <div class="form-text">
+                        Next order is assigned automatically. Enter 0 to use the next available order.
+                    </div>
 
                     @error('sort_order')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
-                <div class="mb-3">
+                {{-- <div class="mb-3">
                     <label for="background_style" class="form-label">
                         Background Style
                     </label>
@@ -329,7 +365,7 @@
                     @error('background_color')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
-                </div>
+                </div> --}}
 
                 <hr>
 
@@ -351,6 +387,7 @@
             </div>
         </div>
 
+        {{-- Form Actions --}}
         <div class="card shadow-sm">
             <div class="card-body">
                 <div class="d-grid gap-2">
@@ -372,6 +409,7 @@
     </div>
 </div>
 
+{{-- Media Preview Script --}}
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -411,11 +449,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (file.size > maxSize) {
             this.value = '';
+
             alert(
                 isVideo
                     ? 'Video size must not exceed 50 MB.'
                     : 'Image size must not exceed 15 MB.'
             );
+
             return;
         }
 
@@ -430,14 +470,16 @@ document.addEventListener('DOMContentLoaded', function () {
         if (isVideo) {
             const video = document.createElement('video');
 
-            video.className = 'w-100';
-            video.style.maxHeight = '350px';
-            video.style.objectFit = 'contain';
             video.autoplay = true;
             video.muted = true;
             video.loop = true;
             video.playsInline = true;
             video.controls = true;
+            video.preload = 'auto';
+
+            video.style.width = '100%';
+            video.style.height = '100%';
+            video.style.objectFit = 'contain';
 
             const source = document.createElement('source');
 
@@ -462,11 +504,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         image.src = currentObjectUrl;
         image.alt = 'Selected hero media';
-        image.className = 'img-fluid';
-        image.style.maxHeight = '350px';
+
+        image.style.width = '100%';
+        image.style.height = '100%';
         image.style.objectFit = 'contain';
 
         preview.appendChild(image);
+    });
+
+    window.addEventListener('beforeunload', function () {
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+        }
     });
 });
 </script>
