@@ -760,6 +760,84 @@ function initContentSlider(id) {
 }
 
 /* ==========================================================================
+   HERO EMBLEM (video / image from database, synced with carousel)
+   ========================================================================== */
+
+function initHeroEmblem() {
+    const hero = $('home');
+    if (!hero) return;
+
+    const videos = [...hero.querySelectorAll('video.hero-video')];
+    if (!videos.length) return; // image-only slider: nothing to do
+
+    const isActive = v => {
+        const item = v.closest('.carousel-item');
+        return item && item.classList.contains('active');
+    };
+
+    const play = v => {
+        v.muted = true;            // required for autoplay in Chrome/Safari
+        v.defaultMuted = true;
+        v.playsInline = true;
+        v.loop = true;
+
+        const attempt = () => {
+            const p = v.play();
+            if (p && p.catch) {
+                p.catch(err => console.warn('Hero video play blocked:', err.name, v.currentSrc));
+            }
+        };
+
+        // Make sure the file is actually loaded before playing
+        if (v.readyState >= 2) {
+            attempt();
+        } else {
+            v.addEventListener('canplay', function onReady() {
+                v.removeEventListener('canplay', onReady);
+                if (isActive(v)) attempt();
+            });
+            v.load();
+        }
+    };
+
+    const stop = v => {
+        if (!v.paused) v.pause();
+    };
+
+    const sync = () => {
+        videos.forEach(v => {
+            if (isActive(v)) {
+                v.currentTime = 0;
+                play(v);
+            } else {
+                stop(v);
+            }
+        });
+    };
+
+    videos.forEach(v => {
+        v.addEventListener('error', () => {
+            console.error('Hero video error:', v.currentSrc, v.error && v.error.code);
+        });
+    });
+
+    // Initial slide
+    sync();
+
+    // After every transition (autoplay, arrows, indicators)
+    hero.addEventListener('slid.bs.carousel', sync);
+
+    // Pause while the tab is hidden, resume the active video when it returns
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            videos.forEach(stop);
+        } else {
+            videos.filter(isActive).forEach(play);
+        }
+    });
+}
+
+/* ==========================================================================
    PDF PREVIEW MODAL
    ========================================================================== */
 

@@ -272,203 +272,211 @@ Route::middleware(['auth', 'active.user', 'two-factor.complete', 'session.harden
                 Route::get('/', [VakalatnamaOrderController::class,'adminIndex',])->name('index');
                 Route::get('/{order}', [VakalatnamaOrderController::class,'adminShow',])->whereNumber('order')->name('show');
             });
-            Route::post('/orders/{order}/print',[VakalatnamaOrderController::class, 'adminPrint'])->middleware('permission:vakalatnama.print')->name('print');});
-
-
-
-
-Route::prefix('cms')->name('cms.')->group(function () {
-
-    // Reusable CMS Resource Routes
-    $registerCmsResource = function ($slug, $resource, $name) {
-        Route::prefix($slug)->name($name . '.')->controller(CmsResourceController::class)->group(function () use ($resource) {
-            Route::get('/', 'index')->defaults('cmsResource', $resource)->name('index');
-            Route::get('/create', 'create')->defaults('cmsResource', $resource)->name('create');
-            Route::post('/', 'store')->defaults('cmsResource', $resource)->name('store');
-            Route::get('/{record}/edit', 'edit')->defaults('cmsResource', $resource)->whereNumber('record')->name('edit');
-            Route::put('/{record}', 'update')->defaults('cmsResource', $resource)->whereNumber('record')->name('update');
-            Route::delete('/{record}', 'destroy')->defaults('cmsResource', $resource)->whereNumber('record')->name('destroy');
-        });
-    };
-
-    // CMS Settings
-    Route::middleware('permission:cms.settings.manage')->prefix('settings')->name('settings.')->group(function () use ($registerCmsResource) {
-        $resources = [
-            'menus' => 'menus',
-            'page-headers' => 'page-headers',
-            'footer' => 'footer',
-            'social-links' => 'social-links',
-            'quick-links' => 'quick-links',
-            'emergency-contacts' => 'emergency-contacts',
-        ];
-
-        foreach ($resources as $slug => $resource) {
-            $registerCmsResource($slug, $resource, $resource);
-        }
-    });
-
-    // Homepage Management
-    Route::middleware('permission:cms.home.manage')->prefix('home')->name('home.')->group(function () use ($registerCmsResource) {
-        $resources = [
-            'hero-slides' => 'hero-slides',
-            'about-contents' => 'about-contents',
-            'core-values' => 'core-values',
-            'statistics' => 'statistics',
-            'leadership-messages' => 'leadership-messages',
-        ];
-
-        foreach ($resources as $slug => $resource) {
-            $registerCmsResource($slug, $resource, $resource);
-        }
-    });
-
-    // Notices
-    Route::middleware('permission:cms.notices.manage')->prefix('notices')->name('notices.')->controller(CmsNoticeController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{notice}/edit', 'edit')->name('edit');
-        Route::put('/{notice}', 'update')->name('update');
-        Route::delete('/{notice}', 'destroy')->name('destroy');
-    });
-
-    // Hero Slides
-    Route::middleware('permission:cms.home.manage')->prefix('home/hero-slides')->name('home.hero-slides.')->controller(CmsHeroSlideController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{heroSlide}/edit', 'edit')->name('edit');
-        Route::put('/{heroSlide}', 'update')->name('update');
-        Route::delete('/{heroSlide}', 'destroy')->name('destroy');
-    });
-    
-    // About Contents
-    Route::middleware('permission:cms.home.manage')->prefix('about-contents')->name('about-contents.')->controller(CmsAboutContentController::class)
-    ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{about}/edit', 'edit')->name('edit');
-        Route::put('/{about}', 'update')->name('update');
-        Route::delete('/{about}', 'destroy')->name('destroy');
-    });
-
-    // =====================================================
-    // Events Management
-    // =====================================================
-
-    Route::middleware('permission:cms.events.manage')->prefix('event-categories')->name('event-categories.')->controller(EventCategoryController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{category}/edit', 'edit')->name('edit');
-        Route::put('/{category}', 'update')->name('update');
-        Route::delete('/{category}', 'destroy')->name('destroy');
-    });
-
-    Route::middleware('permission:cms.events.manage')->prefix('events')->name('events.')->controller(CmsEventController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{event}/edit', 'edit')->name('edit');
-        Route::put('/{event}', 'update')->name('update');
-        Route::delete('/{event}', 'destroy')->name('destroy');
-        Route::get('/{event}/export/pdf', 'exportPdf')->name('export.pdf');
-        Route::get('/{event}/export/csv', 'exportCsv')->name('export.csv');
-        Route::get('/{event}', 'show')->name('show');
-    });
-    
-    // Gallery
-    Route::middleware('permission:cms.gallery.manage')->prefix('gallery')->name('gallery.')->group(function () {
-
-        // Gallery Categories
-        Route::prefix('categories')->name('categories.')->controller(GalleryManagementController::class)->group(function () {
-
-            Route::get('/', 'categoryIndex')->name('index');
-            Route::get('/create', 'categoryCreate')->name('create');
-            Route::post('/', 'categoryStore')->name('store');
-            Route::get('/{category}/edit', 'categoryEdit')->whereNumber('category')->name('edit');
-            Route::put('/{category}', 'categoryUpdate')->whereNumber('category')->name('update');
-            Route::delete('/{category}', 'categoryDestroy')->whereNumber('category')->name('destroy');
+            Route::post('/orders/{order}/print',[VakalatnamaOrderController::class, 'adminPrint'])->middleware('permission:vakalatnama.print')->name('print');
         });
 
-        // Gallery Items
-        Route::prefix('items')->name('items.')->controller(GalleryManagementController::class)->group(function () {
 
-            Route::get('/', 'index')->name('index');
-            Route::get('/create', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{item}/edit', 'edit')->whereNumber('item')->name('edit');
-            Route::put('/{item}', 'update')->whereNumber('item')->name('update');
-            Route::delete('/{item}', 'destroy')->whereNumber('item')->name('destroy');
+        Route::prefix('cms')->name('cms.')->group(function () {
+
+            // Reusable CMS Resource Routes
+            $registerCmsResource = function ($slug, $resource, $name) {
+                Route::prefix($slug)->name($name . '.')->controller(CmsResourceController::class)->group(function () use ($resource) {
+                    Route::get('/', 'index')->defaults('cmsResource', $resource)->name('index');
+                    Route::get('/create', 'create')->defaults('cmsResource', $resource)->name('create');
+                    Route::post('/', 'store')->defaults('cmsResource', $resource)->name('store');
+                    Route::get('/{record}/edit', 'edit')->defaults('cmsResource', $resource)->whereNumber('record')->name('edit');
+                    Route::put('/{record}', 'update')->defaults('cmsResource', $resource)->whereNumber('record')->name('update');
+                    Route::delete('/{record}', 'destroy')->defaults('cmsResource', $resource)->whereNumber('record')->name('destroy');
+                });
+            };
+
+            // CMS Settings
+            Route::middleware('permission:cms.settings.manage')->prefix('settings')->name('settings.')->group(function () use ($registerCmsResource) {
+                $resources = [
+                    'menus' => 'menus',
+                    'page-headers' => 'page-headers',
+                    'footer' => 'footer',
+                    'social-links' => 'social-links',
+                    'quick-links' => 'quick-links',
+                    'emergency-contacts' => 'emergency-contacts',
+                ];
+
+                foreach ($resources as $slug => $resource) {
+                    $registerCmsResource($slug, $resource, $resource);
+                }
+            });
+
+            // Homepage Management
+            // Route::middleware('permission:cms.home.manage')->prefix('home')->name('home.')->group(function () use ($registerCmsResource) {
+            //     $resources = [
+            //         'hero-slides' => 'hero-slides',
+            //         'about-contents' => 'about-contents',
+            //         'core-values' => 'core-values',
+            //         'statistics' => 'statistics',
+            //         'leadership-messages' => 'leadership-messages',
+            //     ];
+
+            //     foreach ($resources as $slug => $resource) {
+            //         $registerCmsResource($slug, $resource, $resource);
+            //     }
+            // });
+
+            Route::prefix('hero-slides')->name('hero-slides.')->controller(CmsHeroSlideController::class)->middleware('permission:cms.home.manage')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{heroSlide}/edit', 'edit')->name('edit');
+                Route::put('/{heroSlide}', 'update')->name('update');
+                Route::delete('/{heroSlide}', 'destroy')->name('destroy');
+            });
+
+            // Notices
+            Route::middleware('permission:cms.notices.manage')->prefix('notices')->name('notices.')->controller(CmsNoticeController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{notice}/edit', 'edit')->name('edit');
+                Route::put('/{notice}', 'update')->name('update');
+                Route::delete('/{notice}', 'destroy')->name('destroy');
+            });
+
+            // Hero Slides
+            Route::middleware('permission:cms.home.manage')->prefix('home/hero-slides')->name('home.hero-slides.')->controller(CmsHeroSlideController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{heroSlide}/edit', 'edit')->name('edit');
+                Route::put('/{heroSlide}', 'update')->name('update');
+                Route::delete('/{heroSlide}', 'destroy')->name('destroy');
+            });
+            
+            // About Contents
+            Route::middleware('permission:cms.home.manage')->prefix('about-contents')->name('about-contents.')->controller(CmsAboutContentController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{about}/edit', 'edit')->name('edit');
+                Route::put('/{about}', 'update')->name('update');
+                Route::delete('/{about}', 'destroy')->name('destroy');
+            });
+
+            // =====================================================
+            // Events Management
+            // =====================================================
+
+            Route::middleware('permission:cms.events.manage')->prefix('event-categories')->name('event-categories.')->controller(EventCategoryController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{category}/edit', 'edit')->name('edit');
+                Route::put('/{category}', 'update')->name('update');
+                Route::delete('/{category}', 'destroy')->name('destroy');
+            });
+
+            Route::middleware('permission:cms.events.manage')->prefix('events')->name('events.')->controller(CmsEventController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{event}/edit', 'edit')->name('edit');
+                Route::put('/{event}', 'update')->name('update');
+                Route::delete('/{event}', 'destroy')->name('destroy');
+                Route::get('/{event}/export/pdf', 'exportPdf')->name('export.pdf');
+                Route::get('/{event}/export/csv', 'exportCsv')->name('export.csv');
+                Route::get('/{event}', 'show')->name('show');
+            });
+            
+            // Gallery
+            Route::middleware('permission:cms.gallery.manage')->prefix('gallery')->name('gallery.')->group(function () {
+
+                // Gallery Categories
+                Route::prefix('categories')->name('categories.')->controller(GalleryManagementController::class)->group(function () {
+
+                    Route::get('/', 'categoryIndex')->name('index');
+                    Route::get('/create', 'categoryCreate')->name('create');
+                    Route::post('/', 'categoryStore')->name('store');
+                    Route::get('/{category}/edit', 'categoryEdit')->whereNumber('category')->name('edit');
+                    Route::put('/{category}', 'categoryUpdate')->whereNumber('category')->name('update');
+                    Route::delete('/{category}', 'categoryDestroy')->whereNumber('category')->name('destroy');
+                });
+
+                // Gallery Items
+                Route::prefix('items')->name('items.')->controller(GalleryManagementController::class)->group(function () {
+
+                    Route::get('/', 'index')->name('index');
+                    Route::get('/create', 'create')->name('create');
+                    Route::post('/', 'store')->name('store');
+                    Route::get('/{item}/edit', 'edit')->whereNumber('item')->name('edit');
+                    Route::put('/{item}', 'update')->whereNumber('item')->name('update');
+                    Route::delete('/{item}', 'destroy')->whereNumber('item')->name('destroy');
+                });
+            });
+
+            // Committee Management
+            Route::prefix('committee')->name('committee.')->controller(CommitteeController::class)->group(function () {
+
+                Route::middleware('permission:cms.committee.view')->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::get('/designations', 'designations')->middleware('permission:cms.designations.manage')->name('designations.index');
+                    Route::get('/terms/{term}/edit', 'edit')->name('edit');
+                });
+
+                Route::middleware('permission:cms.committee.create')->group(function () {
+                    Route::get('/terms/create', 'createTerm')->name('terms.create');
+                    Route::post('/terms', 'storeTerm')->name('terms.store');
+                });
+
+                Route::middleware('permission:cms.committee.edit')->group(function () {
+                    Route::get('/terms/{term}/edit-details', 'editTerm')->name('terms.edit');
+                    Route::put('/terms/{term}', 'updateTerm')->name('terms.update');
+                    Route::post('/terms/{term}/current', 'setCurrent')->name('terms.current');
+                    Route::put('/terms/{term}/board', 'updateBoard')->name('board.update');
+                });
+
+                Route::middleware('permission:cms.committee.delete')->group(function () {
+                    Route::delete('/terms/{term}', 'destroyTerm')->name('terms.destroy');
+                });
+
+                Route::middleware('permission:cms.designations.manage')->group(function () {
+                    Route::post('/designations', 'storeDesignation')->name('designations.store');
+                    Route::put('/designations/{designation}', 'updateDesignation')->name('designations.update');
+                    Route::delete('/designations/{designation}', 'destroyDesignation')->name('designations.destroy');
+                });
+
+                Route::middleware('permission:cms.committee.create')->get('/members/search', 'searchMembers')->name('members.search');
+            });
+
+            // Articles
+            Route::prefix('articles')->name('articles.')->controller(CmsArticleController::class)->group(function () {
+
+                Route::get('/', 'index')->name('index');
+
+                Route::middleware('permission:cms.articles.create')->group(function () {
+                    Route::get('/create', 'create')->name('create');
+                    Route::post('/', 'store')->name('store');
+                    Route::post('/upload-image', 'uploadImage')->name('upload-image');
+                });
+
+                Route::middleware('permission:cms.articles.publish')->post('/{article}/publish', 'publish')->name('publish');
+
+                Route::middleware('permission:cms.articles.reject')->post('/{article}/reject', 'reject')->name('reject');
+
+                // Delete
+                Route::middleware('permission:cms.articles.delete')->delete('/{article}', 'destroy')->name('destroy');
+                Route::get('/{article}/edit', 'edit')->name('edit');
+                Route::put('/{article}', 'update')->name('update');
+            });
+
+            Route::middleware('permission:cms.leadership_messages.manage')->prefix('leadership-messages')->name('leadership-messages.')->controller(CmsLeadershipMessageController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{leadershipMessage}/edit', 'edit')->name('edit');
+                Route::put('/{leadershipMessage}', 'update')->name('update');
+                Route::delete('/{leadershipMessage}', 'destroy')->name('destroy');
+            });
+
         });
-    });
-
-    // Committee Management
-    Route::prefix('committee')->name('committee.')->controller(CommitteeController::class)->group(function () {
-
-        Route::middleware('permission:cms.committee.view')->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/designations', 'designations')->middleware('permission:cms.designations.manage')->name('designations.index');
-            Route::get('/terms/{term}/edit', 'edit')->name('edit');
-        });
-
-        Route::middleware('permission:cms.committee.create')->group(function () {
-            Route::get('/terms/create', 'createTerm')->name('terms.create');
-            Route::post('/terms', 'storeTerm')->name('terms.store');
-        });
-
-        Route::middleware('permission:cms.committee.edit')->group(function () {
-            Route::get('/terms/{term}/edit-details', 'editTerm')->name('terms.edit');
-            Route::put('/terms/{term}', 'updateTerm')->name('terms.update');
-            Route::post('/terms/{term}/current', 'setCurrent')->name('terms.current');
-            Route::put('/terms/{term}/board', 'updateBoard')->name('board.update');
-        });
-
-        Route::middleware('permission:cms.committee.delete')->group(function () {
-            Route::delete('/terms/{term}', 'destroyTerm')->name('terms.destroy');
-        });
-
-        Route::middleware('permission:cms.designations.manage')->group(function () {
-            Route::post('/designations', 'storeDesignation')->name('designations.store');
-            Route::put('/designations/{designation}', 'updateDesignation')->name('designations.update');
-            Route::delete('/designations/{designation}', 'destroyDesignation')->name('designations.destroy');
-        });
-
-        Route::middleware('permission:cms.committee.create')->get('/members/search', 'searchMembers')->name('members.search');
-    });
-
-    // Articles
-    Route::prefix('articles')->name('articles.')->controller(CmsArticleController::class)->group(function () {
-
-        Route::get('/', 'index')->name('index');
-
-        Route::middleware('permission:cms.articles.create')->group(function () {
-            Route::get('/create', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::post('/upload-image', 'uploadImage')->name('upload-image');
-        });
-
-        Route::middleware('permission:cms.articles.publish')->post('/{article}/publish', 'publish')->name('publish');
-
-        Route::middleware('permission:cms.articles.reject')->post('/{article}/reject', 'reject')->name('reject');
-
-        // Delete
-        Route::middleware('permission:cms.articles.delete')->delete('/{article}', 'destroy')->name('destroy');
-        Route::get('/{article}/edit', 'edit')->name('edit');
-        Route::put('/{article}', 'update')->name('update');
-    });
-
-    Route::middleware('permission:cms.leadership_messages.manage')->prefix('leadership-messages')->name('leadership-messages.')->controller(CmsLeadershipMessageController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{leadershipMessage}/edit', 'edit')->name('edit');
-        Route::put('/{leadershipMessage}', 'update')->name('update');
-        Route::delete('/{leadershipMessage}', 'destroy')->name('destroy');
-    });
-
-});
 
 
 

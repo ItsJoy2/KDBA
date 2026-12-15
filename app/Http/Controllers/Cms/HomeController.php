@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cms;
 use App\Http\Controllers\Controller;
 use App\Models\Cms\CmsAboutContent;
 use App\Models\Cms\CmsEvent;
+use App\Models\Cms\CmsHeroSlide;
 use App\Models\Cms\CmsNotice;
 use App\Models\Cms\CommitteeTerm;
 use App\Models\Cms\CmsGalleryCategory;
@@ -17,10 +18,34 @@ class HomeController extends Controller
 {
     public function index(): View
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Hero Slides
+        |--------------------------------------------------------------------------
+        | Load active slides in their configured display order.
+        */
+
+        $heroSlides = CmsHeroSlide::active()
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
+        /*
+        |--------------------------------------------------------------------------
+        | About Contents
+        |--------------------------------------------------------------------------
+        */
+
         $aboutContents = CmsAboutContent::query()
             ->where('is_active', true)
             ->get()
             ->keyBy('section_key');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Latest Notices
+        |--------------------------------------------------------------------------
+        */
 
         $notices = CmsNotice::query()
             ->where('is_active', true)
@@ -35,6 +60,12 @@ class HomeController extends Controller
             ->limit(10)
             ->get();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Upcoming Events
+        |--------------------------------------------------------------------------
+        */
+
         $events = CmsEvent::query()
             ->with('category')
             ->where('is_active', true)
@@ -45,6 +76,12 @@ class HomeController extends Controller
             ->orderBy('starts_at')
             ->limit(3)
             ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Current Committee
+        |--------------------------------------------------------------------------
+        */
 
         $currentCommittee = CommitteeTerm::query()
             ->where('is_current', true)
@@ -190,6 +227,7 @@ class HomeController extends Controller
             ->values();
 
         return view('cms.pages.home', compact(
+            'heroSlides',
             'aboutContents',
             'notices',
             'events',

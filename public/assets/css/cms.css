@@ -101,7 +101,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   transform: translateY(-50%);
   width: min(34vw, 380px);
   aspect-ratio: 1 / 1;
-  z-index: 3;
+  z-index: 1;
   pointer-events: none;
 }
 .hero-emblem video,
@@ -110,6 +110,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   height: 100%;
   display: block;
   background: transparent;
+  object-fit: contain;
+}
+
+.hero .caption { z-index: 2; }
+
+.hero-emblem .hero-emblem-item.active {
+  opacity: 1;
 }
 
 @media (max-width: 991px) {

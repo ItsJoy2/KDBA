@@ -1,30 +1,42 @@
 
-@csrf
+@php
+    $isEdit = $heroSlide->exists;
 
-@if(isset($heroSlide))
-    @method('PUT')
-@endif
+    $currentMedia = $heroSlide->background_image
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($heroSlide->background_image)
+        : null;
+
+    $currentExtension = strtolower(
+        pathinfo($heroSlide->background_image ?? '', PATHINFO_EXTENSION)
+    );
+
+    $currentIsVideo = in_array(
+        $currentExtension,
+        ['mp4', 'webm'],
+        true
+    );
+@endphp
 
 <div class="row">
     <div class="col-lg-8">
 
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Slide Content</h5>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Slide Information</h6>
             </div>
 
             <div class="card-body">
 
                 <div class="mb-3">
                     <label for="title" class="form-label">
-                        Title <span class="text-danger">*</span>
+                        Slide Title <span class="text-danger">*</span>
                     </label>
 
                     <input type="text"
                            name="title"
                            id="title"
                            class="form-control @error('title') is-invalid @enderror"
-                           value="{{ old('title', $heroSlide->title ?? '') }}"
+                           value="{{ old('title', $heroSlide->title) }}"
                            maxlength="250"
                            required>
 
@@ -40,7 +52,7 @@
                               id="subtitle"
                               rows="4"
                               maxlength="3000"
-                              class="form-control @error('subtitle') is-invalid @enderror">{{ old('subtitle', $heroSlide->subtitle ?? '') }}</textarea>
+                              class="form-control @error('subtitle') is-invalid @enderror">{{ old('subtitle', $heroSlide->subtitle) }}</textarea>
 
                     @error('subtitle')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -50,43 +62,237 @@
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Background Settings</h5>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Background Media</h6>
             </div>
 
             <div class="card-body">
 
                 <div class="mb-3">
                     <label for="background_image" class="form-label">
-                        Background Image
+                        Background Image / Video
+                        @unless($isEdit)
+                            <span class="text-danger">*</span>
+                        @endunless
                     </label>
 
                     <input type="file"
                            name="background_image"
                            id="background_image"
                            class="form-control @error('background_image') is-invalid @enderror"
-                           accept="image/*">
+                           accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
+                           @required(!$isEdit)>
+
+                    <div class="form-text">
+                        Supported formats: JPG, JPEG, PNG, WEBP, MP4 and WEBM.
+                        Image maximum: 15 MB. Video maximum: 50 MB.
+                        Transparent WEBM videos are supported.
+                    </div>
 
                     @error('background_image')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                </div>
 
-                    @if(isset($heroSlide) && $heroSlide->background_image)
-                        <div class="mt-3">
-                            <p class="mb-2 text-muted small">Current Image</p>
+                <div class="mb-3">
+                    <label class="form-label">Media Preview</label>
 
-                            <img
-                                src="{{ Storage::disk('public')->url($heroSlide->background_image) }}"
-                                alt="{{ $heroSlide->title }}"
-                                class="img-thumbnail"
-                                style="max-width: 300px; max-height: 150px; object-fit: cover;">
-                        </div>
-                    @endif
+                    <div id="heroMediaPreview"
+                         class="border rounded d-flex align-items-center justify-content-center overflow-hidden bg-light"
+                         style="min-height: 220px;">
 
-                    <small class="text-muted">
-                        Leave empty to keep the current image when editing.
+                        @if($currentMedia && $currentIsVideo)
+                            <video id="heroPreviewVideo"
+                                   class="w-100"
+                                   style="max-height: 350px; object-fit: contain;"
+                                   autoplay
+                                   muted
+                                   loop
+                                   playsinline
+                                   controls>
+                                <source src="{{ $currentMedia }}"
+                                        type="{{ $currentExtension === 'webm' ? 'video/webm' : 'video/mp4' }}">
+                            </video>
+                        @elseif($currentMedia)
+                            <img id="heroPreviewImage"
+                                 src="{{ $currentMedia }}"
+                                 alt="Current hero media"
+                                 class="img-fluid"
+                                 style="max-height: 350px; object-fit: contain;">
+                        @else
+                            <div class="text-center text-muted py-5" id="heroPreviewPlaceholder">
+                                <i class="bi bi-image fs-1"></i>
+                                <p class="mb-0 mt-2">No media selected</p>
+                            </div>
+                        @endif
+
+                    </div>
+
+                    <small class="text-muted d-block mt-2">
+                        Transparent video areas are displayed without conversion.
                     </small>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Primary Button</h6>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="primary_button_text" class="form-label">
+                            Button Text
+                        </label>
+
+                        <input type="text"
+                               name="primary_button_text"
+                               id="primary_button_text"
+                               class="form-control @error('primary_button_text') is-invalid @enderror"
+                               value="{{ old('primary_button_text', $heroSlide->primary_button_text) }}"
+                               maxlength="100">
+
+                        @error('primary_button_text')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="primary_button_url" class="form-label">
+                            Button URL
+                        </label>
+
+                        <input type="text"
+                               name="primary_button_url"
+                               id="primary_button_url"
+                               class="form-control @error('primary_button_url') is-invalid @enderror"
+                               value="{{ old('primary_button_url', $heroSlide->primary_button_url) }}"
+                               placeholder="https://example.com">
+
+                        @error('primary_button_url')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12">
+                        <input type="hidden" name="primary_button_new_tab" value="0">
+
+                        <div class="form-check">
+                            <input type="checkbox"
+                                   name="primary_button_new_tab"
+                                   id="primary_button_new_tab"
+                                   value="1"
+                                   class="form-check-input"
+                                   @checked(old('primary_button_new_tab', $heroSlide->primary_button_new_tab))>
+
+                            <label for="primary_button_new_tab" class="form-check-label">
+                                Open in new tab
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Secondary Button</h6>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="secondary_button_text" class="form-label">
+                            Button Text
+                        </label>
+
+                        <input type="text"
+                               name="secondary_button_text"
+                               id="secondary_button_text"
+                               class="form-control @error('secondary_button_text') is-invalid @enderror"
+                               value="{{ old('secondary_button_text', $heroSlide->secondary_button_text) }}"
+                               maxlength="100">
+
+                        @error('secondary_button_text')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="secondary_button_url" class="form-label">
+                            Button URL
+                        </label>
+
+                        <input type="text"
+                               name="secondary_button_url"
+                               id="secondary_button_url"
+                               class="form-control @error('secondary_button_url') is-invalid @enderror"
+                               value="{{ old('secondary_button_url', $heroSlide->secondary_button_url) }}"
+                               placeholder="https://example.com">
+
+                        @error('secondary_button_url')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12">
+                        <input type="hidden" name="secondary_button_new_tab" value="0">
+
+                        <div class="form-check">
+                            <input type="checkbox"
+                                   name="secondary_button_new_tab"
+                                   id="secondary_button_new_tab"
+                                   value="1"
+                                   class="form-check-input"
+                                   @checked(old('secondary_button_new_tab', $heroSlide->secondary_button_new_tab))>
+
+                            <label for="secondary_button_new_tab" class="form-check-label">
+                                Open in new tab
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-lg-4">
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Display Settings</h6>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label for="sort_order" class="form-label">
+                        Sort Order
+                    </label>
+
+                    <input type="number"
+                           name="sort_order"
+                           id="sort_order"
+                           min="0"
+                           class="form-control @error('sort_order') is-invalid @enderror"
+                           value="{{ old('sort_order', $heroSlide->sort_order ?? 0) }}">
+
+                    @error('sort_order')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
@@ -98,9 +304,9 @@
                            name="background_style"
                            id="background_style"
                            class="form-control @error('background_style') is-invalid @enderror"
-                           value="{{ old('background_style', $heroSlide->background_style ?? '') }}"
+                           value="{{ old('background_style', $heroSlide->background_style) }}"
                            maxlength="100"
-                           placeholder="e.g. cover, center center">
+                           placeholder="Optional">
 
                     @error('background_style')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -116,158 +322,20 @@
                            name="background_color"
                            id="background_color"
                            class="form-control @error('background_color') is-invalid @enderror"
-                           value="{{ old('background_color', $heroSlide->background_color ?? '') }}"
+                           value="{{ old('background_color', $heroSlide->background_color) }}"
                            maxlength="50"
-                           placeholder="e.g. #1d3557">
+                           placeholder="#10243A">
 
                     @error('background_color')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
-            </div>
-        </div>
+                <hr>
 
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Primary Button</h5>
-            </div>
-
-            <div class="card-body">
-
-                <div class="mb-3">
-                    <label for="primary_button_text" class="form-label">
-                        Button Text
-                    </label>
-
-                    <input type="text"
-                           name="primary_button_text"
-                           id="primary_button_text"
-                           class="form-control"
-                           value="{{ old('primary_button_text', $heroSlide->primary_button_text ?? '') }}"
-                           maxlength="100">
-                </div>
-
-                <div class="mb-3">
-                    <label for="primary_button_url" class="form-label">
-                        Button URL
-                    </label>
-
-                    <input type="text"
-                           name="primary_button_url"
-                           id="primary_button_url"
-                           class="form-control @error('primary_button_url') is-invalid @enderror"
-                           value="{{ old('primary_button_url', $heroSlide->primary_button_url ?? '') }}"
-                           placeholder="https://example.com">
-
-                    @error('primary_button_url')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+                <input type="hidden" name="is_active" value="0">
 
                 <div class="form-check form-switch">
-                    <input type="hidden" name="primary_button_new_tab" value="0">
-
-                    <input type="checkbox"
-                           name="primary_button_new_tab"
-                           id="primary_button_new_tab"
-                           value="1"
-                           class="form-check-input"
-                           @checked(old('primary_button_new_tab', $heroSlide->primary_button_new_tab ?? false))>
-
-                    <label for="primary_button_new_tab" class="form-check-label">
-                        Open in New Tab
-                    </label>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Secondary Button</h5>
-            </div>
-
-            <div class="card-body">
-
-                <div class="mb-3">
-                    <label for="secondary_button_text" class="form-label">
-                        Button Text
-                    </label>
-
-                    <input type="text"
-                           name="secondary_button_text"
-                           id="secondary_button_text"
-                           class="form-control"
-                           value="{{ old('secondary_button_text', $heroSlide->secondary_button_text ?? '') }}"
-                           maxlength="100">
-                </div>
-
-                <div class="mb-3">
-                    <label for="secondary_button_url" class="form-label">
-                        Button URL
-                    </label>
-
-                    <input type="text"
-                           name="secondary_button_url"
-                           id="secondary_button_url"
-                           class="form-control @error('secondary_button_url') is-invalid @enderror"
-                           value="{{ old('secondary_button_url', $heroSlide->secondary_button_url ?? '') }}"
-                           placeholder="https://example.com">
-
-                    @error('secondary_button_url')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-check form-switch">
-                    <input type="hidden" name="secondary_button_new_tab" value="0">
-
-                    <input type="checkbox"
-                           name="secondary_button_new_tab"
-                           id="secondary_button_new_tab"
-                           value="1"
-                           class="form-check-input"
-                           @checked(old('secondary_button_new_tab', $heroSlide->secondary_button_new_tab ?? false))>
-
-                    <label for="secondary_button_new_tab" class="form-check-label">
-                        Open in New Tab
-                    </label>
-                </div>
-
-            </div>
-        </div>
-
-    </div>
-
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Display Settings</h5>
-            </div>
-
-            <div class="card-body">
-
-                <div class="mb-3">
-                    <label for="sort_order" class="form-label">
-                        Sort Order
-                    </label>
-
-                    <input type="number"
-                           name="sort_order"
-                           id="sort_order"
-                           class="form-control @error('sort_order') is-invalid @enderror"
-                           value="{{ old('sort_order', $heroSlide->sort_order ?? 0) }}"
-                           min="0">
-
-                    @error('sort_order')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="form-check form-switch">
-                    <input type="hidden" name="is_active" value="0">
-
                     <input type="checkbox"
                            name="is_active"
                            id="is_active"
@@ -282,17 +350,124 @@
 
             </div>
         </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-grid gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        {{ $submitLabel }}
+                    </button>
+
+                    <a href="{{ route('admin.cms.home.hero-slides.index') }}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
 
-<div class="d-flex gap-2 mt-3 mb-3">
-    <button type="submit" class="btn btn-primary">
-        <i class="bi bi-check-lg"></i>
-        {{ isset($heroSlide) ? 'Update Hero Slide' : 'Create Hero Slide' }}
-    </button>
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('background_image');
+    const preview = document.getElementById('heroMediaPreview');
 
-    <a href="{{ route('admin.cms.home.hero-slides.index') }}"
-       class="btn btn-secondary">
-        Cancel
-    </a>
-</div>
+    if (!input || !preview) {
+        return;
+    }
+
+    let currentObjectUrl = null;
+
+    input.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const extension = file.name.split('.').pop().toLowerCase();
+
+        const imageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+        const videoExtensions = ['mp4', 'webm'];
+
+        const isImage = imageExtensions.includes(extension);
+        const isVideo = videoExtensions.includes(extension);
+
+        if (!isImage && !isVideo) {
+            this.value = '';
+            alert('Please select a supported image or video file.');
+            return;
+        }
+
+        const maxSize = isVideo
+            ? 50 * 1024 * 1024
+            : 15 * 1024 * 1024;
+
+        if (file.size > maxSize) {
+            this.value = '';
+            alert(
+                isVideo
+                    ? 'Video size must not exceed 50 MB.'
+                    : 'Image size must not exceed 15 MB.'
+            );
+            return;
+        }
+
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+        }
+
+        currentObjectUrl = URL.createObjectURL(file);
+
+        preview.replaceChildren();
+
+        if (isVideo) {
+            const video = document.createElement('video');
+
+            video.className = 'w-100';
+            video.style.maxHeight = '350px';
+            video.style.objectFit = 'contain';
+            video.autoplay = true;
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.controls = true;
+
+            const source = document.createElement('source');
+
+            source.src = currentObjectUrl;
+            source.type = extension === 'webm'
+                ? 'video/webm'
+                : 'video/mp4';
+
+            video.appendChild(source);
+            preview.appendChild(video);
+
+            video.load();
+
+            video.play().catch(function () {
+                // Browser may require manual playback.
+            });
+
+            return;
+        }
+
+        const image = document.createElement('img');
+
+        image.src = currentObjectUrl;
+        image.alt = 'Selected hero media';
+        image.className = 'img-fluid';
+        image.style.maxHeight = '350px';
+        image.style.objectFit = 'contain';
+
+        preview.appendChild(image);
+    });
+});
+</script>
+@endpush

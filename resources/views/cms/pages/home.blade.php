@@ -7,56 +7,75 @@
 @section('content')
 
     <!-- ===== HERO SLIDER ===== -->
+    @if ($heroSlides->isNotEmpty())
     <header id="home" class="hero carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
+
+        {{-- Indicators --}}
         <div class="carousel-indicators">
-            <button data-bs-target="#home" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
-            <button data-bs-target="#home" data-bs-slide-to="1" aria-label="Slide 2"></button>
-            <button data-bs-target="#home" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            @foreach ($heroSlides as $slide)
+                <button type="button"
+                        data-bs-target="#home"
+                        data-bs-slide-to="{{ $loop->index }}"
+                        class="{{ $loop->first ? 'active' : '' }}"
+                        @if ($loop->first) aria-current="true" @endif
+                        aria-label="Slide {{ $loop->iteration }}"></button>
+            @endforeach
         </div>
 
+        {{-- Slides --}}
         <div class="carousel-inner">
-            <div class="carousel-item s1 active">
-                <div class="caption">
-                    <div class="container">
-                        <h1>Defending justice for every citizen</h1>
-                        <p>The Khagrachari District Bar Association unites advocates committed to integrity, independence and public service.</p>
-                        <a href="#history" class="btn btn-gold me-2">About the Association</a>
-                        <a href="#notices" class="btn btn-line">Latest notices</a>
+            @foreach ($heroSlides as $slide)
+                <div class="carousel-item s{{ ($loop->index % 3) + 1 }} {{ $loop->first ? 'active' : '' }}"
+                    @if ($slide->background_color) style="background-color: {{ $slide->background_color }};" @endif>
+
+                    {{-- Emblem: database theke asha video / image --}}
+                    @if ($slide->media_type)
+                        <div class="hero-emblem" aria-hidden="true">
+                            @if ($slide->media_type === 'video')
+                                <video class="hero-video"
+                                    muted loop playsinline
+                                    preload="auto"
+                                    width="360" height="360"
+                                    @if ($loop->first) autoplay @endif>
+                                    <source src="{{ $slide->media_url }}" type="{{ $slide->video_mime }}">
+                                </video>
+                            @else
+                                <img src="{{ $slide->media_url }}" alt="" width="360" height="360">
+                            @endif
+                        </div>
+                    @endif
+
+                    {{-- Caption --}}
+                    <div class="caption">
+                        <div class="container">
+                            <h1>{{ $slide->title }}</h1>
+
+                            @if ($slide->subtitle)
+                                <p>{{ $slide->subtitle }}</p>
+                            @endif
+
+                            @if ($slide->primary_button_text && $slide->primary_button_url)
+                                <a href="{{ $slide->primary_button_url }}"
+                                class="btn btn-gold me-2"
+                                @if ($slide->primary_button_new_tab) target="_blank" rel="noopener noreferrer" @endif>
+                                    {{ $slide->primary_button_text }}
+                                </a>
+                            @endif
+
+                            @if ($slide->secondary_button_text && $slide->secondary_button_url)
+                                <a href="{{ $slide->secondary_button_url }}"
+                                class="btn btn-line"
+                                @if ($slide->secondary_button_new_tab) target="_blank" rel="noopener noreferrer" @endif>
+                                    {{ $slide->secondary_button_text }}
+                                </a>
+                            @endif
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="carousel-item s2">
-                <div class="caption">
-                    <div class="container">
-                        <h1>Learning, ethics and advocacy</h1>
-                        <p>Seminars, workshops and training that keep our members sharp and our profession respected.</p>
-                        <a href="{{ route('events.index') }}" class="btn btn-gold me-2">Upcoming events</a>
-                        <a href="#articles" class="btn btn-line">Read articles</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="carousel-item s3">
-                <div class="caption">
-                    <div class="container">
-                        <h1>A modern bar for a changing court</h1>
-                        <p>Our digitalization committee is bringing records, notices and services online for members and the public.</p>
-                        <a href="#digital" class="btn btn-gold me-2">Meet the team</a>
-                        <a href="{{ route('contact') }}" class="btn btn-line">Contact us</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Animated emblem: transparent WebM, PNG (APNG) fallback --}}
-        <div class="hero-emblem" aria-hidden="true">
-            <video autoplay loop muted playsinline preload="auto" width="360" height="360">
-                <source src="{{ asset('assets/images/khagrachari_bar_logo_v5.webm') }}" type="video/webm">
-                <img src="{{ asset('assets/images/khagrachari_bar_logo_v4.png') }}" alt="" width="360" height="360">
-            </video>
+            @endforeach
         </div>
     </header>
+    @endif
 
 
     <!-- ===== HISTORY & CORE VALUES ===== -->

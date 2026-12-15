@@ -4,21 +4,34 @@
 @section('title', 'Create Hero Slide')
 
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <h3 class="mb-0">Create Hero Slide</h3>
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-1">Create Hero Slide</h4>
+            <p class="text-muted mb-0">Add a new homepage carousel slide.</p>
+        </div>
+
+        <a href="{{ route('admin.cms.home.hero-slides.index') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
     </div>
-</div>
 
-<div class="app-content">
-    <div class="container-fluid">
-        <form action="{{ route('admin.cms.home.hero-slides.store') }}"
-              method="POST"
-              enctype="multipart/form-data">
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
 
-            @include('admin.cms.home.hero-slides.partials.__form')
+    <form action="{{ route('admin.cms.home.hero-slides.store') }}"
+          method="POST"
+          enctype="multipart/form-data">
+        @csrf
 
-        </form>
-    </div>
+        @include('admin.cms.home.hero-slides.partials.__form', [
+            'heroSlide' => $heroSlide,
+            'submitLabel' => 'Create Hero Slide',
+        ])
+    </form>
+
 </div>
 @endsection

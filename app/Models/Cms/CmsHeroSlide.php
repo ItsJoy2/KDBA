@@ -2,6 +2,8 @@
 
 namespace App\Models\Cms;
 
+use Illuminate\Support\Facades\Storage;
+
 class CmsHeroSlide extends CmsModel
 {
     protected $table = 'cms_hero_slides';
@@ -31,4 +33,62 @@ class CmsHeroSlide extends CmsModel
             'is_active' => 'boolean',
         ];
     }
+
+    /**
+     * Public URL of the uploaded media.
+     */
+    public function getMediaUrlAttribute(): ?string
+    {
+        return $this->background_image
+            ? asset('storage/' . $this->background_image)
+            : null;
+    }
+
+    public function getMediaTypeAttribute(): ?string
+    {
+        if (!$this->background_image) {
+            return null;
+        }
+
+        $ext = strtolower(pathinfo($this->background_image, PATHINFO_EXTENSION));
+
+        if (in_array($ext, ['webm', 'weba', 'mp4', 'm4v', 'ogg', 'ogv', 'mov', 'qt'], true)) {
+            return 'video';
+        }
+
+        if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg'], true)) {
+            return 'image';
+        }
+
+        // Unknown extension: fall back to the real MIME type
+        try {
+            $mime = Storage::disk('public')->mimeType($this->background_image);
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        return match (true) {
+            str_starts_with((string) $mime, 'video/') => 'video',
+            str_starts_with((string) $mime, 'image/') => 'image',
+            default => null,
+        };
+    }
+
+    public function getVideoMimeAttribute(): string
+    {
+        $ext = strtolower(pathinfo((string) $this->background_image, PATHINFO_EXTENSION));
+
+        return match ($ext) {
+            'webm', 'weba' => 'video/webm',
+            'ogg', 'ogv' => 'video/ogg',
+            'mov', 'qt' => 'video/quicktime',
+            default => 'video/mp4',
+        };
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
 }
