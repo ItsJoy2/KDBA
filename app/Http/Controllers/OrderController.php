@@ -148,14 +148,17 @@ class OrderController extends Controller
         ));
     }
 
-    public function store(StoreOrderRequest $request,OrderService $orderService): RedirectResponse {
-        $data = $request->validated();
+    public function store(
+        StoreOrderRequest $request,
+        OrderService $orderService
+    ) {
+        $validated = $request->validated();
 
         $order = $orderService->create(
             $request->user(),
-            $data['items'],
-            isset($data['user_id']) && $data['user_id'] !== ''
-                ? (int) $data['user_id']
+            $validated['items'],
+            isset($validated['user_id'])
+                ? (int) $validated['user_id']
                 : null
         );
 

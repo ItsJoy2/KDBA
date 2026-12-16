@@ -20,11 +20,20 @@ class UpdateProductRequest extends FormRequest
                 'slug' => Str::slug($this->input('name')),
             ]);
         }
+
+        $this->merge([
+            'has_pages' => $this->boolean('has_pages'),
+            'track_serials' => $this->boolean('track_serials'),
+        ]);
     }
 
     public function rules(): array
     {
         $product = $this->route('product');
+
+        $productId = $product instanceof \App\Models\Product
+            ? $product->id
+            : $product;
 
         return [
             'name' => [
@@ -38,7 +47,7 @@ class UpdateProductRequest extends FormRequest
                 'string',
                 'max:180',
                 'alpha_dash',
-                Rule::unique('products', 'slug')->ignore($product),
+                Rule::unique('products', 'slug')->ignore($productId),
             ],
 
             'description' => [
@@ -54,6 +63,25 @@ class UpdateProductRequest extends FormRequest
                 'decimal:0,2',
             ],
 
+            'buy_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'decimal:0,2',
+            ],
+
+            'has_pages' => [
+                'required',
+                'boolean',
+            ],
+
+            'pages_per_book' => [
+                'required_if:has_pages,1',
+                'nullable',
+                'integer',
+                'min:1',
+                'max:100000',
+            ],
 
             'stock_type' => [
                 'required',
@@ -67,9 +95,8 @@ class UpdateProductRequest extends FormRequest
                 'min:0',
             ],
 
-
             'track_serials' => [
-                'sometimes',
+                'required',
                 'boolean',
             ],
 

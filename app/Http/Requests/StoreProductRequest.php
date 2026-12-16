@@ -20,6 +20,11 @@ class StoreProductRequest extends FormRequest
                 'slug' => Str::slug($this->input('name')),
             ]);
         }
+
+        $this->merge([
+            'has_pages' => $this->boolean('has_pages'),
+            'track_serials' => $this->boolean('track_serials'),
+        ]);
     }
 
     public function rules(): array
@@ -52,7 +57,26 @@ class StoreProductRequest extends FormRequest
                 'decimal:0,2',
             ],
 
-            
+            'buy_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'decimal:0,2',
+            ],
+
+            'has_pages' => [
+                'required',
+                'boolean',
+            ],
+
+            'pages_per_book' => [
+                'required_if:has_pages,1',
+                'nullable',
+                'integer',
+                'min:1',
+                'max:100000',
+            ],
+
             'stock_type' => [
                 'required',
                 Rule::in(['limited', 'unlimited']),
@@ -65,9 +89,8 @@ class StoreProductRequest extends FormRequest
                 'min:0',
             ],
 
-
             'track_serials' => [
-                'sometimes',
+                'required',
                 'boolean',
             ],
 
@@ -96,6 +119,17 @@ class StoreProductRequest extends FormRequest
                 'required',
                 Rule::in(['active', 'inactive']),
             ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'pages_per_book.required_if' =>
+                'Please enter the number of pages in one book.',
+
+            'pages_per_book.min' =>
+                'A book must contain at least one page.',
         ];
     }
 }

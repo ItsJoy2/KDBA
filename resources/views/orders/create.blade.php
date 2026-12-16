@@ -6,15 +6,15 @@
 @section('content')
 <div class="app-content-header">
     <div class="container-fluid">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h3 class="mb-1 fw-bold">Create Order</h3>
-                <p class="text-muted mb-0">
-                    Search products and select multiple items for an order.
+                <h1 class="mb-1 fs-4 fw-semibold">Create Order</h1>
+                <p class="text-body-secondary small mb-0">
+                    Search products and select items for an order.
                 </p>
             </div>
 
-            <a href="{{ route('shop.index') }}" class="btn btn-outline-secondary">
+            <a href="{{ route('shop.index') }}" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i> Back to Products
             </a>
         </div>
@@ -23,180 +23,180 @@
 
 <div class="app-content">
     <div class="container-fluid">
+        @include('components.global-feedback')
+
         <div class="row justify-content-center">
-            <div class="col-12 col-xxl-10">
-                <div class="mx-auto" style="max-width: 700px;">
+            <div class="col-12 col-xl-10 col-xxl-9">
 
-                    @include('components.global-feedback')
+                <form method="POST" action="{{ route('orders.store') }}" id="orderForm">
+                    @csrf
 
-                    <form method="POST" action="{{ route('orders.store') }}" id="orderForm">
-                        @csrf
-
-                        {{-- Order Recipient --}}
-                        @if ($canOrderForOthers)
-                            <div class="card border-0 shadow-sm mb-4">
-                                <div class="card-header py-3">
-                                    <h5 class="mb-0 fw-semibold">
-                                        <i class="bi bi-person-search me-2 text-primary"></i>
-                                        Order Recipient
-                                    </h5>
-                                </div>
-
-                                <div class="card-body">
-                                    <label for="memberSearch" class="form-label fw-semibold">
-                                        Search Member
-                                    </label>
-
-                                    <input
-                                        type="hidden"
-                                        name="user_id"
-                                        id="selectedUserId"
-                                        value="{{ old('user_id') }}"
-                                    >
-
-                                    <div class="position-relative">
-                                        <input
-                                            type="search"
-                                            id="memberSearch"
-                                            class="form-control form-control-lg"
-                                            placeholder="Search by name, mobile, email or membership number..."
-                                            autocomplete="off"
-                                        >
-
-                                        <div
-                                            id="memberSuggestions"
-                                            class="list-group position-absolute w-100 shadow"
-                                            style="z-index:1050; display:none; max-height:280px; overflow-y:auto;"
-                                        ></div>
-                                    </div>
-
-                                    <div id="selectedMember" class="mt-3" style="display:none;"></div>
-
-                                    <div class="form-text mt-2">
-                                        Search at least 2 characters and select a member.
-                                        Leave empty to use the default Super Admin recipient.
-                                    </div>
-
-                                    @error('user_id')
-                                        <div class="text-danger small mt-2">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        @endif
-
-                        {{-- Product Search --}}
-                        <div class="card border-0 shadow-sm mb-4">
-                            <div class="card-header py-3">
-                                <h5 class="mb-0 fw-semibold">
-                                    Search Products
-                                </h5>
+                    {{-- ORDER RECIPIENT --}}
+                    @if ($canOrderForOthers)
+                        <div class="card border-0 shadow-sm mb-3">
+                            <div class="card-header py-2">
+                                <h6 class="mb-0 fw-semibold">
+                                    <i class="bi bi-person-search me-2 text-primary"></i>
+                                    Order Recipient
+                                </h6>
                             </div>
 
-                            <div class="card-body">
-                                <label for="productSearch" class="form-label fw-semibold">
-                                    Product Name
+                            <div class="card-body p-3">
+                                <label for="memberSearch" class="form-label small fw-semibold">
+                                    Search Member
                                 </label>
+
+                                <input
+                                    type="hidden"
+                                    name="user_id"
+                                    id="selectedUserId"
+                                    value="{{ old('user_id') }}"
+                                >
 
                                 <div class="position-relative">
                                     <input
                                         type="search"
-                                        id="productSearch"
-                                        class="form-control form-control-lg"
-                                        placeholder="Type product name to search..."
+                                        id="memberSearch"
+                                        class="form-control form-control-sm"
+                                        placeholder="Search by name, mobile, email or membership number..."
                                         autocomplete="off"
                                     >
 
                                     <div
-                                        id="productSuggestions"
+                                        id="memberSuggestions"
                                         class="list-group position-absolute w-100 shadow"
-                                        style="display:none; z-index:1050; max-height:320px; overflow-y:auto;"
+                                        style="z-index:1050;display:none;max-height:250px;overflow-y:auto;"
                                     ></div>
                                 </div>
 
-                                <div class="form-text">
-                                    Select multiple products from the suggestions. You can change
-                                    quantities or remove products below.
-                                </div>
+                                <div id="selectedMember" class="mt-2" style="display:none;"></div>
+
+                                <small class="text-body-secondary d-block mt-2">
+                                    Search at least 2 characters and select a member.
+                                    Leave empty to use the default recipient.
+                                </small>
+
+                                @error('user_id')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
+                    @endif
 
-                        {{-- Selected Products --}}
-                        <div class="card border-0 shadow-sm mb-4">
-                            <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                <h5 class="mb-0 fw-semibold">
-                                    Selected Products
-                                </h5>
-
-                                <span class="badge text-bg-primary" id="selectedProductCount">
-                                    0 products
-                                </span>
-                            </div>
-
-                            <div class="card-body">
-                                <div id="selectedProductsEmpty" class="text-center py-4">
-                                    <i class="bi bi-cart-plus display-5 text-muted"></i>
-
-                                    <p class="text-muted mt-2 mb-0">
-                                        Search and select products to start an order.
-                                    </p>
-                                </div>
-
-                                <div class="table-responsive">
-                                    <table
-                                        class="table table-hover align-middle"
-                                        id="selectedProductsTable"
-                                        style="display:none;"
-                                    >
-                                        <thead>
-                                            <tr>
-                                                <th>Product</th>
-                                                <th class="text-end">Price</th>
-                                                <th>Stock</th>
-                                                <th>Quantity</th>
-                                                <th>Serial Numbers</th>
-                                                <th class="text-end">Subtotal</th>
-                                                <th class="text-center">Action</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody id="selectedProductsBody"></tbody>
-
-                                        <tfoot>
-                                            <tr>
-                                                <th colspan="5" class="text-end">
-                                                    Order Total
-                                                </th>
-
-                                                <th class="text-end" id="orderTotal">
-                                                    0.00
-                                                </th>
-
-                                                <th></th>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-                            </div>
+                    {{-- PRODUCT SEARCH --}}
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header py-2">
+                            <h6 class="mb-0 fw-semibold">
+                                <i class="bi bi-search me-2 text-primary"></i>
+                                Search Products
+                            </h6>
                         </div>
 
-                        {{-- Actions --}}
-                        <div class="d-flex flex-wrap justify-content-end gap-2 mb-4">
-                            <a href="{{ route('shop.index') }}" class="btn btn-light border px-4">
-                                Cancel
-                            </a>
+                        <div class="card-body p-3">
+                            <div class="position-relative">
+                                <input
+                                    type="search"
+                                    id="productSearch"
+                                    class="form-control form-control-sm"
+                                    placeholder="Type product name to search..."
+                                    autocomplete="off"
+                                >
 
-                            <button
-                                type="submit"
-                                class="btn btn-primary px-4"
-                                id="submitOrder"
-                            >
-                                <i class="bi bi-check2-circle me-1"></i>
-                                Place Order
-                            </button>
+                                <div
+                                    id="productSuggestions"
+                                    class="list-group position-absolute w-100 shadow"
+                                    style="display:none;z-index:1050;max-height:300px;overflow-y:auto;"
+                                ></div>
+                            </div>
+
+                            <small class="text-body-secondary d-block mt-2">
+                                Select products and enter quantity.
+                                Book quantities are calculated automatically from total pages.
+                            </small>
                         </div>
-                    </form>
+                    </div>
 
-                </div>
+                    {{-- SELECTED PRODUCTS --}}
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-header py-2 d-flex align-items-center">
+                            <h6 class="mb-0 fw-semibold">
+                                Selected Products
+                            </h6>
+
+                            <span class="badge text-bg-primary ms-auto" id="selectedProductCount">
+                                0 products
+                            </span>
+                        </div>
+
+                        <div class="card-body p-3">
+
+                            <div id="selectedProductsEmpty" class="text-center py-4">
+
+                                <p class="text-body-secondary small mt-2 mb-0">
+                                    Search and select products to start an order.
+                                </p>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table
+                                    class="table table-sm table-hover align-middle mb-0"
+                                    id="selectedProductsTable"
+                                    style="display:none;"
+                                >
+                                    <thead>
+                                        <tr>
+                                            <th style="min-width:150px;">Product</th>
+                                            <th style="min-width:125px;">Book / Page</th>
+                                            <th class="text-end" style="min-width:100px;">Unit Price</th>
+                                            <th style="min-width:100px;">Stock</th>
+                                            <th style="min-width:100px;">Quantity</th>
+                                            <th style="min-width:230px;">Serial Numbers</th>
+                                            <th class="text-end" style="min-width:110px;">Subtotal</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="selectedProductsBody"></tbody>
+
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="6" class="text-end">
+                                                Order Total
+                                            </th>
+                                            <th class="text-end text-nowrap" id="orderTotal">
+                                                ৳0.00
+                                            </th>
+                                            <th></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            @error('items')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                    </div>
+
+                    {{-- ACTIONS --}}
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mb-4">
+                        <a href="{{ route('shop.index') }}" class="btn btn-sm btn-outline-secondary px-3">
+                            Cancel
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="btn btn-sm btn-primary px-4"
+                            id="submitOrder"
+                            disabled
+                        >
+                            <i class="bi bi-check2-circle me-1"></i>
+                            Place Order
+                        </button>
+                    </div>
+
+                </form>
             </div>
         </div>
     </div>
@@ -206,35 +206,81 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('orderForm');
+    'use strict';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Configuration
+    |--------------------------------------------------------------------------
+    */
+
+    const searchUrl = @json(route('orders.search'));
 
     const oldItems = @json(old('items', []));
     const itemErrors = @json($itemErrors ?? []);
+    const initialMember = @json($selectedMember ?? null);
 
-    // Common helpers
+    const form = document.getElementById('orderForm');
+
+    const productSearch = document.getElementById('productSearch');
+    const productSuggestions = document.getElementById('productSuggestions');
+
+    const selectedProductsBody = document.getElementById('selectedProductsBody');
+    const selectedProductsTable = document.getElementById('selectedProductsTable');
+    const selectedProductsEmpty = document.getElementById('selectedProductsEmpty');
+
+    const selectedProductCount = document.getElementById('selectedProductCount');
+    const orderTotal = document.getElementById('orderTotal');
+    const submitOrder = document.getElementById('submitOrder');
+
+    const selectedProducts = new Map();
+
+    let productTimer = null;
+    let productController = null;
+    let productSequence = 0;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    function element(tag, className = '', text = null) {
+        const node = document.createElement(tag);
+
+        if (className) {
+            node.className = className;
+        }
+
+        if (text !== null) {
+            node.textContent = text;
+        }
+
+        return node;
+    }
 
     function formatMoney(value) {
-        return Number(value || 0).toLocaleString(undefined, {
+        return '৳' + Number(value || 0).toLocaleString('en-BD', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
     }
 
-    function createElement(tag, className, text) {
-        const element = document.createElement(tag);
-
-        if (className) {
-            element.className = className;
-        }
-
-        if (text !== undefined && text !== null) {
-            element.textContent = text;
-        }
-
-        return element;
+    function errorsFor(key) {
+        return Array.isArray(itemErrors[key])
+            ? itemErrors[key]
+            : [];
     }
 
-    async function fetchSuggestions(url, signal = undefined) {
+    function toBoolean(value) {
+        return value === true
+            || value === 1
+            || value === '1'
+            || value === 'true'
+            || value === 'yes';
+    }
+
+    async function fetchJson(url, signal = undefined) {
         const response = await fetch(url, {
             headers: {
                 'Accept': 'application/json',
@@ -250,61 +296,131 @@ document.addEventListener('DOMContentLoaded', function () {
         return response.json();
     }
 
-    function addFeedback(parent, messages) {
-        messages.forEach(function (message) {
-            parent.appendChild(
-                createElement('div', 'invalid-feedback d-block', message)
-            );
-        });
+    function createSearchUrl(type, term = '') {
+        const url = new URL(searchUrl, window.location.origin);
+
+        url.searchParams.set('type', type);
+
+        if (term) {
+            url.searchParams.set('q', term);
+        }
+
+        return url;
     }
 
-    function clearFieldError(input, container, key) {
-        input.classList.remove('is-invalid');
+    /*
+    |--------------------------------------------------------------------------
+    | Product Normalization
+    |--------------------------------------------------------------------------
+    */
 
-        container.querySelectorAll('.invalid-feedback').forEach(function (el) {
-            el.remove();
-        });
-
-        delete itemErrors[key];
-    }
-
-    // Product search and selection
-
-    const productSearch = document.getElementById('productSearch');
-    const productSuggestions = document.getElementById('productSuggestions');
-    const selectedProductsBody = document.getElementById('selectedProductsBody');
-    const selectedProductsTable = document.getElementById('selectedProductsTable');
-    const selectedProductsEmpty = document.getElementById('selectedProductsEmpty');
-    const selectedProductCount = document.getElementById('selectedProductCount');
-    const totalEl = document.getElementById('orderTotal');
-    const submitOrder = document.getElementById('submitOrder');
-
-    const selectedProducts = new Map();
-
-    let productTimer = null;
-    let productController = null;
-    let productSequence = 0;
-
-    function normalizeProduct(product) {
-        const stockType = product.stock_type === 'unlimited'
-            ? 'unlimited'
-            : 'limited';
+    function normalizeProduct(data) {
+        const hasPages = toBoolean(data.has_pages);
 
         return {
-            id: Number(product.id),
-            name: String(product.name || ''),
-            selling_price: Number(product.selling_price || 0),
-            stock_type: stockType,
+            id: Number(data.id),
+
+            name: String(data.name || ''),
+
+            selling_price: Number(data.selling_price || 0),
+
+            stock_type: data.stock_type === 'unlimited'
+                ? 'unlimited'
+                : 'limited',
+
             stock_quantity: Math.max(
                 0,
-                parseInt(product.stock_quantity || 0, 10) || 0
+                parseInt(data.stock_quantity || 0, 10) || 0
             ),
-            track_serials: [true, 1, '1'].includes(product.track_serials),
-            serial_start: product.serial_start ?? '',
-            serial_end: product.serial_end ?? '',
-            current_serial: product.current_serial ?? ''
+
+            has_pages: hasPages,
+
+            pages_per_book: Math.max(
+                0,
+                parseInt(data.pages_per_book || 0, 10) || 0
+            ),
+
+            track_serials: toBoolean(data.track_serials),
+
+            serial_start: data.serial_start ?? '',
+            serial_end: data.serial_end ?? '',
+            current_serial: data.current_serial ?? ''
         };
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Book / Page Calculation
+    |--------------------------------------------------------------------------
+    |
+    | Quantity means TOTAL PAGES for book/page products.
+    |
+    | Example: pages_per_book = 50
+    |
+    | 49  = 0 Book + 49 Pages
+    | 50  = 1 Book  + 0 Pages
+    | 51  = 1 Book  + 1 Page
+    | 99  = 1 Book  + 49 Pages
+    | 100 = 2 Books + 0 Pages
+    |
+    */
+
+    function getBookBreakdown(product) {
+        if (!product.has_pages || product.pages_per_book < 1) {
+            return {
+                books: 0,
+                pages: product.quantity,
+                totalPages: product.quantity
+            };
+        }
+
+        const books = Math.floor(
+            product.quantity / product.pages_per_book
+        );
+
+        const pages = product.quantity % product.pages_per_book;
+
+        return {
+            books,
+            pages,
+            totalPages: product.quantity
+        };
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pricing and Stock
+    |--------------------------------------------------------------------------
+    */
+
+    function saleUnitPrice(product) {
+        // Book/Page product price is always per page.
+        return product.selling_price;
+    }
+
+    function requiredStock(product) {
+        // Quantity already represents total pages.
+        return product.quantity;
+    }
+
+    function availableQuantity(product) {
+        if (product.stock_type === 'unlimited') {
+            return Infinity;
+        }
+
+        // Stock quantity is available pages for book/page products.
+        return product.stock_quantity;
+    }
+
+    function subtotal(product) {
+        return saleUnitPrice(product) * product.quantity;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Product Suggestions
+    |--------------------------------------------------------------------------
+    */
 
     function hideProductSuggestions() {
         productSuggestions.replaceChildren();
@@ -315,405 +431,67 @@ document.addEventListener('DOMContentLoaded', function () {
         productSuggestions.replaceChildren();
 
         productSuggestions.appendChild(
-            createElement('div', 'list-group-item text-muted', message)
+            element(
+                'div',
+                'list-group-item small text-body-secondary',
+                message
+            )
         );
 
         productSuggestions.style.display = 'block';
     }
 
-    function updateProductSummary() {
-        const count = selectedProducts.size;
-
-        selectedProductCount.textContent =
-            `${count} ${count === 1 ? 'product' : 'products'}`;
-
-        selectedProductsEmpty.style.display = count ? 'none' : 'block';
-        selectedProductsTable.style.display = count ? 'table' : 'none';
-
-        submitOrder.disabled = count === 0;
-    }
-
-    function updateTotals() {
-        let total = 0;
-
-        selectedProducts.forEach(function (product) {
-            total += product.selling_price * product.quantity;
-        });
-
-        totalEl.textContent = formatMoney(total);
-        updateProductSummary();
-    }
-
-    function addProduct(productData) {
-        const product = normalizeProduct(productData);
-        const id = String(product.id);
-
-        if (!product.id) {
-            alert('Invalid product.');
-            return;
-        }
-
-        if (
-            product.stock_type === 'limited' &&
-            product.stock_quantity < 1
-        ) {
-            alert('This product is out of stock.');
-            return;
-        }
-
-        if (selectedProducts.has(id)) {
-            const existing = selectedProducts.get(id);
-
-            if (
-                existing.stock_type === 'limited' &&
-                existing.quantity >= existing.stock_quantity
-            ) {
-                alert(
-                    `Maximum available quantity for ${existing.name} is ` +
-                    `${existing.stock_quantity}.`
-                );
-                return;
-            }
-
-            existing.quantity++;
-        } else {
-            selectedProducts.set(id, {
-                ...product,
-                quantity: 1,
-                serials: []
-            });
-        }
-
-        renderSelectedProducts();
-    }
-
-    function createSerialInput(productId, index, value = '') {
-        const key = `items.${productId}.serials.${index}`;
-        const messages = itemErrors[key] || [];
-
-        const wrapper = createElement(
-            'div',
-            'input-group input-group-sm mb-2'
-        );
-
-        const label = createElement(
-            'span',
-            'input-group-text',
-            `Serial ${index + 1}`
-        );
-
-        const input = document.createElement('input');
-
-        input.type = 'number';
-        input.step = '1';
-        input.min = '0';
-        input.required = true;
-        input.className = 'form-control serial-number-input';
-        input.placeholder = `Enter serial ${index + 1}`;
-        input.name = `items[${productId}][serials][${index}]`;
-        input.value = value;
-
-        if (messages.length) {
-            input.classList.add('is-invalid');
-        }
-
-        input.addEventListener('input', function () {
-            const product = selectedProducts.get(String(productId));
-
-            if (product) {
-                product.serials[index] = input.value;
-            }
-
-            clearFieldError(input, wrapper, key);
-        });
-
-        wrapper.append(label, input);
-        addFeedback(wrapper, messages);
-
-        return wrapper;
-    }
-
-    function renderSelectedProducts() {
-        selectedProductsBody.replaceChildren();
-
-        selectedProducts.forEach(function (product, id) {
-            const row = document.createElement('tr');
-
-            row.className = 'product-row';
-            row.dataset.productId = id;
-            row.dataset.price = String(product.selling_price);
-            row.dataset.stockType = product.stock_type;
-            row.dataset.stock = String(product.stock_quantity);
-            row.dataset.tracksSerials = product.track_serials ? '1' : '0';
-
-            // Product name
-            const nameCell = document.createElement('td');
-
-            nameCell.append(
-                createElement('div', 'fw-semibold', product.name),
-                createElement(
-                    'small',
-                    'text-muted d-block',
-                    product.track_serials
-                        ? 'Serial-tracked product'
-                        : 'No serials required'
-                )
-            );
-
-            const productIdInput = document.createElement('input');
-
-            productIdInput.type = 'hidden';
-            productIdInput.name = `items[${id}][product_id]`;
-            productIdInput.value = String(product.id);
-
-            nameCell.appendChild(productIdInput);
-
-            [`items.${id}`, `items.${id}.serials`].forEach(function (key) {
-                (itemErrors[key] || []).forEach(function (message) {
-                    nameCell.appendChild(
-                        createElement('div', 'text-danger small', message)
-                    );
-                });
-            });
-
-            // Unit price
-            const priceCell = createElement(
-                'td',
-                'text-end text-nowrap',
-                formatMoney(product.selling_price)
-            );
-
-            // Stock
-            const stockCell = document.createElement('td');
-
-            if (product.stock_type === 'unlimited') {
-                const unlimited = createElement(
-                    'span',
-                    'text-success fw-semibold'
-                );
-
-                const infinityIcon = document.createElement('i');
-                infinityIcon.className = 'bi bi-infinity me-1';
-
-                unlimited.append(
-                    infinityIcon,
-                    document.createTextNode('Unlimited')
-                );
-
-                stockCell.appendChild(unlimited);
-            } else if (product.stock_quantity > 0) {
-                stockCell.textContent =
-                    product.stock_quantity.toLocaleString();
-            } else {
-                stockCell.appendChild(
-                    createElement(
-                        'span',
-                        'text-danger fw-semibold',
-                        'Out of Stock'
-                    )
-                );
-            }
-
-            // Quantity
-            const quantityCell = document.createElement('td');
-            const quantityInput = document.createElement('input');
-
-            quantityInput.type = 'number';
-            quantityInput.name = `items[${id}][quantity]`;
-            quantityInput.className =
-                'form-control form-control-sm quantity-input';
-            quantityInput.min = '0';
-            quantityInput.step = '1';
-            quantityInput.value = String(product.quantity);
-            quantityInput.required = true;
-
-            if (product.stock_type === 'unlimited') {
-                quantityInput.removeAttribute('max');
-            } else {
-                quantityInput.max = String(product.stock_quantity);
-            }
-
-            quantityInput.addEventListener('change', function () {
-                let quantity = Number.parseInt(
-                    quantityInput.value || '0',
-                    10
-                );
-
-                if (!Number.isInteger(quantity) || quantity < 0) {
-                    quantity = 0;
-                }
-
-                if (
-                    product.stock_type === 'limited' &&
-                    quantity > product.stock_quantity
-                ) {
-                    alert(
-                        `Maximum available quantity for ${product.name} is ` +
-                        `${product.stock_quantity}.`
-                    );
-
-                    quantity = product.stock_quantity;
-                }
-
-                product.quantity = quantity;
-                product.serials = product.serials.slice(0, quantity);
-
-                renderSelectedProducts();
-            });
-
-            const quantityKey = `items.${id}.quantity`;
-            const quantityMessages = itemErrors[quantityKey] || [];
-
-            if (quantityMessages.length) {
-                quantityInput.classList.add('is-invalid');
-            }
-
-            quantityInput.addEventListener('input', function () {
-                clearFieldError(quantityInput, quantityCell, quantityKey);
-            });
-
-            quantityCell.appendChild(quantityInput);
-            addFeedback(quantityCell, quantityMessages);
-
-            // Serial numbers
-            const serialCell = document.createElement('td');
-            serialCell.style.minWidth = '150px';
-
-            if (product.track_serials) {
-                const serialCount = product.quantity;
-
-                for (let i = 0; i < serialCount; i++) {
-                    serialCell.appendChild(
-                        createSerialInput(
-                            id,
-                            i,
-                            product.serials[i] ?? ''
-                        )
-                    );
-                }
-
-                if (
-                    product.stock_type === 'limited' &&
-                    product.quantity > product.stock_quantity
-                ) {
-                    serialCell.appendChild(
-                        createElement(
-                            'div',
-                            'text-danger small',
-                            'Quantity exceeds available stock.'
-                        )
-                    );
-                }
-            } else {
-                serialCell.appendChild(
-                    createElement(
-                        'span',
-                        'text-muted small',
-                        'Not required'
-                    )
-                );
-            }
-
-            // Subtotal
-            const subtotalCell = createElement(
-                'td',
-                'text-end text-nowrap subtotal',
-                formatMoney(product.selling_price * product.quantity)
-            );
-
-            // Remove
-            const actionCell = createElement('td', 'text-center');
-
-            const removeButton = createElement(
-                'button',
-                'btn btn-sm btn-outline-danger',
-                ''
-            );
-
-            removeButton.type = 'button';
-            removeButton.setAttribute('aria-label', 'Remove product');
-            removeButton.innerHTML = '<i class="bi bi-trash"></i>';
-
-            removeButton.addEventListener('click', function () {
-                selectedProducts.delete(id);
-                renderSelectedProducts();
-            });
-
-            actionCell.appendChild(removeButton);
-
-            row.append(
-                nameCell,
-                priceCell,
-                stockCell,
-                quantityCell,
-                serialCell,
-                subtotalCell,
-                actionCell
-            );
-
-            selectedProductsBody.appendChild(row);
-        });
-
-        updateTotals();
-    }
-
     function renderProductSuggestions(products) {
         productSuggestions.replaceChildren();
 
-        if (!products.length) {
+        if (!Array.isArray(products) || products.length === 0) {
             showProductMessage('No matching products found.');
             return;
         }
 
-        products.forEach(function (productData) {
-            const product = normalizeProduct(productData);
-            const button = document.createElement('button');
+        products.forEach(function (data) {
+            const product = normalizeProduct(data);
 
-            button.type = 'button';
-            button.className =
-                'list-group-item list-group-item-action d-flex ' +
-                'justify-content-between align-items-center gap-3';
-
-            const details = document.createElement('div');
-
-            details.appendChild(
-                createElement('div', 'fw-semibold', product.name)
+            const button = element(
+                'button',
+                'list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3'
             );
 
-            const stockDetails = document.createElement('small');
-            stockDetails.className = 'text-muted d-block';
+            button.type = 'button';
 
-            if (product.stock_type === 'unlimited') {
-                const icon = document.createElement('i');
-                icon.className = 'bi bi-infinity me-1';
+            const details = element('div');
 
-                stockDetails.append(
-                    icon,
-                    document.createTextNode('Unlimited stock')
-                );
-            } else {
-                stockDetails.textContent =
-                    `Stock: ${product.stock_quantity.toLocaleString()}`;
+            details.appendChild(
+                element('div', 'fw-semibold small', product.name)
+            );
+
+            let stockText = product.stock_type === 'unlimited'
+                ? 'Unlimited stock'
+                : `Stock: ${product.stock_quantity}`;
+
+            if (product.has_pages) {
+                stockText += ` pages · ${product.pages_per_book} pages/book`;
             }
 
             if (product.track_serials) {
-                stockDetails.append(
-                    document.createTextNode(' · Serial tracked')
-                );
+                stockText += ' · Serial tracked';
             }
 
-            details.appendChild(stockDetails);
-
-            const price = createElement(
-                'span',
-                'fw-semibold text-nowrap',
-                formatMoney(product.selling_price)
+            details.appendChild(
+                element('small', 'text-body-secondary d-block', stockText)
             );
 
-            button.append(details, price);
+            const priceText = formatMoney(product.selling_price)
+                + (product.has_pages ? ' / page' : ' / unit');
+
+            button.append(
+                details,
+                element('span', 'fw-semibold small text-nowrap', priceText)
+            );
 
             button.addEventListener('click', function () {
                 addProduct(product);
+
                 hideProductSuggestions();
 
                 productSearch.value = '';
@@ -726,78 +504,501 @@ document.addEventListener('DOMContentLoaded', function () {
         productSuggestions.style.display = 'block';
     }
 
-    if (productSearch) {
-        productSearch.addEventListener('input', function () {
-            clearTimeout(productTimer);
+    /*
+    |--------------------------------------------------------------------------
+    | Add Product
+    |--------------------------------------------------------------------------
+    */
 
-            const term = productSearch.value.trim();
-            const sequence = ++productSequence;
+    function addProduct(data) {
+        const product = normalizeProduct(data);
+        const id = String(product.id);
 
-            if (productController) {
-                productController.abort();
-            }
+        if (!product.id) {
+            return;
+        }
 
-            if (term.length < 2) {
-                hideProductSuggestions();
+        if (product.has_pages && product.pages_per_book < 1) {
+            alert(`${product.name}: Pages per book is not configured.`);
+            return;
+        }
+
+        if (selectedProducts.has(id)) {
+            const existing = selectedProducts.get(id);
+            const nextQuantity = existing.quantity + 1;
+
+            if (nextQuantity > availableQuantity(existing)) {
+                alert(`Available stock for ${existing.name} is insufficient.`);
                 return;
             }
 
-            productTimer = setTimeout(async function () {
-                productController = new AbortController();
+            existing.quantity = nextQuantity;
+        } else {
+            const selected = {
+                ...product,
 
-                try {
-                    const url = new URL(
-                        @json(route('orders.search')),
-                        window.location.origin
-                    );
+                // Book/page products are always submitted as page.
+                sale_unit: product.has_pages ? 'page' : 'unit',
 
-                    url.searchParams.set('type', 'product');
-                    url.searchParams.set('q', term);
+                quantity: 1,
 
-                    const products = await fetchSuggestions(
-                        url,
-                        productController.signal
-                    );
+                serial_input: ''
+            };
 
-                    if (sequence !== productSequence) {
-                        return;
-                    }
-
-                    renderProductSuggestions(products);
-                } catch (error) {
-                    if (error.name !== 'AbortError') {
-                        showProductMessage(
-                            'Unable to search products. Please try again.'
-                        );
-                    }
-                }
-            }, 250);
-        });
-
-        productSearch.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                hideProductSuggestions();
+            if (availableQuantity(selected) < 1) {
+                alert('This product is out of stock.');
+                return;
             }
-        });
 
-        document.addEventListener('click', function (event) {
-            if (
-                !productSuggestions.contains(event.target) &&
-                event.target !== productSearch
-            ) {
-                hideProductSuggestions();
-            }
-        });
+            selectedProducts.set(id, selected);
+        }
+
+        renderSelectedProducts();
     }
 
-    // Member search
+    /*
+    |--------------------------------------------------------------------------
+    | Product Search
+    |--------------------------------------------------------------------------
+    */
+
+    productSearch.addEventListener('input', function () {
+        clearTimeout(productTimer);
+
+        const term = productSearch.value.trim();
+        const sequence = ++productSequence;
+
+        if (productController) {
+            productController.abort();
+        }
+
+        if (term.length < 2) {
+            hideProductSuggestions();
+            return;
+        }
+
+        productTimer = setTimeout(async function () {
+            productController = new AbortController();
+
+            try {
+                const url = createSearchUrl('product', term);
+
+                const products = await fetchJson(
+                    url,
+                    productController.signal
+                );
+
+                if (sequence === productSequence) {
+                    renderProductSuggestions(products);
+                }
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    showProductMessage(
+                        'Unable to search products. Please try again.'
+                    );
+                }
+            }
+        }, 250);
+    });
+
+    productSearch.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            hideProductSuggestions();
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        if (
+            !productSuggestions.contains(event.target)
+            && event.target !== productSearch
+        ) {
+            hideProductSuggestions();
+        }
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Serial Input
+    |--------------------------------------------------------------------------
+    */
+
+    function createSerialInput(productId, product) {
+        const wrapper = element('div');
+
+        const input = document.createElement('input');
+
+        input.type = 'text';
+        input.name = `items[${productId}][serial_input]`;
+        input.className = 'form-control form-control-sm';
+        input.placeholder = '101,102 or 101-103';
+        input.autocomplete = 'off';
+        input.value = product.serial_input || '';
+
+        const key = `items.${productId}.serial_input`;
+
+        if (errorsFor(key).length) {
+            input.classList.add('is-invalid');
+        }
+
+        input.addEventListener('input', function () {
+            product.serial_input = input.value;
+
+            input.classList.remove('is-invalid');
+
+            wrapper.querySelectorAll('.invalid-feedback').forEach(
+                node => node.remove()
+            );
+        });
+
+        wrapper.appendChild(input);
+
+        wrapper.appendChild(
+            element(
+                'small',
+                'text-body-secondary d-block mt-1',
+                ' '
+            )
+        );
+
+        errorsFor(key).forEach(function (message) {
+            wrapper.appendChild(
+                element('div', 'invalid-feedback d-block', message)
+            );
+        });
+
+        return wrapper;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Render Selected Products
+    |--------------------------------------------------------------------------
+    */
+
+    function renderSelectedProducts() {
+        selectedProductsBody.replaceChildren();
+
+        selectedProducts.forEach(function (product, id) {
+            const row = document.createElement('tr');
+
+            row.dataset.productId = id;
+
+            /*
+             * Product
+             */
+
+            const nameCell = document.createElement('td');
+
+            nameCell.appendChild(
+                element('div', 'fw-semibold small', product.name)
+            );
+
+            nameCell.appendChild(
+                element(
+                    'small',
+                    'text-body-secondary d-block',
+                    product.has_pages
+                        ? `${product.pages_per_book} pages per book`
+                        : product.track_serials
+                            ? 'Serial tracked'
+                            : 'Standard product'
+                )
+            );
+
+            const productIdInput = document.createElement('input');
+
+            productIdInput.type = 'hidden';
+            productIdInput.name = `items[${id}][product_id]`;
+            productIdInput.value = String(product.id);
+
+            nameCell.appendChild(productIdInput);
+
+            errorsFor(`items.${id}`).forEach(function (message) {
+                nameCell.appendChild(
+                    element('div', 'text-danger small', message)
+                );
+            });
+
+            /*
+             * Book / Page Breakdown
+             */
+
+            const saleCell = document.createElement('td');
+
+            const saleUnitInput = document.createElement('input');
+
+            saleUnitInput.type = 'hidden';
+            saleUnitInput.name = `items[${id}][sale_unit]`;
+            saleUnitInput.value = product.has_pages ? 'page' : 'unit';
+
+            saleCell.appendChild(saleUnitInput);
+
+            if (product.has_pages) {
+                const breakdown = getBookBreakdown(product);
+
+                saleCell.appendChild(
+                    element(
+                        'span',
+                        'badge text-bg-info',
+                        `${breakdown.books} Book`
+                    )
+                );
+
+                if (breakdown.pages > 0) {
+                    saleCell.appendChild(
+                        element(
+                            'span',
+                            'badge text-bg-secondary ms-1',
+                            `${breakdown.pages} Pages`
+                        )
+                    );
+                }
+
+                saleCell.appendChild(
+                    element(
+                        'small',
+                        'text-body-secondary d-block mt-1',
+                        `${product.pages_per_book} pages/book`
+                    )
+                );
+            } else {
+                saleCell.appendChild(
+                    element('span', 'badge text-bg-secondary', 'Unit')
+                );
+            }
+
+            /*
+             * Unit Price
+             */
+
+            const priceCell = element(
+                'td',
+                'text-end text-nowrap small',
+                formatMoney(saleUnitPrice(product))
+            );
+
+            if (product.has_pages) {
+                priceCell.appendChild(
+                    element(
+                        'small',
+                        'text-body-secondary d-block',
+                        'Per page'
+                    )
+                );
+            }
+
+            /*
+             * Stock
+             */
+
+            const stockCell = document.createElement('td');
+
+            if (product.stock_type === 'unlimited') {
+                stockCell.appendChild(
+                    element(
+                        'span',
+                        'text-success small fw-semibold',
+                        'Unlimited'
+                    )
+                );
+            } else {
+                stockCell.appendChild(
+                    element(
+                        'span',
+                        'small',
+                        product.has_pages
+                            ? `${product.stock_quantity} pages`
+                            : String(product.stock_quantity)
+                    )
+                );
+            }
+
+            /*
+             * Quantity
+             */
+
+            const quantityCell = document.createElement('td');
+
+            const quantityInput = document.createElement('input');
+
+            quantityInput.type = 'number';
+            quantityInput.name = `items[${id}][quantity]`;
+            quantityInput.className = 'form-control form-control-sm';
+            quantityInput.min = '0';
+            quantityInput.max = '100000';
+            quantityInput.step = '1';
+            quantityInput.required = true;
+            quantityInput.value = String(product.quantity);
+
+            const max = availableQuantity(product);
+
+            if (Number.isFinite(max)) {
+                quantityInput.max = String(max);
+            }
+
+            const quantityKey = `items.${id}.quantity`;
+
+            if (errorsFor(quantityKey).length) {
+                quantityInput.classList.add('is-invalid');
+            }
+
+            quantityInput.addEventListener('change', function () {
+                let quantity = parseInt(quantityInput.value || '0', 10);
+
+                if (!Number.isInteger(quantity) || quantity < 0) {
+                    quantity = 0;
+                }
+
+                quantity = Math.min(quantity, 100000);
+
+                const maximum = availableQuantity(product);
+
+                if (Number.isFinite(maximum) && quantity > maximum) {
+                    alert(
+                        product.has_pages
+                            ? `Maximum available pages are ${maximum}.`
+                            : `Maximum available quantity is ${maximum}.`
+                    );
+
+                    quantity = maximum;
+                }
+
+                product.quantity = quantity;
+
+                renderSelectedProducts();
+            });
+
+            quantityCell.appendChild(quantityInput);
+
+            if (product.has_pages) {
+                const breakdown = getBookBreakdown(product);
+
+                quantityCell.appendChild(
+                    element(
+                        'small',
+                        'text-body-secondary d-block mt-1',
+                        `${breakdown.totalPages} total pages`
+                    )
+                );
+            }
+
+            errorsFor(quantityKey).forEach(function (message) {
+                quantityCell.appendChild(
+                    element('div', 'invalid-feedback d-block', message)
+                );
+            });
+
+            /*
+             * Serial Numbers
+             */
+
+            const serialCell = document.createElement('td');
+
+            if (product.track_serials) {
+                serialCell.appendChild(
+                    createSerialInput(id, product)
+                );
+            } else {
+                serialCell.appendChild(
+                    element(
+                        'span',
+                        'text-body-secondary small',
+                        'Not required'
+                    )
+                );
+            }
+
+            /*
+             * Subtotal
+             */
+
+            const subtotalCell = element(
+                'td',
+                'text-end text-nowrap fw-semibold small',
+                formatMoney(subtotal(product))
+            );
+
+            /*
+             * Remove
+             */
+
+            const actionCell = element('td', 'text-center');
+
+            const removeButton = document.createElement('button');
+
+            removeButton.type = 'button';
+            removeButton.className = 'btn btn-sm btn-outline-danger';
+            removeButton.innerHTML = '<i class="bi bi-trash"></i>';
+
+            removeButton.setAttribute('aria-label', 'Remove product');
+
+            removeButton.addEventListener('click', function () {
+                selectedProducts.delete(id);
+                renderSelectedProducts();
+            });
+
+            actionCell.appendChild(removeButton);
+
+            row.append(
+                nameCell,
+                saleCell,
+                priceCell,
+                stockCell,
+                quantityCell,
+                serialCell,
+                subtotalCell,
+                actionCell
+            );
+
+            selectedProductsBody.appendChild(row);
+        });
+
+        updateSummary();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Summary
+    |--------------------------------------------------------------------------
+    */
+
+    function updateSummary() {
+        let total = 0;
+
+        selectedProducts.forEach(function (product) {
+            total += subtotal(product);
+        });
+
+        const count = selectedProducts.size;
+
+        selectedProductCount.textContent =
+            `${count} ${count === 1 ? 'product' : 'products'}`;
+
+        orderTotal.textContent = formatMoney(total);
+
+        selectedProductsEmpty.style.display = count ? 'none' : 'block';
+        selectedProductsTable.style.display = count ? 'table' : 'none';
+
+        submitOrder.disabled = count === 0;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Member Search
+    |--------------------------------------------------------------------------
+    */
 
     const memberSearch = document.getElementById('memberSearch');
     const memberSuggestions = document.getElementById('memberSuggestions');
     const selectedUserId = document.getElementById('selectedUserId');
     const selectedMember = document.getElementById('selectedMember');
 
-    if (memberSearch && memberSuggestions && selectedUserId && selectedMember) {
+    if (
+        memberSearch
+        && memberSuggestions
+        && selectedUserId
+        && selectedMember
+    ) {
         let memberTimer = null;
         let memberController = null;
         let memberSequence = 0;
@@ -820,18 +1021,21 @@ document.addEventListener('DOMContentLoaded', function () {
             hideMemberSuggestions();
             selectedMember.replaceChildren();
 
-            const card = createElement(
+            const card = element(
                 'div',
-                'alert alert-success d-flex justify-content-between align-items-start gap-3 mb-0'
+                'alert alert-success py-2 px-3 d-flex justify-content-between align-items-center gap-2 mb-0'
             );
 
             const details = document.createElement('div');
 
-            details.append(
-                createElement('div', 'fw-semibold', member.full_name),
-                createElement(
-                    'div',
+            details.appendChild(
+                element('div', 'fw-semibold small', member.full_name)
+            );
+
+            details.appendChild(
+                element(
                     'small',
+                    'd-block',
                     [
                         member.mobile,
                         member.email,
@@ -855,6 +1059,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             card.append(details, remove);
+
             selectedMember.appendChild(card);
             selectedMember.style.display = 'block';
         }
@@ -879,15 +1084,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 memberController = new AbortController();
 
                 try {
-                    const url = new URL(
-                        @json(route('orders.search')),
-                        window.location.origin
-                    );
+                    const url = createSearchUrl('member', term);
 
-                    url.searchParams.set('type', 'member');
-                    url.searchParams.set('q', term);
-
-                    const members = await fetchSuggestions(
+                    const members = await fetchJson(
                         url,
                         memberController.signal
                     );
@@ -896,53 +1095,48 @@ document.addEventListener('DOMContentLoaded', function () {
                         return;
                     }
 
-                    hideMemberSuggestions();
+                    memberSuggestions.replaceChildren();
 
-                    if (!members.length) {
+                    if (!Array.isArray(members) || members.length === 0) {
                         memberSuggestions.appendChild(
-                            createElement(
+                            element(
                                 'div',
-                                'list-group-item text-muted',
+                                'list-group-item small text-body-secondary',
                                 'No matching members found.'
                             )
                         );
+                    } else {
+                        members.forEach(function (member) {
+                            const button = document.createElement('button');
 
-                        memberSuggestions.style.display = 'block';
-                        return;
-                    }
+                            button.type = 'button';
+                            button.className = 'list-group-item list-group-item-action';
 
-                    members.forEach(function (member) {
-                        const button = document.createElement('button');
+                            button.appendChild(
+                                element('div', 'fw-semibold small', member.full_name)
+                            );
 
-                        button.type = 'button';
-                        button.className =
-                            'list-group-item list-group-item-action';
+                            button.appendChild(
+                                element(
+                                    'small',
+                                    'text-body-secondary d-block',
+                                    [
+                                        member.mobile,
+                                        member.email,
+                                        member.membership_number
+                                            ? `Membership: ${member.membership_number}`
+                                            : null
+                                    ].filter(Boolean).join(' · ')
+                                )
+                            );
 
-                        button.append(
-                            createElement(
-                                'div',
-                                'fw-semibold',
-                                member.full_name
-                            ),
-                            createElement(
-                                'small',
-                                'text-muted d-block',
-                                [
-                                    member.mobile,
-                                    member.email,
-                                    member.membership_number
-                                        ? `Membership: ${member.membership_number}`
-                                        : null
-                                ].filter(Boolean).join(' · ')
-                            )
-                        );
+                            button.addEventListener('click', function () {
+                                selectMember(member);
+                            });
 
-                        button.addEventListener('click', function () {
-                            selectMember(member);
+                            memberSuggestions.appendChild(button);
                         });
-
-                        memberSuggestions.appendChild(button);
-                    });
+                    }
 
                     memberSuggestions.style.display = 'block';
                 } catch (error) {
@@ -955,107 +1149,47 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.addEventListener('click', function (event) {
             if (
-                !memberSuggestions.contains(event.target) &&
-                event.target !== memberSearch
+                !memberSuggestions.contains(event.target)
+                && event.target !== memberSearch
             ) {
                 hideMemberSuggestions();
             }
         });
 
-        // Restore selected member after validation failure.
-        const preselectedMember = @json($selectedMember ?? null);
-
-        if (preselectedMember) {
-            selectMember(preselectedMember);
+        if (initialMember) {
+            selectMember(initialMember);
         }
     }
 
-    // Final form validation
-
-    form.addEventListener('submit', function (event) {
-        const errors = [];
-        let hasPositiveQuantity = false;
-
-        selectedProducts.forEach(function (product) {
-            const quantity = product.quantity;
-
-            if (
-                product.stock_type === 'limited' &&
-                quantity > product.stock_quantity
-            ) {
-                errors.push(
-                    `${product.name}: quantity exceeds available stock.`
-                );
-            }
-
-            if (quantity > 0) {
-                hasPositiveQuantity = true;
-            }
-
-            if (product.track_serials && quantity > 0) {
-                const serials = product.serials
-                    .slice(0, quantity)
-                    .map(value => String(value ?? '').trim());
-
-                if (
-                    serials.length !== quantity ||
-                    serials.some(value => value === '')
-                ) {
-                    errors.push(
-                        `${product.name}: enter exactly ${quantity} serial number(s).`
-                    );
-                }
-
-                const nonEmptySerials = serials.filter(Boolean);
-
-                if (
-                    new Set(nonEmptySerials).size !== nonEmptySerials.length
-                ) {
-                    errors.push(
-                        `${product.name}: duplicate serial numbers are not allowed.`
-                    );
-                }
-            }
-        });
-
-        if (selectedProducts.size === 0) {
-            errors.push('Please select at least one product.');
-        }
-
-        if (!hasPositiveQuantity) {
-            errors.push(
-                'At least one product quantity must be greater than zero.'
-            );
-        }
-
-        if (errors.length) {
-            event.preventDefault();
-            alert([...new Set(errors)].join('\n'));
-        }
-    });
-
-    // Restore old selected products after validation failure
+    /*
+    |--------------------------------------------------------------------------
+    | Restore Old Items
+    |--------------------------------------------------------------------------
+    */
 
     async function restoreOldItems() {
-        const ids = Object.keys(oldItems || {});
+        if (!oldItems || typeof oldItems !== 'object') {
+            return;
+        }
 
-        if (!ids.length) {
+        const ids = Object.keys(oldItems);
+
+        if (ids.length === 0) {
             return;
         }
 
         try {
-            const url = new URL(
-                @json(route('orders.search')),
-                window.location.origin
-            );
-
-            url.searchParams.set('type', 'product');
+            const url = createSearchUrl('product');
 
             ids.forEach(function (id) {
                 url.searchParams.append('ids[]', id);
             });
 
-            const products = await fetchSuggestions(url);
+            const products = await fetchJson(url);
+
+            if (!Array.isArray(products)) {
+                return;
+            }
 
             ids.forEach(function (id) {
                 const data = products.find(
@@ -1075,34 +1209,237 @@ document.addEventListener('DOMContentLoaded', function () {
                     quantity = 0;
                 }
 
-                if (product.stock_type === 'limited') {
-                    quantity = Math.min(
-                        quantity,
-                        product.stock_quantity
-                    );
+                const legacySerials = Array.isArray(old.serials)
+                    ? old.serials.join(',')
+                    : '';
+
+                const selected = {
+                    ...product,
+
+                    // Always page for book/page products.
+                    sale_unit: product.has_pages ? 'page' : 'unit',
+
+                    quantity,
+
+                    serial_input: old.serial_input ?? legacySerials
+                };
+
+                const maximum = availableQuantity(selected);
+
+                if (Number.isFinite(maximum)) {
+                    selected.quantity = Math.min(quantity, maximum);
                 }
 
-                selectedProducts.set(String(product.id), {
-                    ...product,
-                    quantity,
-                    serials: Array.from(
-                        { length: quantity },
-                        (_, index) => old.serials?.[index] ?? ''
-                    )
-                });
+                selectedProducts.set(String(product.id), selected);
             });
 
             renderSelectedProducts();
         } catch (error) {
-            console.error(
-                'Unable to restore selected products.',
-                error
-            );
+            console.error('Unable to restore selected products.', error);
         }
     }
 
-    // Initial state
+    /*
+    |--------------------------------------------------------------------------
+    | Serial Parser
+    |--------------------------------------------------------------------------
+    */
+
+    function parseSerialInput(input) {
+        const raw = String(input || '').trim();
+
+        if (!raw) {
+            return {
+                valid: true,
+                serials: []
+            };
+        }
+
+        const serials = [];
+        const parts = raw.split(',');
+
+        for (const originalPart of parts) {
+            const part = originalPart.trim();
+
+            if (!part) {
+                return {
+                    valid: false,
+                    message: 'Empty serial value found.'
+                };
+            }
+
+            if (/^\d+$/.test(part)) {
+                serials.push(part);
+            } else {
+                const match = part.match(/^(\d+)-(\d+)$/);
+
+                if (!match) {
+                    return {
+                        valid: false,
+                        message: `Invalid serial format: ${part}`
+                    };
+                }
+
+                const start = Number(match[1]);
+                const end = Number(match[2]);
+
+                if (
+                    !Number.isSafeInteger(start)
+                    || !Number.isSafeInteger(end)
+                    || end < start
+                ) {
+                    return {
+                        valid: false,
+                        message: `Invalid serial range: ${part}`
+                    };
+                }
+
+                const count = end - start + 1;
+
+                if (count > 500 || serials.length + count > 500) {
+                    return {
+                        valid: false,
+                        message: 'Maximum 500 serial numbers are allowed.'
+                    };
+                }
+
+                for (let number = start; number <= end; number++) {
+                    serials.push(String(number));
+                }
+            }
+
+            if (serials.length > 500) {
+                return {
+                    valid: false,
+                    message: 'Maximum 500 serial numbers are allowed.'
+                };
+            }
+        }
+
+        if (new Set(serials).size !== serials.length) {
+            return {
+                valid: false,
+                message: 'Duplicate serial numbers are not allowed.'
+            };
+        }
+
+        return {
+            valid: true,
+            serials
+        };
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Submit Validation
+    |--------------------------------------------------------------------------
+    */
+
+    form.addEventListener('submit', function (event) {
+        const messages = [];
+
+        let hasPositiveQuantity = false;
+
+        selectedProducts.forEach(function (product) {
+            if (product.quantity > 0) {
+                hasPositiveQuantity = true;
+            }
+
+            if (
+                !Number.isInteger(product.quantity)
+                || product.quantity < 0
+                || product.quantity > 100000
+            ) {
+                messages.push(`${product.name}: invalid quantity.`);
+            }
+
+            if (
+                product.has_pages
+                && product.pages_per_book < 1
+            ) {
+                messages.push(
+                    `${product.name}: pages per book is not configured.`
+                );
+            }
+
+            if (
+                product.has_pages
+                && product.sale_unit !== 'page'
+            ) {
+                messages.push(
+                    `${product.name}: invalid sale unit.`
+                );
+            }
+
+            if (
+                !product.has_pages
+                && product.sale_unit !== 'unit'
+            ) {
+                messages.push(
+                    `${product.name}: invalid sale unit.`
+                );
+            }
+
+            if (
+                product.stock_type === 'limited'
+                && requiredStock(product) > product.stock_quantity
+            ) {
+                messages.push(`${product.name}: insufficient stock.`);
+            }
+
+            if (product.track_serials && product.quantity > 0) {
+                const parsed = parseSerialInput(product.serial_input);
+
+                if (!parsed.valid) {
+                    messages.push(`${product.name}: ${parsed.message}`);
+                } else if (parsed.serials.length !== product.quantity) {
+                    messages.push(
+                        `${product.name}: quantity is ${product.quantity}, `
+                        + `but ${parsed.serials.length} serial number(s) were entered.`
+                    );
+                }
+            }
+
+            if (
+                !product.track_serials
+                && String(product.serial_input || '').trim() !== ''
+            ) {
+                messages.push(
+                    `${product.name}: serial numbers are not required.`
+                );
+            }
+        });
+
+        if (selectedProducts.size === 0) {
+            messages.push('Please select at least one product.');
+        }
+
+        if (!hasPositiveQuantity) {
+            messages.push(
+                'At least one product quantity must be greater than zero.'
+            );
+        }
+
+        if (messages.length > 0) {
+            event.preventDefault();
+            alert([...new Set(messages)].join('\n'));
+            return;
+        }
+
+        submitOrder.disabled = true;
+
+        submitOrder.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Initialize
+    |--------------------------------------------------------------------------
+    */
+
     renderSelectedProducts();
+
     restoreOldItems();
 });
 </script>

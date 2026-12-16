@@ -1,14 +1,38 @@
+
 @extends('layouts.app')
 
+@section('title', 'Create Product')
+
 @section('content')
-<div class="container py-4">
-    <div class="card">
-        <div class="card-header">Create Product</div>
-        <div class="card-body">
-            <form method="POST" action="{{ route('products.store') }}">
-                @include('products.partials.__form')
-            </form>
+    <div class="app-content-header">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h1 class="mb-0 fs-4">Create Product</h1>
+
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('dashboard') }}">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('products.index') }}">Products</a>
+                    </li>
+                    <li class="breadcrumb-item active">Create</li>
+                </ol>
+            </div>
         </div>
     </div>
-</div>
+
+    <div class="app-content">
+        <div class="container-fluid">
+            @include('components.global-feedback')
+
+            <div class="row justify-content-center">
+                <div class="col-12 col-xl-9 col-xxl-8">
+                    <form method="POST" action="{{ route('products.store') }}">
+                        @include('products.partials.__form')
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection

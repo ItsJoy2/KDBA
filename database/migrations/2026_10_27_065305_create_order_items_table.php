@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,26 +10,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('order_items', function (Blueprint $table) {
+
             $table->id();
-
-            $table->foreignId('order_id')
-                ->constrained('orders')
-                ->cascadeOnDelete();
-
-            $table->foreignId('product_id')
-                ->nullable()
-                ->constrained('products')
-                ->nullOnDelete();
-
+            $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
+            $table->foreignId('product_id')->nullable()->constrained('products')->nullOnDelete();
             $table->unsignedInteger('quantity');
-
-            // Price per unit at the time of purchase.
+            $table->enum('sale_unit', ['unit', 'book', 'page'])->default('unit');
+            $table->unsignedInteger('pages_per_book')->nullable();
             $table->decimal('price', 12, 2);
             $table->decimal('buy_price', 12, 2)->nullable();
-
             $table->timestamps();
-
             $table->index('product_id');
+            $table->index('sale_unit');
         });
     }
 

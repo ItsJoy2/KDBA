@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,9 +28,11 @@ class Order extends Model
 
     protected static function booted(): void
     {
-        static::creating(function (Order $order) {
+        static::creating(function (Order $order): void {
             if (blank($order->order_number)) {
-                $order->order_number = 'ORD-' . strtoupper(Str::random(12));
+                $order->order_number = 'ORD-' . strtoupper(
+                    Str::random(12)
+                );
             }
         });
     }
@@ -44,6 +47,11 @@ class Order extends Model
         return $this->belongsTo(User::class, 'purchased_by');
     }
 
+    public function purchasedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'purchased_by');
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
@@ -54,18 +62,15 @@ class Order extends Model
         return $this->hasMany(OrderSerial::class);
     }
 
-    public function scopeStatus($query, string $status)
-    {
-        return $query->where('order_status', $status);
-    }
-    
-    public function transactions()
+    public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
-    public function purchasedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'purchased_by');
+
+    public function scopeStatus(
+        Builder $query,
+        string $status
+    ): Builder {
+        return $query->where('order_status', $status);
     }
-    
 }

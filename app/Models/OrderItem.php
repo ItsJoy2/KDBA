@@ -11,6 +11,8 @@ class OrderItem extends Model
         'order_id',
         'product_id',
         'quantity',
+        'sale_unit',
+        'pages_per_book',
         'price',
         'buy_price',
     ];
@@ -19,6 +21,7 @@ class OrderItem extends Model
     {
         return [
             'quantity' => 'integer',
+            'pages_per_book' => 'integer',
             'price' => 'decimal:2',
             'buy_price' => 'decimal:2',
         ];
@@ -32,5 +35,16 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /**
+     * Calculate the line total using the saved price snapshot.
+     */
+    public function getSubtotalAttribute(): float
+    {
+        return round(
+            (float) $this->price * $this->quantity,
+            2
+        );
     }
 }
