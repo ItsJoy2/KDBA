@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -1342,9 +1343,15 @@ class UserController extends Controller
         ]);
     }
 
+
     private function getExportMembersQuery(array $filters): Builder
     {
-        // Pending Invoice Summary
+        $assistantStatuses = [
+            'apprentice',
+            'lawyer_assistant',
+        ];
+
+        // Pending invoice summary.
         $pendingInvoices = DB::table('invoices as i')
             ->select('i.user_id')
             ->selectRaw('COUNT(*) as pending_invoice_count')
@@ -1358,8 +1365,13 @@ class UserController extends Controller
             })
             ->groupBy('i.user_id');
 
-        // Main Query
         $query = User::query()
+            ->leftJoin(
+                'users as senior_members',
+                'users.lawyer_id',
+                '=',
+                'senior_members.id'
+            )
             ->leftJoinSub(
                 $pendingInvoices,
                 'pending_invoice_summary',
@@ -1380,9 +1392,11 @@ class UserController extends Controller
                 'users.email',
                 'users.mobile',
                 'users.membership_number',
+                'users.bar_join_date',
                 'users.member_status',
                 'users.member_type',
                 'users.approval_status',
+                'senior_members.full_name as senior_member_name',
             ])
             ->selectRaw(
                 'COALESCE(pending_invoice_summary.pending_invoice_count, 0)
@@ -1393,7 +1407,7 @@ class UserController extends Controller
                 as pending_invoice_amount'
             );
 
-        // Search Filter
+        // Search filter.
         if (!empty($filters['search'])) {
             $search = trim($filters['search']);
 
@@ -1402,11 +1416,12 @@ class UserController extends Controller
                     ->orWhere('users.email', 'like', "%{$search}%")
                     ->orWhere('users.mobile', 'like', "%{$search}%")
                     ->orWhere('users.membership_number', 'like', "%{$search}%")
-                    ->orWhere('users.blood_group', 'like', "%{$search}%");
+                    ->orWhere('users.blood_group', 'like', "%{$search}%")
+                    ->orWhere('senior_members.full_name', 'like', "%{$search}%");
             });
         }
 
-        // Approval Status Filter
+        // Approval status filter.
         if (!empty($filters['approval_status'])) {
             $query->where(
                 'users.approval_status',
@@ -1414,7 +1429,7 @@ class UserController extends Controller
             );
         }
 
-        // Member Status Filter
+        // Member status filter.
         $status = $filters['member_status'] ?? '__all__';
 
         if ($status === '__general__') {
@@ -1423,7 +1438,7 @@ class UserController extends Controller
             $query->where('users.member_status', $status);
         }
 
-        // Member Type Filter
+        // Member type filter.
         if (!empty($filters['member_type'])) {
             $query->where(
                 'users.member_type',
@@ -1431,10 +1446,17 @@ class UserController extends Controller
             );
         }
 
-        return $query->orderBy('users.full_name');
+        // Oldest joining date first.
+        // Null joining dates will appear at the end.
+        return $query
+            ->orderByRaw('users.bar_join_date IS NULL ASC')
+            ->orderBy('users.bar_join_date', 'asc')
+            ->orderByRaw('users.membership_number IS NULL ASC')
+            ->orderBy('users.membership_number', 'asc')
+            ->orderBy('users.full_name', 'asc');
     }
 
-    public function exportCsv(Request $request): StreamedResponse
+   public function exportCsv(Request $request): StreamedResponse
     {
         $this->authorizeUserExport($request);
 
@@ -1442,68 +1464,139 @@ class UserController extends Controller
 
         $members = $this->getExportMembersQuery($filters)->get();
 
-        $fileName = 'members-' . now()->format('Y-m-d-His') . '.csv';
+        $assistantStatuses = [
+            'apprentice',
+            'lawyer_assistant',
+        ];
 
-        return response()->streamDownload(function () use ($members) {
+        $hasSeniorMember = $members->contains(
+            fn ($member) => in_array(
+                $member->member_status,
+                $assistantStatuses,
+                true
+            )
+        );
 
-            $handle = fopen('php://output', 'w');
+        $hasNonAssistantMembers = $members->contains(
+            fn ($member) => !in_array(
+                $member->member_status,
+                $assistantStatuses,
+                true
+            )
+        );
 
-            // UTF-8 BOM for Excel
-            fwrite($handle, "\xEF\xBB\xBF");
+        $directoryTitle = match ($filters['member_type'] ?? null) {
+            'mother_member' => 'Main Member Directory',
+            'sub_member' => 'Sub Member Directory',
+            default => 'Member Directory',
+        };
 
-            fputcsv($handle, [
-                'SL',
-                'Member Name',
-                'Email',
-                'Phone',
-                'Membership Number',
-                'Approval Status',
-                'Member Status',
-                'Member Type',
-                'Pending Invoice',
-                'Pending Amount (BDT)',
-            ]);
+        $fileName = Str::slug($directoryTitle)
+            . '-'
+            . now()->format('Y-m-d-His')
+            . '.csv';
 
-            foreach ($members as $index => $member) {
+        return response()->streamDownload(
+            function () use (
+                $members,
+                $assistantStatuses,
+                $hasSeniorMember,
+                $hasNonAssistantMembers
+            ) {
+                $handle = fopen('php://output', 'w');
 
-                fputcsv($handle, [
-                    $index + 1,
-                    $member->full_name,
-                    $member->email,
-                    $member->mobile,
-                    $member->membership_number,
+                // UTF-8 BOM for Microsoft Excel.
+                fwrite($handle, "\xEF\xBB\xBF");
 
-                    $member->approval_status
-                        ? ucfirst($member->approval_status)
-                        : 'N/A',
+                $headers = [
+                    'SL',
+                    'Member Name',
+                    'Email',
+                    'Phone',
+                    'Membership Number',
+                    'Bar Joining Date',
+                    'Approval Status',
+                    'Member Status',
+                ];
 
-                    $member->member_status
-                        ? ucwords(str_replace('_', ' ', $member->member_status))
-                        : 'General Portal User',
+                if ($hasSeniorMember) {
+                    $headers[] = 'Senior Member';
+                }
 
-                    $member->member_type
-                        ? ucwords(str_replace('_', ' ', $member->member_type))
-                        : 'N/A',
+                if ($hasNonAssistantMembers) {
+                    $headers[] = 'Member Type';
+                    $headers[] = 'Pending Invoice';
+                    $headers[] = 'Pending Amount (BDT)';
+                }
 
-                    (int) $member->pending_invoice_count > 0
-                        ? 'Yes'
-                        : 'No',
+                fputcsv($handle, $headers);
 
-                    number_format(
-                        (float) $member->pending_invoice_amount,
-                        2,
-                        '.',
-                        ''
-                    ),
-                ]);
-            }
+                foreach ($members as $index => $member) {
+                    $isAssistant = in_array(
+                        $member->member_status,
+                        $assistantStatuses,
+                        true
+                    );
 
-            fclose($handle);
+                    $row = [
+                        $index + 1,
+                        $member->full_name,
+                        $member->email,
+                        $member->mobile,
+                        $member->membership_number,
+                        $member->bar_join_date
+                            ? \Carbon\Carbon::parse($member->bar_join_date)
+                                ->format('d-m-Y')
+                            : 'N/A',
+                        $member->approval_status
+                            ? ucfirst($member->approval_status)
+                            : 'N/A',
+                        $member->member_status
+                            ? ucwords(str_replace('_', ' ', $member->member_status))
+                            : 'General Portal User',
+                    ];
 
-        }, $fileName, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Cache-Control' => 'no-store, no-cache, must-revalidate',
-        ]);
+                    if ($hasSeniorMember) {
+                        $row[] = $isAssistant
+                            ? ($member->senior_member_name ?: 'N/A')
+                            : '—';
+                    }
+
+                    if ($hasNonAssistantMembers) {
+                        if ($isAssistant) {
+                            // Keep CSV column alignment.
+                            $row[] = '';
+                            $row[] = '';
+                            $row[] = '';
+                        } else {
+                            $row[] = $member->member_type
+                                ? ucwords(str_replace('_', ' ', $member->member_type))
+                                : 'N/A';
+
+                            $row[] = (int) $member->pending_invoice_count > 0
+                                ? 'Yes'
+                                : 'No';
+
+                            $row[] = number_format(
+                                (float) $member->pending_invoice_amount,
+                                2,
+                                '.',
+                                ''
+                            );
+                        }
+                    }
+
+                    fputcsv($handle, $row);
+                }
+
+                fclose($handle);
+            },
+            $fileName,
+            [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            ]
+        );
     }
 
     public function exportPdf(Request $request)
@@ -1514,9 +1607,40 @@ class UserController extends Controller
 
         $members = $this->getExportMembersQuery($filters)->get();
 
+        $assistantStatuses = [
+            'apprentice',
+            'lawyer_assistant',
+        ];
+
+        $hasSeniorMember = $members->contains(
+            fn ($member) => in_array(
+                $member->member_status,
+                $assistantStatuses,
+                true
+            )
+        );
+
+        $hasNonAssistantMembers = $members->contains(
+            fn ($member) => !in_array(
+                $member->member_status,
+                $assistantStatuses,
+                true
+            )
+        );
+
+        $directoryTitle = match ($filters['member_type'] ?? null) {
+            'mother_member' => 'Main Member Directory',
+            'sub_member' => 'Sub Member Directory',
+            default => 'Member Directory',
+        };
+
         $html = view('admin.users.members-pdf', [
             'members' => $members,
             'filters' => $filters,
+            'directoryTitle' => $directoryTitle,
+            'hasSeniorMember' => $hasSeniorMember,
+            'hasNonAssistantMembers' => $hasNonAssistantMembers,
+            'assistantStatuses' => $assistantStatuses,
         ])->render();
 
         $mpdf = new Mpdf([
@@ -1529,12 +1653,29 @@ class UserController extends Controller
             'tempDir' => storage_path('app/mpdf'),
         ]);
 
-        $mpdf->SetTitle('Member Directory Export');
+        $mpdf->SetTitle($directoryTitle);
         $mpdf->SetAuthor('Khagrachari District Bar Association');
+
+        // Logo watermark on every PDF page
+        $logoPath = public_path('assets/images/icons/KDBA.png');
+
+        if (file_exists($logoPath)) {
+            $mpdf->SetWatermarkImage(
+                $logoPath,
+                0.08,       // Opacity: 8%
+                [130, 130], // Width and height in mm
+                'P'         // Behind page content
+            );
+
+            $mpdf->showWatermarkImage = true;
+        }
 
         $mpdf->WriteHTML($html);
 
-        $fileName = 'members-' . now()->format('Y-m-d-His') . '.pdf';
+        $fileName = Str::slug($directoryTitle)
+            . '-'
+            . now()->format('Y-m-d-His')
+            . '.pdf';
 
         return response($mpdf->Output($fileName, 'S'), 200, [
             'Content-Type' => 'application/pdf',

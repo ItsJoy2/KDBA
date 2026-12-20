@@ -279,10 +279,6 @@
                                                             <div class="fw-medium">
                                                                 {{ $member->full_name }}
                                                             </div>
-
-                                                            <small class="text-body-secondary">
-                                                                #{{ $member->id }}
-                                                            </small>
                                                         </div>
 
                                                     </div>
