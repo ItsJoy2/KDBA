@@ -445,11 +445,13 @@
                 {{-- ==================== HERO SLIDES ==================== --}}
 
                 @if(auth()->user()->hasPermission('cms.home.manage'))
-                    <a href="{{ route('admin.cms.home.hero-slides.index') }}"
-                    class="nav-link {{ request()->routeIs('admin.cms.home.hero-slides.*') ? 'active' : '' }}">
-                        <i class="bi bi-images"></i>
-                        <span>Hero Slides</span>
-                    </a>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.home.hero-slides.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.cms.home.hero-slides.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-images"></i>
+                            <p>Hero Slides</p>
+                        </a>
+                    </li>
                 @endif
 
 

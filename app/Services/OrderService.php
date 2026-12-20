@@ -288,7 +288,7 @@ class OrderService
              * Create order.
              */
             $order = Order::query()->create([
-                'order_number' => 'ORD-' . Str::upper((string) Str::ulid()),
+                'order_number' => 'ORD-' . strtoupper(Str::random(10)),
                 'user_id' => $target->id,
                 'purchased_by' => $actor->id,
                 'total_amount' => $totalCents / 100,
