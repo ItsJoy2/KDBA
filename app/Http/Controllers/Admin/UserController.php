@@ -211,7 +211,7 @@ class UserController extends Controller
                 'id',
                 'full_name',
                 'membership_number',
-                'doe',
+                'bar_join_date',
             ]);
 
         return view('admin.users.create', compact(
@@ -248,6 +248,9 @@ class UserController extends Controller
 
             $data['lawyer_id'] = $actor->id;
         }
+
+        // Enforce the senior-lawyer requirement on the server.
+        $this->validateApprenticeSeniorLawyer($data);
 
         // Capture role selection before removing request-only fields.
         $canAssignRoles = $this->canAssignRoles();
@@ -479,7 +482,7 @@ class UserController extends Controller
                 'id',
                 'full_name',
                 'membership_number',
-                'doe',
+                'bar_join_date',
             ]);
 
         return view('admin.users.edit', compact(
@@ -492,7 +495,11 @@ class UserController extends Controller
         ));
     }
 
-    public function update( UpdateUserRequest $request, User $user, PermissionService $permissionService ): RedirectResponse {
+    public function update(
+        UpdateUserRequest $request,
+        User $user,
+        PermissionService $permissionService
+    ): RedirectResponse {
         $actor = $request->user();
 
         abort_unless(
@@ -518,6 +525,9 @@ class UserController extends Controller
 
             $data['lawyer_id'] = $actor->id;
         }
+
+        // Enforce the senior-lawyer requirement on the server.
+        $this->validateApprenticeSeniorLawyer($data);
 
         // Preserve the existing password when the password field is blank.
         if (blank($data['password'] ?? null)) {
@@ -1684,4 +1694,38 @@ class UserController extends Controller
         ]);
     }
 
+
+    private function validateApprenticeSeniorLawyer(array $data): void
+    {
+        if (
+            ($data['member_status'] ?? null)
+            !== User::MEMBER_STATUS_APPRENTICE
+        ) {
+            return;
+        }
+
+        $lawyerId = $data['lawyer_id'] ?? null;
+
+        // Exactly 10 years is not sufficient.
+        $cutoffDate = now()
+            ->subYearsNoOverflow(10)
+            ->toDateString();
+
+        $eligible = User::query()
+            ->whereKey($lawyerId)
+            ->where(
+                'member_status',
+                User::MEMBER_STATUS_MEMBER
+            )
+            ->whereIn('member_type', User::MEMBER_TYPES)
+            ->whereNotNull('bar_join_date')
+            ->whereDate('bar_join_date', '<', $cutoffDate)
+            ->exists();
+
+        if (! $eligible) {
+            throw ValidationException::withMessages([
+                'lawyer_id' => 'An apprentice must be assigned to a senior lawyer who has more than 10 years of Bar membership.',
+            ]);
+        }
+    }
 }
