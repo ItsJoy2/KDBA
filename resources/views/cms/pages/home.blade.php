@@ -429,19 +429,101 @@
     </section>
 
 
+
     <!-- ===== LATEST ARTICLES ===== -->
     <section id="articles" class="alt">
         <div class="container">
             <h2 class="sec-title">Latest articles</h2>
             <div class="rule"></div>
 
-            <div class="row g-4" id="articleList"></div>
+            <div class="row g-4" id="articleList">
+
+                @forelse($articles as $article)
+                    <div class="col-md-6 col-lg-4">
+                        <article class="article-card h-100">
+
+                            {{-- Featured Image --}}
+                            <a href="{{ route('articles.show', $article->slug) }}"
+                            class="article-card-image">
+
+                                @if($article->featured_image)
+                                    <img
+                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($article->featured_image) }}"
+                                        alt="{{ $article->title }}"
+                                        loading="lazy"
+                                    >
+                                @else
+                                    <div class="article-image-placeholder">
+                                        <i class="bi bi-journal-text"></i>
+                                    </div>
+                                @endif
+
+                            </a>
+
+                            {{-- Article Details --}}
+                            <div class="article-card-body">
+
+                                {{-- Published Date & Author --}}
+                                <div class="article-meta">
+                                    @if($article->published_at)
+                                        <span>
+                                            {{ $article->published_at->format('d F Y') }}
+                                        </span>
+                                    @endif
+
+                                    @if($article->author)
+                                        <span>·</span>
+                                        <span>
+                                            {{ $article->author->full_name }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                {{-- Title --}}
+                                <h3 class="article-card-title">
+                                    <a href="{{ route('articles.show', $article->slug) }}">
+                                        {{ $article->title }}
+                                    </a>
+                                </h3>
+
+                                {{-- Excerpt --}}
+                                @if($article->excerpt)
+                                    <p class="article-card-excerpt">
+                                        {{ $article->excerpt }}
+                                    </p>
+                                @endif
+
+                                {{-- Read More --}}
+                                <a href="{{ route('articles.show', $article->slug) }}"
+                                class="article-read-more">
+                                    Read More
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="empty">
+                            <i class="bi bi-journal-text"></i>
+                            <p class="mb-0 mt-2">No articles published yet.</p>
+                        </div>
+                    </div>
+                @endforelse
+
+            </div>
 
             <div class="text-center mt-4">
-                <a href="{{ route('articles') }}" class="btn btn-outline-gold">All articles <i class="bi bi-arrow-right ms-1"></i></a>
+                <a href="{{ route('articles') }}" class="btn btn-outline-gold">
+                    All articles
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
             </div>
         </div>
     </section>
+
+
 
 
     <!-- ===== FOUNDERS ===== -->

@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cms\CmsAboutContent;
+use App\Models\Cms\CmsArticle;
 use App\Models\Cms\CmsEvent;
-use App\Models\Cms\CmsHeroSlide;
-use App\Models\Cms\CmsNotice;
-use App\Models\Cms\CommitteeTerm;
 use App\Models\Cms\CmsGalleryCategory;
 use App\Models\Cms\CmsGalleryItem;
+use App\Models\Cms\CmsHeroSlide;
 use App\Models\Cms\CmsLeadershipMessage;
+use App\Models\Cms\CmsNotice;
+use App\Models\Cms\CommitteeTerm;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 
@@ -73,9 +74,27 @@ class HomeController extends Controller
                 $query->whereNull('ends_at')
                     ->orWhere('ends_at', '>=', now());
             })
-            ->orderBy('starts_at')
+            ->orderByDesc('starts_at')
             ->limit(3)
             ->get();
+
+            
+            $articles = CmsArticle::query()
+                ->with('author:id,full_name')
+                ->published()
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->limit(3)
+                ->get([
+                    'id',
+                    'author_id',
+                    'title',
+                    'slug',
+                    'excerpt',
+                    'featured_image',
+                    'published_at',
+                    'view_count',
+                ]);
 
         /*
         |--------------------------------------------------------------------------
@@ -231,6 +250,7 @@ class HomeController extends Controller
             'aboutContents',
             'notices',
             'events',
+            'articles',
             'currentCommittee',
             'leadershipMessages',
             'galleryCategories',

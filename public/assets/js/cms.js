@@ -927,14 +927,14 @@ const pages = {
     home() {
 
         /* Latest Articles */
-        const articleList = $('articleList');
+        // const articleList = $('articleList');
 
-        if (articleList && Array.isArray(articles)) {
-            articleList.innerHTML = articles
-                .slice(0, 3)
-                .map(articleCard)
-                .join('');
-        }
+        // if (articleList && Array.isArray(articles)) {
+        //     articleList.innerHTML = articles
+        //         .slice(0, 3)
+        //         .map(articleCard)
+        //         .join('');
+        // }
 
         initContentSlider('sCommittee');
         initSlider('sFounders', founders);
