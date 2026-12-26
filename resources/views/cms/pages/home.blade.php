@@ -100,7 +100,7 @@
 
                     <p>{{ $history->content ?? '' }}</p>
 
-                    <a href="#leadership-messages" class="btn btn-gold mt-2">
+                    <a href="{{ route('about') }}" class="btn btn-gold mt-2">
                         Read more <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                 </div>
