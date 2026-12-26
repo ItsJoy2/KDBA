@@ -12,8 +12,8 @@ class CmsAboutContentSeeder extends Seeder
         $contents = [
             [
                 'section_key' => 'page-header',
-                'title' => 'About the Association',
-                'subtitle' => 'Guardians of Justice, Integrity, and the Rule of Law in Khagrachari',
+                'title' => 'আমাদের সম্পর্কে',
+                'subtitle' => 'ন্যায়বিচার, সততা ও আইনের শাসন প্রতিষ্ঠায় খাগড়াছড়ি জেলা আইনজীবী সমিতি',
                 'short_description' => null,
                 'content' => null,
                 'mission' => null,
@@ -24,10 +24,10 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'history',
-                'title' => 'Our history and establishment',
+                'title' => 'আমাদের ইতিহাস ও প্রতিষ্ঠা',
                 'subtitle' => null,
-                'short_description' => 'The Khagrachari District Bar Association began as a small gathering of advocates who believed that justice in the hills should be as accessible as it is anywhere in the country.',
-                'content' => "Over the decades it has grown into the professional home of the district’s legal community, defending the independence of the Bar, protecting the dignity of its members and serving citizens of every community, language and background.\n\nToday the Association supports advocates through training and mentoring, runs legal aid for people who cannot afford counsel, and works with the courts, administration and civil society to keep the rule of law strong in the hill district.",
+                'short_description' => 'পাহাড়ি জনপদে ন্যায়বিচারকে দেশের অন্যান্য অঞ্চলের মতো সহজলভ্য করার প্রত্যয় নিয়ে একদল আইনজীবীর সম্মিলিত উদ্যোগে খাগড়াছড়ি জেলা আইনজীবী সমিতির যাত্রা শুরু হয়।',
+                'content' => "দীর্ঘ পথপরিক্রমায় এই সমিতি জেলার আইনজীবী সমাজের একটি গুরুত্বপূর্ণ পেশাগত প্রতিষ্ঠানে পরিণত হয়েছে। আইনজীবীদের স্বাধীনতা ও পেশাগত মর্যাদা রক্ষা, সদস্যদের অধিকার সংরক্ষণ এবং জাতি, ভাষা ও সম্প্রদায় নির্বিশেষে সকল নাগরিকের ন্যায়বিচার নিশ্চিত করতে সমিতি নিরলসভাবে কাজ করে যাচ্ছে।\n\nবর্তমানে সমিতি প্রশিক্ষণ ও অভিজ্ঞ আইনজীবীদের দিকনির্দেশনার মাধ্যমে সদস্যদের পেশাগত দক্ষতা বৃদ্ধিতে সহায়তা করছে। অসচ্ছল ও সুবিধাবঞ্চিত মানুষের জন্য বিনামূল্যে আইনি সহায়তা প্রদান এবং বিচার বিভাগ, প্রশাসন ও নাগরিক সমাজের সঙ্গে সমন্বয়ের মাধ্যমে পার্বত্য জেলায় আইনের শাসন প্রতিষ্ঠায় ভূমিকা রাখছে।",
                 'mission' => null,
                 'vision' => null,
                 'excerpt_length' => 250,
@@ -36,9 +36,9 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'core-value-integrity',
-                'title' => 'Integrity',
+                'title' => 'সততা ও নৈতিকতা',
                 'subtitle' => null,
-                'short_description' => 'Honest, ethical advocacy in every case.',
+                'short_description' => 'প্রতিটি মামলায় সততা, নিষ্ঠা ও পেশাগত নৈতিকতা বজায় রেখে আইন পেশা পরিচালনা।',
                 'content' => 'bi bi-shield-check',
                 'mission' => null,
                 'vision' => null,
@@ -48,9 +48,9 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'core-value-independence',
-                'title' => 'Independence',
+                'title' => 'পেশাগত স্বাধীনতা',
                 'subtitle' => null,
-                'short_description' => 'A free Bar that serves clients without fear or favour.',
+                'short_description' => 'ভয়ভীতি ও পক্ষপাতমুক্ত থেকে মক্কেলের স্বার্থ রক্ষায় স্বাধীন ও নিরপেক্ষ আইন পেশা নিশ্চিত করা।',
                 'content' => 'bi bi-award',
                 'mission' => null,
                 'vision' => null,
@@ -60,9 +60,9 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'core-value-inclusion',
-                'title' => 'Inclusion',
+                'title' => 'অন্তর্ভুক্তি ও সমতা',
                 'subtitle' => null,
-                'short_description' => 'Equal access to justice for every community in the hills.',
+                'short_description' => 'পাহাড়ি জনপদের প্রতিটি সম্প্রদায়ের মানুষের জন্য সমান ন্যায়বিচার ও আইনি সেবা নিশ্চিত করা।',
                 'content' => 'bi bi-people',
                 'mission' => null,
                 'vision' => null,
@@ -72,21 +72,21 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'mission-vision',
-                'title' => 'Our Mission & Vision',
+                'title' => 'আমাদের লক্ষ্য ও উদ্দেশ্য',
                 'subtitle' => null,
                 'short_description' => null,
                 'content' => null,
-                'mission' => "Promote ethical, skilled and independent advocacy.\nProvide legal aid to underprivileged citizens.\nSupport the professional growth of every member, especially juniors.",
-                'vision' => "A modern, transparent and respected Bar Association.\nJustice that reaches every village of the hill district.\nA legal community that leads in service, learning and the rule of law.",
+                'mission' => "নৈতিকতা, দক্ষতা ও পেশাগত স্বাধীনতা বজায় রেখে আইন পেশার উৎকর্ষ সাধন।\nঅসহায়, দরিদ্র ও সুবিধাবঞ্চিত নাগরিকদের বিনামূল্যে আইনি সহায়তা প্রদান।\nবিশেষ করে নবীন আইনজীবীসহ সমিতির সকল সদস্যের পেশাগত জ্ঞান ও দক্ষতা বৃদ্ধিতে সহায়তা করা।",
+                'vision' => "একটি আধুনিক, স্বচ্ছ, জবাবদিহিমূলক ও মর্যাদাপূর্ণ আইনজীবী সমিতি প্রতিষ্ঠা।\nপার্বত্য জেলার প্রত্যন্ত অঞ্চলের প্রতিটি মানুষের কাছে ন্যায়বিচার পৌঁছে দেওয়া।\nসেবা, জ্ঞানচর্চা ও আইনের শাসন প্রতিষ্ঠায় অগ্রণী ভূমিকা পালনকারী একটি আদর্শ আইনজীবী সমাজ গড়ে তোলা।",
                 'excerpt_length' => 250,
                 'is_active' => true,
             ],
 
             [
                 'section_key' => 'statistic-year-established',
-                'title' => 'Year established',
+                'title' => 'প্রতিষ্ঠার সাল',
                 'subtitle' => null,
-                'short_description' => '1984',
+                'short_description' => '১৯৮৪',
                 'content' => null,
                 'mission' => null,
                 'vision' => null,
@@ -96,9 +96,9 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'statistic-active-members',
-                'title' => 'Active member advocates',
+                'title' => 'সক্রিয় আইনজীবী সদস্য',
                 'subtitle' => null,
-                'short_description' => '250+',
+                'short_description' => '২৫০+',
                 'content' => null,
                 'mission' => null,
                 'vision' => null,
@@ -108,9 +108,9 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'statistic-legal-aid-clinics',
-                'title' => 'Legal aid clinics held',
+                'title' => 'আইনি সহায়তা কার্যক্রম',
                 'subtitle' => null,
-                'short_description' => '12',
+                'short_description' => '১২',
                 'content' => null,
                 'mission' => null,
                 'vision' => null,
@@ -120,9 +120,9 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'statistic-legal-aid-cases',
-                'title' => 'Free legal aid cases',
+                'title' => 'বিনামূল্যে আইনি সহায়তা প্রাপ্ত মামলা',
                 'subtitle' => null,
-                'short_description' => '1,200+',
+                'short_description' => '১,২০০+',
                 'content' => null,
                 'mission' => null,
                 'vision' => null,
@@ -132,7 +132,7 @@ class CmsAboutContentSeeder extends Seeder
 
             [
                 'section_key' => 'committee-heading',
-                'title' => 'Present Executive Committee',
+                'title' => 'বর্তমান কার্যনির্বাহী কমিটি',
                 'subtitle' => null,
                 'short_description' => null,
                 'content' => null,
