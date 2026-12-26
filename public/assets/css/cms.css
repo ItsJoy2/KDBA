@@ -1650,3 +1650,116 @@ footer li{margin-bottom:.5rem}
         border-radius: 7px !important;
     }
 }
+
+
+/* =========================================================
+   MOBILE HERO MEDIA - SHOW BELOW CONTENT
+   Desktop layout remains unchanged.
+========================================================= */
+
+@media (max-width: 991px) {
+
+    /* Hero slide layout */
+    .hero .carousel-item {
+        flex-direction: column;
+        align-items: stretch;
+        height: auto !important;
+        min-height: auto !important;
+        padding: 0 0 55px;
+        background-image: none !important;
+    }
+
+    /* Keep only active and transitioning slides visible */
+    .hero .carousel-item.active,
+    .hero .carousel-item-next,
+    .hero .carousel-item-prev {
+        display: flex;
+    }
+
+    /* Caption comes first */
+    .hero .caption {
+        position: relative;
+        inset: auto;
+        display: block;
+        order: 1;
+        width: 100%;
+        padding: 55px 0 25px;
+        z-index: 2;
+    }
+
+    .hero .caption .container {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Media comes below caption */
+    .hero-emblem {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        transform: none;
+
+        order: 2;
+
+        width: min(70vw, 320px);
+        max-width: 100%;
+        aspect-ratio: 1 / 1;
+
+        margin: 0 auto;
+        opacity: 1;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .hero-emblem video,
+    .hero-emblem img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        opacity: 1;
+    }
+
+    /* Mobile title */
+    .hero .caption h1 {
+        font-size: clamp(1.7rem, 6vw, 2.2rem);
+        line-height: 1.25;
+        margin-bottom: 12px;
+    }
+
+    /* Mobile description */
+    .hero .caption p {
+        font-size: 0.95rem;
+        line-height: 1.65;
+        margin: 0 0 20px;
+    }
+
+    /* Buttons */
+    .hero .caption .btn {
+        margin-bottom: 8px;
+    }
+
+    /* Indicators */
+    .hero .carousel-indicators {
+        margin-bottom: 12px;
+        z-index: 5;
+    }
+}
+
+/* Smaller mobile screens */
+@media (max-width: 575px) {
+
+    .hero .caption {
+        padding-top: 40px;
+        padding-bottom: 20px;
+    }
+
+    .hero-emblem {
+        width: min(75vw, 280px);
+    }
+
+    .hero .caption h1 {
+        font-size: 1.65rem;
+    }
+}
