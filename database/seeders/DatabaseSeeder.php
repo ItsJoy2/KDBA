@@ -21,10 +21,10 @@ class DatabaseSeeder extends Seeder
             CmsPermissionSeeder::class,
             CmsInitialDataSeeder::class,
             CmsAboutContentSeeder::class,
-            Committee2026_2027Seeder::class,
             ProductSeeder::class,
             CmsNoticeSeeder::class,
             CmsEventSeeder::class,
+            CmsArticlesSeeder::class,
         ]);
     }
 }

@@ -151,16 +151,23 @@
 
                 {{-- President --}}
                 @if ($president = $leadershipMessages->get('president'))
+                    @php
+                        $presidentPhoto = $president->photo_url
+                            ?: asset('assets/images/member/default-avatar.jpg');
+                    @endphp
+
                     <div class="col-lg-6">
                         <article class="msg">
 
                             <div class="head">
                                 <img
-                                    src="{{ $president->photo
-                                        ? asset('storage/' . $president->photo)
-                                        : asset('assets/images/member/default-avatar.jpg') }}"
+                                    src="{{ $presidentPhoto }}"
                                     class="photo"
-                                    alt="{{ $president->person_name }}, President">
+                                    alt="{{ $president->person_name }}, President"
+                                    loading="lazy"
+                                    decoding="async"
+                                    onerror="this.onerror=null;this.src='{{ asset('assets/images/member/default-avatar.jpg') }}';"
+                                >
 
                                 <div>
                                     <h3 class="h3">
@@ -175,8 +182,8 @@
 
                             <blockquote>
                                 <i class="bi bi-quote"></i>
-                                    {{ $president->message }}
-                                    <i class="bi bi-quote quote-end"></i>
+                                {{ $president->message }}
+                                <i class="bi bi-quote quote-end"></i>
                             </blockquote>
 
                         </article>
@@ -185,16 +192,23 @@
 
                 {{-- General Secretary --}}
                 @if ($generalSecretary = $leadershipMessages->get('general_secretary'))
+                    @php
+                        $generalSecretaryPhoto = $generalSecretary->photo_url
+                            ?: asset('assets/images/member/default-avatar.jpg');
+                    @endphp
+
                     <div class="col-lg-6">
                         <article class="msg">
 
                             <div class="head">
                                 <img
-                                    src="{{ $generalSecretary->photo
-                                        ? asset('storage/' . $generalSecretary->photo)
-                                        : asset('assets/images/member/default-avatar.jpg') }}"
+                                    src="{{ $generalSecretaryPhoto }}"
                                     class="photo"
-                                    alt="{{ $generalSecretary->person_name }}, General Secretary">
+                                    alt="{{ $generalSecretary->person_name }}, General Secretary"
+                                    loading="lazy"
+                                    decoding="async"
+                                    onerror="this.onerror=null;this.src='{{ asset('assets/images/member/default-avatar.jpg') }}';"
+                                >
 
                                 <div>
                                     <h3 class="h3">
@@ -374,55 +388,64 @@
             <h2 class="sec-title">Current executive committee</h2>
             <div class="rule"></div>
 
-            <div class="slider" id="sCommittee"  data-autoplay="true">
+            <div class="slider" id="sCommittee" data-autoplay="true">
+
                 <button class="nav-arrow l" type="button" aria-label="Previous">
                     <i class="bi bi-chevron-left"></i>
                 </button>
 
                 <div class="track">
+
                     @forelse($currentCommittee?->members ?? [] as $member)
                         @php
-                            $memberName = $member->user->full_name
-                                ?? $member->user->name
+                            $memberName = $member->user?->full_name
+                                ?? $member->user?->name
                                 ?? 'Member';
 
-                            $designationName = $member->designation->title
-                                ?? $member->designation->name
+                            $designationName = $member->designation?->title
+                                ?? $member->designation?->name
                                 ?? 'Executive Member';
 
-                            $photo = $member->user->photo
-                                ?? $member->user->profile_photo_path
-                                ?? null;
-
-                            $photoUrl = $photo
-                                ? (str_starts_with($photo, 'http')
-                                    ? $photo
-                                    : asset('storage/' . ltrim($photo, '/')))
-                                : asset('assets/images/member/default-avatar.jpg');
+                            $photoUrl = $member->user?->photo_url
+                                ?: asset('assets/images/member/default-avatar.jpg');
                         @endphp
 
                         <div class="person">
-                            <img src="{{ $photoUrl }}"
+
+                            <img
+                                src="{{ $photoUrl }}"
                                 alt="{{ $memberName }}"
                                 loading="lazy"
-                                onerror="this.onerror=null;this.src='{{ asset('assets/images/member/default-avatar.jpg') }}'">
+                                decoding="async"
+                                onerror="this.onerror=null;this.src='{{ asset('assets/images/member/default-avatar.jpg') }}';"
+                            >
 
                             <h5>{{ $memberName }}</h5>
+
                             <p>{{ $designationName }}</p>
+
                         </div>
+
                     @empty
-                        <p class="text-center">Current committee information is not available.</p>
+
+                        <p class="text-center">
+                            Current committee information is not available.
+                        </p>
+
                     @endforelse
+
                 </div>
 
                 <button class="nav-arrow r" type="button" aria-label="Next">
                     <i class="bi bi-chevron-right"></i>
                 </button>
+
             </div>
 
             <div class="text-center mt-4">
                 <a href="{{ route('committee') }}" class="btn btn-outline-gold">
-                    Committee archive <i class="bi bi-arrow-right ms-1"></i>
+                    Committee archive
+                    <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
         </div>

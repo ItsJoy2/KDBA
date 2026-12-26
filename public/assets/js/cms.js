@@ -207,36 +207,36 @@ const terms = [
 /* Founders and Digitalization Committee: [name, designation, photo] */
 
 const founders = [
-    ["এডভোকেট খুরশীদ আলম", "Founder", null],
-    ["এডভোকেট শহীদ উল্লাহ ভূঁইয়া", "Founder", null],
-    ["এডভোকেট নাসির উদ্দিন আহমেদ", "Founder", null],
-    ["এডভোকেট আলী নূর", "Founder", null],
-    ["এডভোকেট মোহাম্মদ গিয়াস উদ্দিন", "Founder", null],
-    ["এডভোকেট আবুল হোসেন", "Founder", null],
-    ["এডভোকেট মঞ্জুর মোর্শেদ ভূঁইয়া", "Founder", null],
-    ["এডভোকেট তৈয়ব আলী", "Founder", null],
-    ["এডভোকেট মহিউদ্দিন কবীর", "Founder", null],
-    ["এডভোকেট কামাল উদ্দিন মজুমদার", "Founder", null],
-    ["এডভোকেট রতন কুমার দে", "Founder", null],
-    ["এডভোকেট ফিরোজুল আলম চৌধুরী", "Founder", null],
+    ["এড. খুরশীদ আলম", "Founder", null],
+    ["এড. শহীদ উল্লাহ ভূঁইয়া", "Founder", null],
+    ["এড. নাসির উদ্দিন আহমেদ", "Founder", "/assets/images/association-people/এড-নাসির-উদ্দিন-আহমেদ.jpg"],
+    ["এড. আলী নূর", "Founder", "/assets/images/association-people/এড-আলী-নুর.jpg"],
+    ["এড. মোহাম্মদ গিয়াস উদ্দিন", "Founder", null],
+    ["এড. আবুল হোসেন", "Founder", null],
+    ["এড. মঞ্জুর মোর্শেদ ভূঁইয়া", "Founder", "/assets/images/association-people/এড-মঞ্জুর-মোর্শেদ-ভূঁইয়া.jpg"],
+    ["এড. তৈয়ব আলী", "Founder", null],
+    ["এড. মহিউদ্দিন কবীর", "Founder", null],
+    ["এড. কামাল উদ্দিন মজুমদার", "Founder", "/assets/images/association-people/এড-কামাল-উদ্দিন-মজুমদার.jpg"],
+    ["এড. রতন কুমার দে", "Founder", "/assets/images/association-people/এড-রতন-কুমার-দে.jpg"],
+    ["এড. ফিরোজুল আলম চৌধুরী", "Founder", "/assets/images/association-people/এড-ফিরোজুল-আলম-চৌধুরী.jpg"],
     [
-        "এডভোকেট মোঃ আঃ মালেক",
+        "এড. মোঃ আঃ মালেক",
         "Founder",
-        "/assets/images/association-people/adv-abdul-malek-mintu.jpg"
+        "/assets/images/association-people/এড-মো-আ-মালেক.jpg"
     ],
-    ["এডভোকেট আশুতোষ চাকমা", "Founder", null]
+    ["এড. আশুতোষ চাকমা", "Founder", "/assets/images/association-people/এড-আশুতোষ-চাকমা.jpg"]
 ];
 
 const digital = [
     [
         "Adv. Md. Abdul Malek",
         "Advisor",
-        "/assets/images/association-people/adv-abdul-malek-mintu.jpg"
+        "/assets/images/association-people/এড-মো-আ-মালেক.jpg"
     ],
     [
         "Adv. Shaikh Md. Jamal Hossain Siddiky",
         "Advisor",
-        "/assets/images/association-people/adv-shaikh-md-jamal-hossain-siddiky.jpg"
+        "/assets/images/association-people/এড-শেখ-মো-জামাল-হোসেন-সিদ্দিকী.jpg"
     ],
     [
         "Adv. Karim Ulla",

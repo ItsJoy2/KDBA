@@ -17,13 +17,15 @@ use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
+    /**
+     * Display the public homepage.
+     */
     public function index(): View
     {
         /*
         |--------------------------------------------------------------------------
         | Hero Slides
         |--------------------------------------------------------------------------
-        | Load active slides in their configured display order.
         */
 
         $heroSlides = CmsHeroSlide::active()
@@ -31,6 +33,7 @@ class HomeController extends Controller
             ->orderByDesc('id')
             ->limit(3)
             ->get();
+
         /*
         |--------------------------------------------------------------------------
         | About Contents
@@ -78,23 +81,28 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
-            
-            $articles = CmsArticle::query()
-                ->with('author:id,full_name')
-                ->published()
-                ->orderByDesc('published_at')
-                ->orderByDesc('id')
-                ->limit(3)
-                ->get([
-                    'id',
-                    'author_id',
-                    'title',
-                    'slug',
-                    'excerpt',
-                    'featured_image',
-                    'published_at',
-                    'view_count',
-                ]);
+        /*
+        |--------------------------------------------------------------------------
+        | Latest Articles
+        |--------------------------------------------------------------------------
+        */
+
+        $articles = CmsArticle::query()
+            ->with('author:id,full_name')
+            ->published()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get([
+                'id',
+                'author_id',
+                'title',
+                'slug',
+                'excerpt',
+                'featured_image',
+                'published_at',
+                'view_count',
+            ]);
 
         /*
         |--------------------------------------------------------------------------
@@ -107,17 +115,34 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->with([
                 'members' => function ($query) {
-                    $query->with(['user', 'designation'])
-                        ->orderBy('sort_order');
+                    $query->with([
+                        'user',
+                        'designation',
+                    ])->orderBy('sort_order');
                 },
             ])
             ->first();
 
         /*
+         * Resolve private member photos.
+         */
+        if ($currentCommittee) {
+            $currentCommittee->members->each(function ($member) {
+                if ($member->user) {
+                    $member->user->setAttribute(
+                        'photo_url',
+                        $this->getPrivateMemberPhotoUrl(
+                            $member->user->photo
+                        )
+                    );
+                }
+            });
+        }
+
+        /*
         |--------------------------------------------------------------------------
         | Leadership Messages
         |--------------------------------------------------------------------------
-        | Get the latest effective active message for each designation.
         */
 
         $today = now()->toDateString();
@@ -143,10 +168,19 @@ class HomeController extends Controller
             ->keyBy('position');
 
         /*
+         * Resolve private leadership photos.
+         */
+        $leadershipMessages->each(function ($message) {
+            $message->setAttribute(
+                'photo_url',
+                $this->getPrivateMemberPhotoUrl($message->photo)
+            );
+        });
+
+        /*
         |--------------------------------------------------------------------------
         | Gallery Categories
         |--------------------------------------------------------------------------
-        | Sort categories by their latest active photo upload.
         */
 
         $galleryCategories = CmsGalleryCategory::query()
@@ -217,7 +251,7 @@ class HomeController extends Controller
                 $images = [];
 
                 // Cover image
-                if (!empty($item->cover_image)) {
+                if (! empty($item->cover_image)) {
                     $images[] = Storage::disk('public')->url(
                         $item->cover_image
                     );
@@ -225,7 +259,7 @@ class HomeController extends Controller
 
                 // Album photos
                 foreach ($item->photos as $photo) {
-                    if (!empty($photo->image_path)) {
+                    if (! empty($photo->image_path)) {
                         $images[] = Storage::disk('public')->url(
                             $photo->image_path
                         );
@@ -242,8 +276,14 @@ class HomeController extends Controller
                         : null,
                 ];
             })
-            ->filter(fn ($item) => !empty($item['images']))
+            ->filter(fn ($item) => ! empty($item['images']))
             ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return Homepage
+        |--------------------------------------------------------------------------
+        */
 
         return view('cms.pages.home', compact(
             'heroSlides',
@@ -256,5 +296,57 @@ class HomeController extends Controller
             'galleryCategories',
             'galleryPhotos'
         ));
+    }
+
+    /**
+     * Generate a browser-accessible URL for private member photos.
+     *
+     * Private storage:
+     * storage/app/private/members/photos/
+     */
+    private function getPrivateMemberPhotoUrl(?string $photo): ?string
+    {
+        if (blank($photo)) {
+            return null;
+        }
+
+        $photo = str_replace('\\', '/', trim($photo));
+        $filename = basename($photo);
+
+        if (
+            $filename === ''
+            || in_array($filename, ['.', '..'], true)
+        ) {
+            return null;
+        }
+
+        $disk = Storage::disk('local');
+
+        $photoPath = 'members/photos/' . $filename;
+
+        if (! $disk->exists($photoPath)) {
+            return null;
+        }
+
+        $mimeType = $disk->mimeType($photoPath);
+
+        $allowedMimeTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/gif',
+        ];
+
+        if (! in_array($mimeType, $allowedMimeTypes, true)) {
+            return null;
+        }
+
+        $contents = $disk->get($photoPath);
+
+        return sprintf(
+            'data:%s;base64,%s',
+            $mimeType,
+            base64_encode($contents)
+        );
     }
 }

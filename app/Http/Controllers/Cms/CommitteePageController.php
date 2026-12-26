@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CommitteePageController extends Controller
@@ -53,13 +54,13 @@ class CommitteePageController extends Controller
             ->where('is_active', 1)
             ->first();
 
-        if (!$selectedTerm) {
-            throw new NotFoundHttpException('Committee term not found.');
+        if (! $selectedTerm) {
+            throw new NotFoundHttpException(
+                'Committee term not found.'
+            );
         }
 
         // Load all members assigned to the selected term.
-        // Do not filter inactive designations because historical
-        // committee assignments must remain visible.
         $members = DB::table('committee_members')
             ->join(
                 'users',
@@ -98,6 +99,10 @@ class CommitteePageController extends Controller
             ->orderBy('committee_members.id')
             ->get()
             ->map(function ($member) {
+                $photoUrl = $this->getMemberPhotoUrl(
+                    $member->user_photo
+                );
+
                 return (object) [
                     'id' => $member->id,
                     'committee_term_id' => $member->committee_term_id,
@@ -107,8 +112,10 @@ class CommitteePageController extends Controller
                     'remarks' => $member->remarks,
 
                     'user' => (object) [
+                        'id' => $member->user_id,
                         'full_name' => $member->user_full_name,
                         'photo' => $member->user_photo,
+                        'photo_url' => $photoUrl,
                     ],
 
                     'designation' => (object) [
@@ -143,5 +150,56 @@ class CommitteePageController extends Controller
             'archiveTerms' => $terms->values(),
             'designationGroups' => $designationGroups,
         ]);
+    }
+
+    /**
+     * Convert private member photo into a Base64 data URI.
+     */
+    private function getMemberPhotoUrl(?string $photo): ?string
+    {
+        if (blank($photo)) {
+            return null;
+        }
+
+        $storedPath = str_replace(
+            '\\',
+            '/',
+            trim($photo)
+        );
+
+        $filename = basename($storedPath);
+
+        if (
+            $filename === ''
+            || in_array($filename, ['.', '..'], true)
+        ) {
+            return null;
+        }
+
+        $photoPath = 'members/photos/' . $filename;
+
+        $disk = Storage::disk('local');
+
+        if (! $disk->exists($photoPath)) {
+            return null;
+        }
+
+        $mimeType = $disk->mimeType($photoPath);
+
+        $allowedMimeTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/gif',
+        ];
+
+        if (! in_array($mimeType, $allowedMimeTypes, true)) {
+            return null;
+        }
+
+        $contents = $disk->get($photoPath);
+
+        return 'data:' . $mimeType . ';base64,'
+            . base64_encode($contents);
     }
 }

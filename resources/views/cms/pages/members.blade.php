@@ -18,6 +18,7 @@
                 <li class="breadcrumb-item">
                     <a href="{{ route('home') }}">Home</a>
                 </li>
+
                 <li class="breadcrumb-item active" aria-current="page">
                     {{ $pageTitle ?? 'Our Members' }}
                 </li>
@@ -38,29 +39,32 @@
 
         {{-- SEARCH --}}
         <div class="d-flex justify-content-end mb-4">
-            <form method="GET"
-                  action="{{ route($searchRoute ?? 'members') }}"
-                  class="d-flex gap-2"
-                  style="width: 100%; max-width: 420px;">
-
+            <form
+                method="GET"
+                action="{{ route($searchRoute ?? 'members') }}"
+                class="d-flex gap-2"
+                style="width: 100%; max-width: 420px;"
+            >
                 <input
                     type="search"
                     name="search"
                     class="form-control"
-                    value="{{ $search }}"
+                    value="{{ $search ?? '' }}"
                     placeholder="Search by name, membership number, mobile or email..."
+                    aria-label="Search members"
                 >
 
-                <button type="submit"
-                        class="btn btn-gold badge ">
+                <button type="submit" class="btn btn-gold flex-shrink-0">
                     <i class="bi bi-search me-1"></i>
                     Search
                 </button>
 
-                @if($search !== '')
-                    <a href="{{ route($searchRoute ?? 'members') }}"
-                       class="btn btn-outline-secondary flex-shrink-0"
-                       aria-label="Clear search">
+                @if(($search ?? '') !== '')
+                    <a
+                        href="{{ route($searchRoute ?? 'members') }}"
+                        class="btn btn-outline-secondary flex-shrink-0"
+                        aria-label="Clear search"
+                    >
                         <i class="bi bi-x-lg"></i>
                     </a>
                 @endif
@@ -69,9 +73,12 @@
 
         {{-- MEMBERS TABLE --}}
         <div class="card border-0 shadow-sm">
+
             <div class="card-header py-3">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0"></h5>
+                    <h5 class="mb-0">
+                        {{ $pageTitle ?? 'Our Members' }}
+                    </h5>
 
                     <span class="badge">
                         Total: {{ $members->total() }}
@@ -82,6 +89,7 @@
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover table-bordered align-middle mb-0">
+
                         <thead>
                             <tr>
                                 <th class="text-center" width="65">SL</th>
@@ -90,13 +98,17 @@
                                 <th>Name</th>
                                 <th>Enrolment Date</th>
                                 <th>Membership Date</th>
-                                <th>Mobile</th>
+
+                                {{-- MOBILE COLUMN --}}
+                                {{-- <th>Mobile</th> --}}
+
                                 <th class="text-center" width="80">Action</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @forelse($members as $member)
+
                                 @php
                                     $photo = $member->photo_url ?: $defaultAvatar;
 
@@ -107,6 +119,11 @@
                                     $barJoinDate = $member->bar_join_date
                                         ? \Illuminate\Support\Carbon::parse($member->bar_join_date)->format('d-m-Y')
                                         : 'N/A';
+
+                                    $memberName = $member->full_name ?: 'N/A';
+                                    $membershipNumber = $member->membership_number ?: 'N/A';
+                                    $mobile = $member->mobile ?: 'N/A';
+                                    $email = $member->email ?: 'N/A';
                                 @endphp
 
                                 <tr>
@@ -115,11 +132,11 @@
                                         {{ $members->firstItem() + $loop->index }}
                                     </td>
 
-                                    {{-- SQUARE PICTURE --}}
+                                    {{-- PICTURE --}}
                                     <td class="text-center">
                                         <img
                                             src="{{ $photo }}"
-                                            alt="{{ $member->full_name }}"
+                                            alt="{{ $memberName }}"
                                             width="60"
                                             height="60"
                                             class="rounded border"
@@ -131,12 +148,16 @@
 
                                     {{-- MEMBERSHIP NUMBER --}}
                                     <td>
-                                        {{ $member->membership_number ?: 'N/A' }}
+                                        {{ $membershipNumber }}
                                     </td>
 
                                     {{-- NAME --}}
                                     <td>
-                                        {{ $member->full_name }}
+                                        @if($member->member_status === 'deceased')
+                                            <span class="ms-1">মৃত</span>
+                                        @endif
+
+                                        {{ $memberName }}
                                     </td>
 
                                     {{-- ENROLMENT DATE --}}
@@ -146,26 +167,23 @@
                                     <td>{{ $barJoinDate }}</td>
 
                                     {{-- MOBILE --}}
-                                    <td>
-                                        {{ $member->mobile ?: 'N/A' }}
-                                    </td>
+                                    {{-- <td>{{ $mobile }}</td> --}}
 
                                     {{-- ACTION --}}
                                     <td class="text-center">
                                         <button
                                             type="button"
-                                            class="btn btn-sm"
+                                            class="btn btn-sm btn-outline-secondary"
                                             data-bs-toggle="modal"
                                             data-bs-target="#memberDetailsModal"
-                                            data-member-name="{{ $member->full_name }}"
-                                            data-member-photo="{{ $photo }}"
-                                            data-member-number="{{ $member->membership_number ?: 'N/A' }}"
+                                            data-member-name="{{ $memberName }}"
+                                            data-member-number="{{ $membershipNumber }}"
                                             data-member-doe="{{ $doe }}"
                                             data-member-join-date="{{ $barJoinDate }}"
-                                            data-member-mobile="{{ $member->mobile ?: 'N/A' }}"
-                                            data-member-email="{{ $member->email ?: 'N/A' }}"
+                                            data-member-mobile="{{ $mobile }}"
+                                            data-member-email="{{ $email }}"
                                             title="View Details"
-                                            aria-label="View {{ $member->full_name }} details"
+                                            aria-label="View {{ $memberName }} details"
                                         >
                                             <i class="bi bi-eye"></i>
                                         </button>
@@ -173,8 +191,9 @@
                                 </tr>
 
                             @empty
+
                                 <tr>
-                                    <td colspan="8" class="text-center py-5">
+                                    <td colspan="7" class="text-center py-5">
                                         <i class="bi bi-people fs-1 text-muted d-block mb-2"></i>
 
                                         <h6 class="text-muted mb-1">
@@ -186,30 +205,33 @@
                                         </p>
                                     </td>
                                 </tr>
+
                             @endforelse
                         </tbody>
+
                     </table>
                 </div>
             </div>
 
             {{-- PAGINATION --}}
             @if($members->hasPages())
-                <div class="mt-5 d-flex justify-content-center mb-4">
+                <div class="mt-4 d-flex justify-content-center mb-4">
                     {{ $members->links('cms.components.pagination') }}
                 </div>
             @endif
-        </div>
 
+        </div>
     </div>
 </section>
 
 {{-- MEMBER DETAILS MODAL --}}
-<div class="modal fade"
-     id="memberDetailsModal"
-     tabindex="-1"
-     aria-labelledby="memberDetailsModalLabel"
-     aria-hidden="true">
-
+<div
+    class="modal fade"
+    id="memberDetailsModal"
+    tabindex="-1"
+    aria-labelledby="memberDetailsModalLabel"
+    aria-hidden="true"
+>
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow">
 
@@ -218,20 +240,21 @@
                     Member Details
                 </h5>
 
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
             </div>
 
             <div class="modal-body p-4">
-
                 <div class="card border-0 shadow-sm">
                     <div class="card-body p-4">
 
                         <div class="row align-items-center g-4">
 
-                            {{-- LARGE SQUARE IMAGE --}}
+                            {{-- MEMBER IMAGE --}}
                             <div class="col-12 col-md-5 text-center">
                                 <img
                                     id="modalMemberPhoto"
@@ -245,8 +268,10 @@
                             {{-- MEMBER INFORMATION --}}
                             <div class="col-12 col-md-7">
 
-                                <h4 class="fw-bold mb-3"
-                                    id="modalMemberName">
+                                <h4
+                                    class="fw-bold mb-3"
+                                    id="modalMemberName"
+                                >
                                     Member Name
                                 </h4>
 
@@ -270,10 +295,13 @@
                                                 <td id="modalMemberJoinDate">N/A</td>
                                             </tr>
 
+                                            {{-- MOBILE --}}
+                                            {{--
                                             <tr>
                                                 <th>Mobile</th>
                                                 <td id="modalMemberMobile">N/A</td>
                                             </tr>
+                                            --}}
 
                                             <tr>
                                                 <th>Email</th>
@@ -288,13 +316,14 @@
 
                     </div>
                 </div>
-
             </div>
 
             <div class="modal-footer">
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
                     Close
                 </button>
             </div>
@@ -320,7 +349,11 @@
             number: document.getElementById('modalMemberNumber'),
             doe: document.getElementById('modalMemberDoe'),
             joinDate: document.getElementById('modalMemberJoinDate'),
+
+            // MOBILE FIELD
+            // Mobile row comment করা থাকলেও কোনো JavaScript error হবে না।
             mobile: document.getElementById('modalMemberMobile'),
+
             email: document.getElementById('modalMemberEmail'),
         };
 
@@ -331,20 +364,46 @@
                 return;
             }
 
-            fields.name.textContent = button.dataset.memberName || 'N/A';
-            fields.number.textContent = button.dataset.memberNumber || 'N/A';
-            fields.doe.textContent = button.dataset.memberDoe || 'N/A';
-            fields.joinDate.textContent = button.dataset.memberJoinDate || 'N/A';
-            fields.mobile.textContent = button.dataset.memberMobile || 'N/A';
-            fields.email.textContent = button.dataset.memberEmail || 'N/A';
+            const data = button.dataset;
 
+            // MEMBER INFORMATION
+            fields.name.textContent = data.memberName || 'N/A';
+            fields.number.textContent = data.memberNumber || 'N/A';
+            fields.doe.textContent = data.memberDoe || 'N/A';
+            fields.joinDate.textContent = data.memberJoinDate || 'N/A';
+            fields.email.textContent = data.memberEmail || 'N/A';
+
+            // MOBILE
+            // Modal-এর Mobile row uncomment করলেই এটি কাজ করবে।
+            if (fields.mobile) {
+                fields.mobile.textContent = data.memberMobile || 'N/A';
+            }
+
+            // FIND MEMBER IMAGE FROM THE CLICKED TABLE ROW
+            const row = button.closest('tr');
+            const rowImage = row
+                ? row.querySelector('td img')
+                : null;
+
+            const memberPhoto = rowImage
+                ? rowImage.getAttribute('src')
+                : null;
+
+            // IMAGE FALLBACK
             fields.photo.onerror = function () {
                 this.onerror = null;
                 this.src = defaultAvatar;
             };
 
-            fields.photo.src = button.dataset.memberPhoto || defaultAvatar;
-            fields.photo.alt = button.dataset.memberName || 'Member photo';
+            // SET MEMBER IMAGE
+            fields.photo.src = memberPhoto || defaultAvatar;
+            fields.photo.alt = data.memberName || 'Member photo';
+        });
+
+        // RESET IMAGE WHEN MODAL CLOSES
+        modal.addEventListener('hidden.bs.modal', function () {
+            fields.photo.onerror = null;
+            fields.photo.src = defaultAvatar;
         });
     });
 </script>

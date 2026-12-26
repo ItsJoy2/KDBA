@@ -298,7 +298,7 @@
 
                 <div class="rule"></div>
 
-                {{-- MEMBERS: ORIGINAL DESIGN --}}
+                {{-- MEMBERS --}}
                 <div class="row g-4" id="memberGrid" aria-live="polite">
 
                     @forelse ($designationGroups as $group)
@@ -309,22 +309,15 @@
                                 $user = $member->user;
                                 $designation = $member->designation;
 
-                                $photo = $user->photo ?? null;
+                                /*
+                                 * Controller converts private storage
+                                 * photos into Base64 data URIs.
+                                 */
+                                $photoUrl = $user->photo_url ?? null;
 
-                                if (blank($photo)) {
-                                    $photoUrl = $defaultAvatar;
-                                } elseif (
-                                    str_starts_with($photo, 'http://') ||
-                                    str_starts_with($photo, 'https://')
-                                ) {
-                                    $photoUrl = $photo;
-                                } elseif (str_starts_with($photo, 'assets/')) {
-                                    $photoUrl = asset($photo);
-                                } else {
-                                    $photoUrl = asset(
-                                        'storage/' . ltrim($photo, '/')
-                                    );
-                                }
+                                $photoUrl = filled($photoUrl)
+                                    ? $photoUrl
+                                    : $defaultAvatar;
 
                                 $memberName = filled($user->full_name)
                                     ? $user->full_name
@@ -339,6 +332,7 @@
                                         src="{{ $photoUrl }}"
                                         alt="{{ $memberName }}"
                                         loading="lazy"
+                                        decoding="async"
                                         onerror="this.onerror=null;this.src='{{ $defaultAvatar }}'"
                                     >
 
