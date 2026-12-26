@@ -5,6 +5,7 @@ namespace App\Models\Cms;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class CmsLeadershipMessage extends CmsModel
 {
@@ -62,5 +63,17 @@ class CmsLeadershipMessage extends CmsModel
     {
         return $query->orderByDesc('effective_from')
             ->orderByDesc('id');
+    }
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (!$this->photo) {
+            return null;
+        }
+
+        if (!Storage::disk('public')->exists($this->photo)) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->photo);
     }
 }

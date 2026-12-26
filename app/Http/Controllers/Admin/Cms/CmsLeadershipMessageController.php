@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
@@ -18,9 +19,6 @@ class CmsLeadershipMessageController extends Controller
 {
     private const STORAGE_PATH = 'cms/leadership-messages';
 
-    /**
-     * Display all leadership messages.
-     */
     public function index(): View
     {
         $messages = CmsLeadershipMessage::query()
@@ -35,9 +33,6 @@ class CmsLeadershipMessageController extends Controller
         );
     }
 
-    /**
-     * Show create form or return AJAX user search results.
-     */
     public function create(Request $request): View|JsonResponse
     {
         if ($request->ajax() && $request->filled('q')) {
@@ -48,7 +43,7 @@ class CmsLeadershipMessageController extends Controller
     }
 
     /**
-     * Store a new leadership message.
+     * Store leadership message.
      */
     public function store(
         CmsLeadershipMessageRequest $request
@@ -62,22 +57,18 @@ class CmsLeadershipMessageController extends Controller
                 ? User::query()->findOrFail($data['user_id'])
                 : null;
 
-            // Use the selected user's actual name.
             if ($person) {
                 $data['person_name'] = $person->full_name;
             }
 
-            // Custom uploaded photo has priority.
+            // New uploaded photo has priority.
             if ($request->hasFile('photo')) {
                 $photoPath = $request->file('photo')
                     ->store(self::STORAGE_PATH, 'public');
             } elseif ($person) {
-                // Otherwise copy the selected user's profile photo.
+                // Copy profile photo if no custom photo uploaded.
                 $photoPath = $this->copyProfilePhoto($person);
             }
-
-            // Never store UploadedFile directly.
-            unset($data['photo']);
 
             $data['photo'] = $photoPath;
             $data['created_by'] = auth()->id();
@@ -93,7 +84,9 @@ class CmsLeadershipMessageController extends Controller
                     'success',
                     'Leadership message created successfully.'
                 );
+
         } catch (Throwable $exception) {
+
             if ($photoPath) {
                 Storage::disk('public')->delete($photoPath);
             }
@@ -106,9 +99,6 @@ class CmsLeadershipMessageController extends Controller
         }
     }
 
-    /**
-     * Show edit form or return AJAX user search results.
-     */
     public function edit(
         Request $request,
         CmsLeadershipMessage $leadershipMessage
@@ -126,7 +116,7 @@ class CmsLeadershipMessageController extends Controller
     }
 
     /**
-     * Update an existing leadership message.
+     * Update leadership message.
      */
     public function update(
         CmsLeadershipMessageRequest $request,
@@ -142,24 +132,36 @@ class CmsLeadershipMessageController extends Controller
                 ? User::query()->findOrFail($data['user_id'])
                 : null;
 
-            // Use the selected user's actual name.
             if ($person) {
                 $data['person_name'] = $person->full_name;
             }
 
-            // Custom uploaded photo has priority.
+            /*
+             * PHOTO HANDLING
+             */
+
             if ($request->hasFile('photo')) {
+
+                // Case 1: New custom image uploaded.
                 $newPhoto = $request->file('photo')
                     ->store(self::STORAGE_PATH, 'public');
 
                 $data['photo'] = $newPhoto;
-            } elseif ($person) {
-                // Copy selected user's profile photo.
+
+            } elseif (
+                $person &&
+                (int) $person->id !== (int) $leadershipMessage->user_id
+            ) {
+
+                // Case 2: User changed, copy new user's profile photo.
                 $newPhoto = $this->copyProfilePhoto($person);
 
                 $data['photo'] = $newPhoto;
+
             } else {
-                // Preserve existing photo if no new photo is provided.
+
+                // Case 3: No new image and same user.
+                // Preserve existing photo.
                 unset($data['photo']);
             }
 
@@ -172,8 +174,16 @@ class CmsLeadershipMessageController extends Controller
                 $leadershipMessage->update($data);
             });
 
-            // Delete previous photo only after successful database update.
-            if ($newPhoto && $oldPhoto && $newPhoto !== $oldPhoto) {
+            /*
+             * Delete old CMS photo after successful update.
+             */
+
+            if (
+                $newPhoto &&
+                $oldPhoto &&
+                $newPhoto !== $oldPhoto &&
+                $this->isCmsPhoto($oldPhoto)
+            ) {
                 Storage::disk('public')->delete($oldPhoto);
             }
 
@@ -183,9 +193,11 @@ class CmsLeadershipMessageController extends Controller
                     'success',
                     'Leadership message updated successfully.'
                 );
+
         } catch (Throwable $exception) {
-            // Remove newly uploaded/copied photo if update fails.
-            if ($newPhoto) {
+
+            // Cleanup new image if update fails.
+            if ($newPhoto && $newPhoto !== $oldPhoto) {
                 Storage::disk('public')->delete($newPhoto);
             }
 
@@ -198,7 +210,7 @@ class CmsLeadershipMessageController extends Controller
     }
 
     /**
-     * Delete a leadership message.
+     * Delete leadership message.
      */
     public function destroy(
         CmsLeadershipMessage $leadershipMessage
@@ -210,7 +222,8 @@ class CmsLeadershipMessageController extends Controller
                 $leadershipMessage->delete();
             });
 
-            if ($photo) {
+            // Delete only CMS-owned image.
+            if ($photo && $this->isCmsPhoto($photo)) {
                 Storage::disk('public')->delete($photo);
             }
 
@@ -220,7 +233,9 @@ class CmsLeadershipMessageController extends Controller
                     'success',
                     'Leadership message deleted successfully.'
                 );
+
         } catch (Throwable $exception) {
+
             report($exception);
 
             return back()
@@ -229,10 +244,11 @@ class CmsLeadershipMessageController extends Controller
     }
 
     /**
-     * Search users for the name autocomplete.
+     * Search users for autocomplete.
      */
-    private function searchUsersResponse(Request $request): JsonResponse
-    {
+    private function searchUsersResponse(
+        Request $request
+    ): JsonResponse {
         $validated = $request->validate([
             'q' => [
                 'required',
@@ -248,7 +264,11 @@ class CmsLeadershipMessageController extends Controller
             ->where(function ($query) use ($search) {
                 $query->where('full_name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('membership_number', 'like', "%{$search}%");
+                    ->orWhere(
+                        'membership_number',
+                        'like',
+                        "%{$search}%"
+                    );
             })
             ->orderBy('full_name')
             ->limit(15)
@@ -274,7 +294,7 @@ class CmsLeadershipMessageController extends Controller
     }
 
     /**
-     * Generate a safe preview URL for a private local profile photo.
+     * Generate profile photo preview.
      */
     private function getUserPhotoDataUrl(User $user): ?string
     {
@@ -302,18 +322,20 @@ class CmsLeadershipMessageController extends Controller
     }
 
     /**
-     * Copy a user's private profile photo into public CMS storage.
+     * Copy private user profile photo to public CMS storage.
      */
     private function copyProfilePhoto(User $user): ?string
     {
+        $sourcePath = $user->photo;
+
         if (
-            !$user->photo ||
-            !Storage::disk('local')->exists($user->photo)
+            empty($sourcePath) ||
+            !Storage::disk('local')->exists($sourcePath)
         ) {
             return null;
         }
 
-        $mimeType = Storage::disk('local')->mimeType($user->photo);
+        $mimeType = Storage::disk('local')->mimeType($sourcePath);
 
         $extensions = [
             'image/jpeg' => 'jpg',
@@ -326,15 +348,26 @@ class CmsLeadershipMessageController extends Controller
         }
 
         $fileName = 'profile-' . $user->id . '-' .
-            uniqid('', true) . '.' . $extensions[$mimeType];
+            Str::uuid() . '.' . $extensions[$mimeType];
 
-        $path = self::STORAGE_PATH . '/' . $fileName;
+        $destinationPath = self::STORAGE_PATH . '/' . $fileName;
 
         $stored = Storage::disk('public')->put(
-            $path,
-            Storage::disk('local')->get($user->photo)
+            $destinationPath,
+            Storage::disk('local')->get($sourcePath)
         );
 
-        return $stored ? $path : null;
+        return $stored ? $destinationPath : null;
+    }
+
+    /**
+     * Check whether image belongs to CMS storage.
+     */
+    private function isCmsPhoto(string $photo): bool
+    {
+        return str_starts_with(
+            $photo,
+            self::STORAGE_PATH . '/'
+        );
     }
 }

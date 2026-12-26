@@ -611,7 +611,18 @@
                         </ul>
                     </li>
                 @endif
+                
+                {{-- Leadership Messages --}}
+                @if (auth()->user()?->hasPermission('cms.home.manage'))
+                    <li class="nav-item">
+                        <a href="{{ route('admin.cms.leadership-messages.create') }}"
+                            class="nav-link {{ request()->routeIs('admin.cms.leadership-messages.*') ? 'active' : '' }}">
 
+                            <i class="nav-icon bi bi-person-video3"></i>
+                            <p>Leadership Message</p>
+                        </a>
+                    </li>
+                @endif
 
                 {{-- ==================== SETTINGS ==================== --}}
 
