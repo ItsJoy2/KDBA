@@ -207,15 +207,15 @@ const terms = [
 /* Founders and Digitalization Committee: [name, designation, photo] */
 
 const founders = [
-    ["এড. খুরশীদ আলম", "Founder", null],
+    ["মৃত এড. খুরশীদ আলম", "Founder", null],
     ["এড. শহীদ উল্লাহ ভূঁইয়া", "Founder", null],
     ["এড. নাসির উদ্দিন আহমেদ", "Founder", "/assets/images/association-people/এড-নাসির-উদ্দিন-আহমেদ.jpg"],
     ["এড. আলী নূর", "Founder", "/assets/images/association-people/এড-আলী-নুর.jpg"],
     ["এড. মোহাম্মদ গিয়াস উদ্দিন", "Founder", null],
-    ["এড. আবুল হোসেন", "Founder", null],
+    ["মৃত এড. আবুল হোসেন", "Founder", null],
     ["এড. মঞ্জুর মোর্শেদ ভূঁইয়া", "Founder", "/assets/images/association-people/এড-মঞ্জুর-মোর্শেদ-ভূঁইয়া.jpg"],
     ["এড. তৈয়ব আলী", "Founder", null],
-    ["এড. মহিউদ্দিন কবীর", "Founder", null],
+    ["মৃত এড. মহিউদ্দিন কবীর", "Founder", null],
     ["এড. কামাল উদ্দিন মজুমদার", "Founder", "/assets/images/association-people/এড-কামাল-উদ্দিন-মজুমদার.jpg"],
     ["এড. রতন কুমার দে", "Founder", "/assets/images/association-people/এড-রতন-কুমার-দে.jpg"],
     ["এড. ফিরোজুল আলম চৌধুরী", "Founder", "/assets/images/association-people/এড-ফিরোজুল-আলম-চৌধুরী.jpg"],
