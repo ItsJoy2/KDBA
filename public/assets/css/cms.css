@@ -1763,3 +1763,50 @@ footer li{margin-bottom:.5rem}
         font-size: 1.65rem;
     }
 }
+
+
+/* =========================================
+   Mobile: Show 2 cards in committee sliders
+========================================= */
+@media (max-width: 767px) {
+
+    #sCommittee,
+    #sFounders,
+    #sDigital {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    #sCommittee .track,
+    #sFounders .track,
+    #sDigital .track {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+    }
+
+    #sCommittee .person,
+    #sFounders .person,
+    #sDigital .person {
+        flex: 0 0 calc((100% - 12px) / 2);
+        width: calc((100% - 12px) / 2);
+        min-width: 0;
+        max-width: calc((100% - 12px) / 2);
+        box-sizing: border-box;
+    }
+
+    #sCommittee .person img,
+    #sFounders .person img,
+    #sDigital .person img {
+        max-width: 100%;
+        height: auto;
+        object-fit: cover;
+    }
+
+    #sCommittee .nav-arrow,
+    #sFounders .nav-arrow,
+    #sDigital .nav-arrow {
+        z-index: 5;
+    }
+}
