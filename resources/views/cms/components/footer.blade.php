@@ -6,10 +6,12 @@
         <h5>Khagrachari District Bar Association</h5>
         <p>Serving advocates and the public of Khagrachari with integrity, independence and respect for the rule of law.</p>
         <div class="social">
-          <a href="https://www.facebook.com/profile.php?id=100051726283104" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="https://www.facebook.com/profile.php?id=100051726283104" target="__blank" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
           {{-- <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
-          <a href="#" aria-label="Email"><i class="bi bi-envelope"></i></a> --}}
+          <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a> --}}
+          <a href="mailto:khagracharibar1993@gmail.com" aria-label="Email">
+              <i class="bi bi-envelope"></i>
+          </a>
         </div>
       </div>
       <div class="col-6 col-lg-2">
