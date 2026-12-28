@@ -11,11 +11,14 @@ use RuntimeException;
 
 class DefaultStaffAccountsSeeder extends Seeder
 {
-    private const Staff_PASSWORD = 'OfficeStaff123$';
+    private const GENERAL_SECRETARY_PASSWORD = 'Secretary@123$';
+
+    private const OFFICE_STAFF_PASSWORD = 'OfficeStaff@123$';
 
     public function run(): void
     {
         DB::transaction(function (): void {
+
             $generalSecretaryRole = Role::updateOrCreate(
                 ['slug' => 'general-secretary'],
                 [
@@ -116,14 +119,17 @@ class DefaultStaffAccountsSeeder extends Seeder
             // Create accounts without resetting existing passwords.
             $generalSecretary = $this->createAccount(
                 'General Secretary',
-                'secretary@kdba.bd'
+                'secretary@kdba.bd',
+                self::GENERAL_SECRETARY_PASSWORD
             );
 
             $officeStaff = $this->createAccount(
                 'Office Staff',
-                'officestaff@kdba.bd'
+                'officestaff@kdba.bd',
+                self::OFFICE_STAFF_PASSWORD
             );
 
+            // Assign roles.
             $this->assignRole(
                 $generalSecretary->id,
                 $generalSecretaryRole->id
@@ -134,6 +140,7 @@ class DefaultStaffAccountsSeeder extends Seeder
                 $officeStaffRole->id
             );
 
+            // Clear user permission caches.
             Cache::forget(
                 "rbac:user:{$generalSecretary->id}:permissions"
             );
@@ -159,13 +166,16 @@ class DefaultStaffAccountsSeeder extends Seeder
         );
     }
 
-    private function createAccount(string $name, string $email): object
-    {
+    private function createAccount(
+        string $name,
+        string $email,
+        string $password
+    ): object {
         DB::table('users')->insertOrIgnore([
             'full_name' => $name,
             'email' => $email,
             'mobile' => null,
-            'password' => Hash::make(self::DEFAULT_PASSWORD),
+            'password' => Hash::make($password),
             'status' => 'Active',
             'approval_status' => 'Approved',
             'two_factor_enabled' => false,
