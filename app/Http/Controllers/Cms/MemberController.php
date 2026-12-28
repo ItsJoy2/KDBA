@@ -29,26 +29,33 @@ class MemberController extends Controller
         Builder $query,
         string $search
     ): Builder {
-        return $query->when($search !== '', function (Builder $query) use ($search) {
-            $query->where(function (Builder $subQuery) use ($search) {
-                $subQuery
-                    ->where('full_name', 'like', "%{$search}%")
-                    ->orWhere('membership_number', 'like', "%{$search}%")
-                    ->orWhere('mobile', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
-        });
+        return $query->when(
+            $search !== '',
+            function (Builder $query) use ($search) {
+                $query->where(function (Builder $subQuery) use ($search) {
+                    $subQuery
+                        ->where('full_name', 'like', "%{$search}%")
+                        ->orWhere('membership_number', 'like', "%{$search}%")
+                        ->orWhere('mobile', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                });
+            }
+        );
     }
 
     /**
-     * Load member photos from private storage.
-     *
-     * Expected path:
-     * storage/app/private/members/photos/
+     * Attach member photos from private storage.
      */
     private function attachMemberPhotos($members): void
     {
         $disk = Storage::disk('local');
+
+        $allowedMimeTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/gif',
+        ];
 
         foreach ($members as $member) {
             $member->photo_url = null;
@@ -57,7 +64,6 @@ class MemberController extends Controller
                 continue;
             }
 
-            // Extract filename from CSV path or absolute path.
             $filename = basename(
                 str_replace('\\', '/', $member->photo)
             );
@@ -74,14 +80,6 @@ class MemberController extends Controller
 
             $mimeType = $disk->mimeType($path);
 
-            // Allow only supported image formats.
-            $allowedMimeTypes = [
-                'image/jpeg',
-                'image/png',
-                'image/webp',
-                'image/gif',
-            ];
-
             if (! in_array($mimeType, $allowedMimeTypes, true)) {
                 continue;
             }
@@ -97,7 +95,12 @@ class MemberController extends Controller
     }
 
     /**
-     * Display all approved members, including deceased.
+     * Display all approved members.
+     *
+     * Includes:
+     * - Active members
+     * - Inactive members
+     * - Deceased members
      */
     public function index(Request $request): View
     {
@@ -125,7 +128,7 @@ class MemberController extends Controller
     }
 
     /**
-     * Display approved deceased members.
+     * Display approved deceased members only.
      */
     public function deceased(Request $request): View
     {

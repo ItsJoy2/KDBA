@@ -1,7 +1,7 @@
 
 @extends('cms.main')
 
-@section('title', 'All Members | Khagrachari District Bar Association')
+@section('title', ($pageTitle ?? 'All Members') . ' | Khagrachari District Bar Association')
 @section('view', 'members')
 
 @section('content')
@@ -71,23 +71,51 @@
             </form>
         </div>
 
+        {{-- STATUS LEGEND --}}
+        @if(!($isDeceased ?? false))
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+
+                <div class="d-flex align-items-center gap-2">
+                    <span
+                        class="rounded border"
+                        style="width: 18px; height: 18px; background-color: #fff3cd;"
+                    ></span>
+                    <small class="text-muted">Inactive Member</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span
+                        class="rounded border"
+                        style="width: 18px; height: 18px; background-color: #f8d7da;"
+                    ></span>
+                    <small class="text-muted">Deceased Member</small>
+                </div>
+
+            </div>
+        @endif
+
         {{-- MEMBERS TABLE --}}
         <div class="card border-0 shadow-sm">
 
+            {{-- CARD HEADER --}}
             <div class="card-header py-3">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
                     <h5 class="mb-0">
                         {{ $pageTitle ?? 'Our Members' }}
                     </h5>
 
-                    <span class="badge">
+                    <span class="badge bg-secondary">
                         Total: {{ $members->total() }}
                     </span>
+
                 </div>
             </div>
 
+            {{-- TABLE --}}
             <div class="card-body p-0">
                 <div class="table-responsive">
+
                     <table class="table table-hover table-bordered align-middle mb-0">
 
                         <thead>
@@ -98,15 +126,12 @@
                                 <th>Name</th>
                                 <th>Enrolment Date</th>
                                 <th>Membership Date</th>
-
-                                {{-- MOBILE COLUMN --}}
-                                {{-- <th>Mobile</th> --}}
-
                                 <th class="text-center" width="80">Action</th>
                             </tr>
                         </thead>
 
                         <tbody>
+
                             @forelse($members as $member)
 
                                 @php
@@ -124,9 +149,20 @@
                                     $membershipNumber = $member->membership_number ?: 'N/A';
                                     $mobile = $member->mobile ?: 'N/A';
                                     $email = $member->email ?: 'N/A';
+
+                                    $memberStatus = strtolower(
+                                        (string) $member->member_status
+                                    );
+
+                                    $rowClass = match ($memberStatus) {
+                                        'deceased' => 'table-danger',
+                                        'inactive' => 'table-warning',
+                                        default => '',
+                                    };
                                 @endphp
 
-                                <tr>
+                                <tr class="{{ $rowClass }}">
+
                                     {{-- SERIAL --}}
                                     <td class="text-center">
                                         {{ $members->firstItem() + $loop->index }}
@@ -151,26 +187,32 @@
                                         {{ $membershipNumber }}
                                     </td>
 
-                                    {{-- NAME --}}
+                                    {{-- NAME AND STATUS --}}
                                     <td>
-                                        @if($member->member_status === 'deceased')
-                                            <span class="ms-1">মৃত</span>
+
+                                        @if($memberStatus === 'deceased')
+                                            <span>
+                                                মৃত
+                                            </span>
                                         @endif
 
                                         {{ $memberName }}
+
                                     </td>
 
                                     {{-- ENROLMENT DATE --}}
-                                    <td>{{ $doe }}</td>
+                                    <td>
+                                        {{ $doe }}
+                                    </td>
 
                                     {{-- MEMBERSHIP DATE --}}
-                                    <td>{{ $barJoinDate }}</td>
-
-                                    {{-- MOBILE --}}
-                                    {{-- <td>{{ $mobile }}</td> --}}
+                                    <td>
+                                        {{ $barJoinDate }}
+                                    </td>
 
                                     {{-- ACTION --}}
                                     <td class="text-center">
+
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-outline-secondary"
@@ -187,13 +229,16 @@
                                         >
                                             <i class="bi bi-eye"></i>
                                         </button>
+
                                     </td>
+
                                 </tr>
 
                             @empty
 
                                 <tr>
                                     <td colspan="7" class="text-center py-5">
+
                                         <i class="bi bi-people fs-1 text-muted d-block mb-2"></i>
 
                                         <h6 class="text-muted mb-1">
@@ -203,13 +248,16 @@
                                         <p class="text-muted mb-0">
                                             No member information is available.
                                         </p>
+
                                     </td>
                                 </tr>
 
                             @endforelse
+
                         </tbody>
 
                     </table>
+
                 </div>
             </div>
 
@@ -221,6 +269,7 @@
             @endif
 
         </div>
+
     </div>
 </section>
 
@@ -233,9 +282,12 @@
     aria-hidden="true"
 >
     <div class="modal-dialog modal-dialog-centered modal-lg">
+
         <div class="modal-content border-0 shadow">
 
+            {{-- MODAL HEADER --}}
             <div class="modal-header">
+
                 <h5 class="modal-title" id="memberDetailsModalLabel">
                     Member Details
                 </h5>
@@ -246,16 +298,21 @@
                     data-bs-dismiss="modal"
                     aria-label="Close"
                 ></button>
+
             </div>
 
+            {{-- MODAL BODY --}}
             <div class="modal-body p-4">
+
                 <div class="card border-0 shadow-sm">
+
                     <div class="card-body p-4">
 
                         <div class="row align-items-center g-4">
 
                             {{-- MEMBER IMAGE --}}
                             <div class="col-12 col-md-5 text-center">
+
                                 <img
                                     id="modalMemberPhoto"
                                     src="{{ $defaultAvatar }}"
@@ -263,6 +320,7 @@
                                     class="img-fluid rounded border shadow-sm"
                                     style="width: 100%; max-width: 260px; aspect-ratio: 1 / 1; object-fit: cover;"
                                 >
+
                             </div>
 
                             {{-- MEMBER INFORMATION --}}
@@ -276,23 +334,36 @@
                                 </h4>
 
                                 <div class="table-responsive">
+
                                     <table class="table table-bordered align-middle mb-0">
+
                                         <tbody>
+
                                             <tr>
                                                 <th style="width: 42%;">
                                                     Membership Number
                                                 </th>
-                                                <td id="modalMemberNumber">N/A</td>
+                                                <td id="modalMemberNumber">
+                                                    N/A
+                                                </td>
                                             </tr>
 
                                             <tr>
-                                                <th>Enrolment Date</th>
-                                                <td id="modalMemberDoe">N/A</td>
+                                                <th>
+                                                    Enrolment Date
+                                                </th>
+                                                <td id="modalMemberDoe">
+                                                    N/A
+                                                </td>
                                             </tr>
 
                                             <tr>
-                                                <th>Membership Date</th>
-                                                <td id="modalMemberJoinDate">N/A</td>
+                                                <th>
+                                                    Membership Date
+                                                </th>
+                                                <td id="modalMemberJoinDate">
+                                                    N/A
+                                                </td>
                                             </tr>
 
                                             {{-- MOBILE --}}
@@ -304,21 +375,33 @@
                                             --}}
 
                                             <tr>
-                                                <th>Email</th>
-                                                <td id="modalMemberEmail">N/A</td>
+                                                <th>
+                                                    Email
+                                                </th>
+                                                <td id="modalMemberEmail">
+                                                    N/A
+                                                </td>
                                             </tr>
+
                                         </tbody>
+
                                     </table>
+
                                 </div>
 
                             </div>
+
                         </div>
 
                     </div>
+
                 </div>
+
             </div>
 
+            {{-- MODAL FOOTER --}}
             <div class="modal-footer">
+
                 <button
                     type="button"
                     class="btn btn-secondary"
@@ -326,15 +409,18 @@
                 >
                     Close
                 </button>
+
             </div>
 
         </div>
+
     </div>
 </div>
 
 {{-- MODAL DATA HANDLER --}}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+
         const modal = document.getElementById('memberDetailsModal');
 
         if (!modal) {
@@ -349,15 +435,15 @@
             number: document.getElementById('modalMemberNumber'),
             doe: document.getElementById('modalMemberDoe'),
             joinDate: document.getElementById('modalMemberJoinDate'),
-
-            // MOBILE FIELD
-            // Mobile row comment করা থাকলেও কোনো JavaScript error হবে না।
             mobile: document.getElementById('modalMemberMobile'),
-
             email: document.getElementById('modalMemberEmail'),
         };
 
+        /**
+         * Display member information.
+         */
         modal.addEventListener('show.bs.modal', function (event) {
+
             const button = event.relatedTarget;
 
             if (!button) {
@@ -374,13 +460,13 @@
             fields.email.textContent = data.memberEmail || 'N/A';
 
             // MOBILE
-            // Modal-এর Mobile row uncomment করলেই এটি কাজ করবে।
             if (fields.mobile) {
                 fields.mobile.textContent = data.memberMobile || 'N/A';
             }
 
-            // FIND MEMBER IMAGE FROM THE CLICKED TABLE ROW
+            // GET MEMBER IMAGE FROM TABLE ROW
             const row = button.closest('tr');
+
             const rowImage = row
                 ? row.querySelector('td img')
                 : null;
@@ -398,13 +484,20 @@
             // SET MEMBER IMAGE
             fields.photo.src = memberPhoto || defaultAvatar;
             fields.photo.alt = data.memberName || 'Member photo';
+
         });
 
-        // RESET IMAGE WHEN MODAL CLOSES
+        /**
+         * Reset modal image when closed.
+         */
         modal.addEventListener('hidden.bs.modal', function () {
+
             fields.photo.onerror = null;
             fields.photo.src = defaultAvatar;
+            fields.photo.alt = 'Member photo';
+
         });
+
     });
 </script>
 

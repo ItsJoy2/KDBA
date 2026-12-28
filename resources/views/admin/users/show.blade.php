@@ -23,28 +23,30 @@
         </div>
     </div>
 
-@include('components.global-feedback')
+    @include('components.global-feedback')
 
     <div class="row g-4">
         <div class="col-xl-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center p-4">
-                    
-                @if($photoUrl)
-                    <img
-                        src="{{ $photoUrl }}"
-                        alt="Member Photo"
-                        class="rounded-circle mb-3 border"
-                        style="width:90px;height:90px;object-fit:cover;"
-                    >
-                @else
-                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex
-                                justify-content-center align-items-center mb-3"
-                        style="width:90px;height:90px;font-size:30px;">
-                        {{ mb_strtoupper(mb_substr($user->full_name ?? 'M', 0, 1)) }}
-                    </div>
-                @endif
-                <h5 class="mb-1">{{ $user->full_name }}</h5>
+
+                    @if($photoUrl)
+                        <img
+                            src="{{ $photoUrl }}"
+                            alt="Member Photo"
+                            class="rounded-circle mb-3 border"
+                            style="width:90px;height:90px;object-fit:cover;"
+                        >
+                    @else
+                        <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex
+                                    justify-content-center align-items-center mb-3"
+                            style="width:90px;height:90px;font-size:30px;">
+                            {{ mb_strtoupper(mb_substr($user->full_name ?? 'M', 0, 1)) }}
+                        </div>
+                    @endif
+
+                    <h5 class="mb-1">{{ $user->full_name }}</h5>
+
                     <div class="text-muted mb-3">
                         {{ $user->membership_number ?: 'Membership number not assigned' }}
                     </div>
@@ -64,10 +66,12 @@
                             <small class="text-muted d-block">Mobile</small>
                             <span>{{ $user->mobile ?: '—' }}</span>
                         </div>
+
                         <div class="mb-3">
                             <small class="text-muted d-block">Email</small>
                             <span>{{ $user->email ?: '—' }}</span>
                         </div>
+
                         <div>
                             <small class="text-muted d-block">Record created</small>
                             <span>{{ $user->created_at?->format('d M Y, h:i A') ?? '—' }}</span>
@@ -76,17 +80,22 @@
 
                     <div class="card border-0 shadow-sm mt-4 border-top">
                         <div class="card-header text-start px-0">
-                            <strong><i class="bi bi-award me-2"></i>Professional Details</strong>
+                            <strong>
+                                <i class="bi bi-award me-2"></i>Professional Details
+                            </strong>
                         </div>
+
                         <div class="text-start pt-3">
                             <div class="mb-3">
                                 <small class="text-muted d-block">Membership number</small>
                                 <span>{{ $user->membership_number ?: '—' }}</span>
                             </div>
+
                             <div class="mb-3">
                                 <small class="text-muted d-block">Bar joining date</small>
                                 <span>{{ $user->bar_join_date?->format('d M Y') ?? '—' }}</span>
                             </div>
+
                             {{-- <div>
                                 <small class="text-muted d-block">Sanad number</small>
                                 <span>{{ $user->sanad_number ?: '—' }}</span>
@@ -96,7 +105,6 @@
                                 <span>{{ $user->sanad_number ?: '—' }}</span>
                             </div> --}}
 
-
                             @if($user->ppt)
                                 <div class="text-center">
                                     <div id="qr-box-{{ $user->id }}" style="display:inline-block;background:#fff;padding:8px">
@@ -105,7 +113,7 @@
 
                                     <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap">
                                         <a href="{{ $user->publicCardUrl() }}" target="_blank"
-                                        class="btn btn-sm btn-outline-primary">
+                                           class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-person-vcard me-1"></i>Open ID card
                                         </a>
 
@@ -114,13 +122,15 @@
                                                     data-bs-toggle="dropdown">
                                                 <i class="bi bi-download me-1"></i>Download QR
                                             </button>
+
                                             <ul class="dropdown-menu">
                                                 <li>
                                                     <a class="dropdown-item" href="#"
-                                                    onclick="downloadQrJpg({{ $user->id }}, '{{ $user->membership_number ?: $user->id }}'); return false;">
+                                                       onclick="downloadQrJpg({{ $user->id }}, '{{ $user->membership_number ?: $user->id }}'); return false;">
                                                         JPG
                                                     </a>
                                                 </li>
+
                                                 <li>
                                                     <a class="dropdown-item" href="{{ route('users.qr.pdf', $user) }}">
                                                         PDF
@@ -133,6 +143,7 @@
                             @endif
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -227,7 +238,9 @@
                         <div class="col-12 col-md-12">
                             <div class="card border-0 shadow-sm h-100">
                                 <div class="card-header py-3">
-                                    <strong><i class="bi bi-person-gear me-2"></i>Member Status</strong>
+                                    <strong>
+                                        <i class="bi bi-person-gear me-2"></i>Member Status
+                                    </strong>
                                 </div>
 
                                 <div class="card-body">
@@ -235,36 +248,134 @@
                                         Change this user's membership status.
                                     </p>
 
-                                    <form method="POST" action="{{ route('users.change-status', $user) }}">
+                                    <form
+                                        method="POST"
+                                        action="{{ route('users.change-status', $user) }}"
+                                    >
                                         @csrf
                                         @method('PATCH')
 
                                         <div class="mb-3">
-                                            <label class="form-label">Member status</label>
-                                            <div class="row g-2">
-                                                <div class="col-md-9">
-                                                    <select name="member_status" class="form-select" required>
-                                                        @foreach([
-                                                            'member' => 'Member',
-                                                            'inactive' => 'Inactive',
-                                                            'suspended' => 'Suspended',
-                                                            'deceased' => 'Deceased',
-                                                            'life_member' => 'Life Member',
-                                                            'apprentice' => 'Apprentice',
-                                                            'lawyer_assistant' => 'Lawyer Assistant',
-                                                            'office_staff' => 'Office Staff',
-                                                        ] as $value => $label)
-                                                            <option value="{{ $value }}"
-                                                                @selected(old('member_status', $user->member_status) === $value)>
-                                                                {{ $label }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                                <div class="col-md-3 d-grid">
-                                                    <button type="submit" class="btn btn-outline-primary">Update Status</button>
-                                                </div>
-                                            </div>
+                                            <label for="member_status" class="form-label">
+                                                Member status
+                                            </label>
+
+                                            <select
+                                                name="member_status"
+                                                id="member_status"
+                                                class="form-select"
+                                                required
+                                            >
+                                                @foreach([
+                                                    'member' => 'Member',
+                                                    'inactive' => 'Inactive',
+                                                    'suspended' => 'Suspended',
+                                                    'deceased' => 'Deceased',
+                                                    'apprentice' => 'Apprentice',
+                                                    'lawyer_assistant' => 'Lawyer Assistant',
+                                                    'office_staff' => 'Office Staff',
+                                                ] as $value => $label)
+                                                    <option
+                                                        value="{{ $value }}"
+                                                        @selected(old('member_status', $user->member_status) === $value)
+                                                    >
+                                                        {{ $label }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
+                                            @error('member_status')
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        {{-- Member Type --}}
+                                        <div
+                                            class="mb-3"
+                                            id="member-type-section"
+                                            style="{{ old('member_status', $user->member_status) === 'member' ? '' : 'display:none;' }}"
+                                        >
+                                            <label for="member_type" class="form-label">
+                                                Member Type <span class="text-danger">*</span>
+                                            </label>
+
+                                            <select
+                                                name="member_type"
+                                                id="member_type"
+                                                class="form-select"
+                                            >
+                                                <option value="">Select member type</option>
+
+                                                <option
+                                                    value="mother_member"
+                                                    @selected(old('member_type', $user->member_type) === 'mother_member')
+                                                >
+                                                    Mother Member
+                                                </option>
+
+                                                <option
+                                                    value="sub_member"
+                                                    @selected(old('member_type', $user->member_type) === 'sub_member')
+                                                >
+                                                    Sub Member
+                                                </option>
+                                            </select>
+
+                                            @error('member_type')
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        {{-- Bar Transfer Information --}}
+                                        <div class="mb-3">
+                                            <label for="bar_transfer_info" class="form-label">
+                                                Bar Transfer Information
+                                            </label>
+
+                                            <textarea
+                                                name="bar_transfer_info"
+                                                id="bar_transfer_info"
+                                                class="form-control"
+                                                rows="3"
+                                                maxlength="10000"
+                                                placeholder="Enter bar transfer information..."
+                                            >{{ old('bar_transfer_info', $user->bar_transfer_info) }}</textarea>
+
+                                            @error('bar_transfer_info')
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        {{-- Death Information --}}
+                                        <div
+                                            class="mb-3"
+                                            id="death-info-section"
+                                            style="{{ old('member_status', $user->member_status) === 'deceased' ? '' : 'display:none;' }}"
+                                        >
+                                            <label for="death_info" class="form-label">
+                                                Death Information
+                                            </label>
+
+                                            <textarea
+                                                name="death_info"
+                                                id="death_info"
+                                                class="form-control"
+                                                rows="3"
+                                                maxlength="10000"
+                                                placeholder="Enter death information..."
+                                                {{ old('member_status', $user->member_status) === 'deceased' ? '' : 'disabled' }}
+                                            >{{ old('death_info', $user->death_info) }}</textarea>
+
+                                            @error('death_info')
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="d-grid">
+                                            <button type="submit" class="btn btn-outline-primary">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Update Status
+                                            </button>
                                         </div>
                                     </form>
                                 </div>
@@ -277,8 +388,11 @@
 
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header py-3">
-                    <strong><i class="bi bi-person-lines-fill me-2"></i>Personal Details</strong>
+                    <strong>
+                        <i class="bi bi-person-lines-fill me-2"></i>Personal Details
+                    </strong>
                 </div>
+
                 <div class="card-body">
                     <div class="row g-3">
                         @foreach([
@@ -300,40 +414,39 @@
                 </div>
             </div>
 
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <strong>
+                        <i class="bi bi-card-image me-2"></i>
+                        NID Documents
+                    </strong>
+                </div>
 
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header py-3">
-                        <strong>
-                            <i class="bi bi-card-image me-2"></i>
-                            NID Documents
-                        </strong>
-                    </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        @foreach(['front' => 'NID Front', 'back' => 'NID Back'] as $side => $label)
+                            <div class="col-md-6">
+                                <h6>{{ $label }}</h6>
 
-                    <div class="card-body">
-                        <div class="row g-4">
-                            @foreach(['front' => 'NID Front', 'back' => 'NID Back'] as $side => $label)
-                                <div class="col-md-6">
-                                    <h6>{{ $label }}</h6>
-
-                                    @if($nidImages[$side])
-                                        <a href="{{ $nidImages[$side] }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer">
-                                            <img
-                                                src="{{ $nidImages[$side] }}"
-                                                alt="{{ $label }}"
-                                                class="img-fluid border rounded"
-                                                style="width:100%;max-height:300px;object-fit:contain;"
-                                            >
-                                        </a>
-                                    @else
-                                        <p class="text-muted">Image not uploaded.</p>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
+                                @if($nidImages[$side])
+                                    <a href="{{ $nidImages[$side] }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        <img
+                                            src="{{ $nidImages[$side] }}"
+                                            alt="{{ $label }}"
+                                            class="img-fluid border rounded"
+                                            style="width:100%;max-height:300px;object-fit:contain;"
+                                        >
+                                    </a>
+                                @else
+                                    <p class="text-muted">Image not uploaded.</p>
+                                @endif
+                            </div>
+                        @endforeach
                     </div>
                 </div>
+            </div>
         </div>
     </div>
 </div>
@@ -371,7 +484,46 @@ function downloadQrJpg(userId, label) {
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }, 'image/jpeg', 0.95);
     };
+
     img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    const memberStatus = document.getElementById('member_status');
+    const memberTypeSection = document.getElementById('member-type-section');
+    const memberType = document.getElementById('member_type');
+    const deathInfoSection = document.getElementById('death-info-section');
+    const deathInfo = document.getElementById('death_info');
+
+    if (!memberStatus) {
+        return;
+    }
+
+    function toggleMemberFields() {
+        const isMember = memberStatus.value === 'member';
+        const isDeceased = memberStatus.value === 'deceased';
+
+        if (memberTypeSection) {
+            memberTypeSection.style.display = isMember ? 'block' : 'none';
+        }
+
+        if (memberType) {
+            memberType.required = isMember;
+            memberType.disabled = !isMember;
+        }
+
+        if (deathInfoSection) {
+            deathInfoSection.style.display = isDeceased ? 'block' : 'none';
+        }
+
+        if (deathInfo) {
+            deathInfo.disabled = !isDeceased;
+        }
+    }
+
+    memberStatus.addEventListener('change', toggleMemberFields);
+
+    toggleMemberFields();
+});
 </script>
 @endpush

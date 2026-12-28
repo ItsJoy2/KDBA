@@ -47,148 +47,164 @@ class UserController extends Controller
     ];
 
 
-    public function index(Request $request): View
-    {
-        $actor = $request->user();
 
-        abort_unless(
-            $actor?->hasPermission('users.view')
-                || $actor?->roles()
-                    ->where('slug', 'super-admin')
-                    ->exists(),
-            403
-        );
+public function index(Request $request): View
+{
+    $actor = $request->user();
 
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:150'],
+    abort_unless(
+        $actor?->hasPermission('users.view')
+            || $actor?->roles()
+                ->where('slug', 'super-admin')
+                ->exists(),
+        403
+    );
 
-            'approval_status' => [
-                'nullable',
-                Rule::in(self::APPROVAL_STATUSES),
-            ],
+    $filters = $request->validate([
+        'search' => ['nullable', 'string', 'max:150'],
 
-            'member_status' => [
-                'nullable',
-                Rule::in([
-                    '__general__',
-                    ...self::MEMBER_STATUSES,
-                ]),
-            ],
+        'approval_status' => [
+            'nullable',
+            Rule::in(self::APPROVAL_STATUSES),
+        ],
 
-            'member_type' => [
-                'nullable',
-                Rule::in(User::MEMBER_TYPES),
-            ],
+        'member_status' => [
+            'nullable',
+            Rule::in([
+                '__general__',
+                ...self::MEMBER_STATUSES,
+            ]),
+        ],
 
-            'per_page' => [
-                'nullable',
-                'integer',
-                'in:10,20,50,100',
-            ],
+        'member_type' => [
+            'nullable',
+            Rule::in(User::MEMBER_TYPES),
+        ],
+
+        'per_page' => [
+            'nullable',
+            'integer',
+            'in:10,20,50,100',
+        ],
+    ]);
+
+    $query = User::query()
+        // Exclude Super Admin users.
+        ->whereDoesntHave('roles', function (Builder $roleQuery) {
+            $roleQuery->where('slug', 'super-admin');
+        })
+
+        // Exclude only these two office users.
+        ->where(function (Builder $builder) {
+            $builder->whereNull('email')
+                ->orWhereRaw(
+                    "LOWER(TRIM(email)) NOT IN (?, ?)",
+                    [
+                        'secretary@kdba.bd',
+                        'officestaff@kdba.bd',
+                    ]
+                );
+        })
+
+        ->select([
+            'id',
+            'full_name',
+            'email',
+            'mobile',
+            'photo',
+            'membership_number',
+            'blood_group',
+            'approval_status',
+            'member_status',
+            'member_type',
+            'chamber_room_no',
+            'chamber_type',
+            'lawyer_id',
+            'created_at',
+        ])
+        ->with([
+            'lawyer:id,full_name',
+            'roles:id,name,slug',
         ]);
 
-        $query = User::query()
-            ->whereDoesntHave('roles', function (Builder $roleQuery) {
-                $roleQuery->where('slug', 'super-admin');
-            })
-            ->select([
-                'id',
-                'full_name',
-                'email',
-                'mobile',
-                'photo',
-                'membership_number',
-                'blood_group',
-                'approval_status',
-                'member_status',
-                'member_type',
-                'chamber_room_no',
-                'chamber_type',
-                'lawyer_id',
-                'created_at',
-            ])
-            ->with([
-                'lawyer:id,full_name',
-                'roles:id,name,slug',
-            ]);
+    // Search Filter
+    if (!empty($filters['search'])) {
+        $search = trim($filters['search']);
 
-        // Search Filter
-        if (!empty($filters['search'])) {
-            $search = trim($filters['search']);
-
-            $query->where(function (Builder $builder) use ($search) {
-                $builder->where('full_name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('mobile', 'like', "%{$search}%")
-                    ->orWhere('membership_number', 'like', "%{$search}%")
-                    ->orWhere('blood_group', 'like', "%{$search}%");
-            });
-        }
-
-        // Approval Status Filter
-        if (!empty($filters['approval_status'])) {
-            $query->where(
-                'approval_status',
-                $filters['approval_status']
-            );
-        }
-
-        // Member Status Filter
-        if (!empty($filters['member_status'])) {
-            if ($filters['member_status'] === '__general__') {
-                $query->whereNull('member_status');
-            } else {
-                $query->where(
-                    'member_status',
-                    $filters['member_status']
-                );
-            }
-        }
-
-        // Member Type Filter
-        if (!empty($filters['member_type'])) {
-            $query->where(
-                'member_type',
-                $filters['member_type']
-            );
-        }
-
-        $users = $query
-            ->latest('id')
-            ->paginate((int) ($filters['per_page'] ?? 15))
-            ->withQueryString();
-
-        // Private Photo URL
-        $disk = Storage::disk('local');
-
-        $users->getCollection()->transform(function ($member) use ($disk) {
-            $path = $member->photo;
-
-            $member->photo_url = (
-                is_string($path)
-                && $path !== ''
-                && $disk->exists($path)
-            )
-                ? 'data:' . ($disk->mimeType($path) ?: 'image/jpeg')
-                    . ';base64,' . base64_encode($disk->get($path))
-                : null;
-
-            return $member;
+        $query->where(function (Builder $builder) use ($search) {
+            $builder->where('full_name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('mobile', 'like', "%{$search}%")
+                ->orWhere('membership_number', 'like', "%{$search}%")
+                ->orWhere('blood_group', 'like', "%{$search}%");
         });
-
-        // Payment Gateways
-        $paymentGateways = PaymentGateway::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.users.index', compact(
-            'users',
-            'filters',
-            'paymentGateways'
-        ));
     }
+
+    // Approval Status Filter
+    if (!empty($filters['approval_status'])) {
+        $query->where(
+            'approval_status',
+            $filters['approval_status']
+        );
+    }
+
+    // Member Status Filter
+    if (!empty($filters['member_status'])) {
+        if ($filters['member_status'] === '__general__') {
+            $query->whereNull('member_status');
+        } else {
+            $query->where(
+                'member_status',
+                $filters['member_status']
+            );
+        }
+    }
+
+    // Member Type Filter
+    if (!empty($filters['member_type'])) {
+        $query->where(
+            'member_type',
+            $filters['member_type']
+        );
+    }
+
+    // Pagination
+    $users = $query
+        ->latest('id')
+        ->paginate((int) ($filters['per_page'] ?? 15))
+        ->withQueryString();
+
+    // Private Photo URL
+    $disk = Storage::disk('local');
+
+    $users->getCollection()->transform(function ($member) use ($disk) {
+        $path = $member->photo;
+
+        $member->photo_url = (
+            is_string($path)
+            && $path !== ''
+            && $disk->exists($path)
+        )
+            ? 'data:' . ($disk->mimeType($path) ?: 'image/jpeg')
+                . ';base64,' . base64_encode($disk->get($path))
+            : null;
+
+        return $member;
+    });
+
+    // Payment Gateways
+    $paymentGateways = PaymentGateway::query()
+        ->where('is_active', true)
+        ->orderBy('sort_order')
+        ->orderBy('name')
+        ->get();
+
+    return view('admin.users.index', compact(
+        'users',
+        'filters',
+        'paymentGateways'
+    ));
+}
 
 
     public function create(Request $request): View
@@ -796,6 +812,7 @@ class UserController extends Controller
                 'required',
                 Rule::in(self::MEMBER_STATUSES),
             ],
+
             'member_type' => [
                 'nullable',
                 Rule::requiredIf(
@@ -807,6 +824,19 @@ class UserController extends Controller
                         !== User::MEMBER_STATUS_MEMBER
                 ),
                 Rule::in(User::MEMBER_TYPES),
+            ],
+
+            'bar_transfer_info' => [
+                'nullable',
+                'string',
+                'max:10000',
+            ],
+
+            'death_info' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:10000',
             ],
         ]);
 
@@ -821,9 +851,14 @@ class UserController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            // Update member status.
             $lockedUser->member_status = $data['member_status'];
 
-            if ($data['member_status'] === User::MEMBER_STATUS_MEMBER) {
+            // Update member type and chamber information.
+            if (
+                $data['member_status']
+                === User::MEMBER_STATUS_MEMBER
+            ) {
                 $lockedUser->member_type = $data['member_type'];
             } else {
                 $lockedUser->member_type = null;
@@ -831,6 +866,21 @@ class UserController extends Controller
                 $lockedUser->chamber_type = null;
             }
 
+            // Update bar transfer information.
+            $lockedUser->bar_transfer_info =
+                $data['bar_transfer_info'] ?? null;
+
+            // Update death information only for deceased members.
+            // Otherwise, preserve the existing death information.
+            if (
+                $data['member_status']
+                    === User::MEMBER_STATUS_DECEASED
+                && array_key_exists('death_info', $data)
+            ) {
+                $lockedUser->death_info = $data['death_info'];
+            }
+
+            // Synchronize legacy status.
             $lockedUser->status = $this->legacyStatus(
                 $lockedUser->member_status
             );
@@ -839,6 +889,7 @@ class UserController extends Controller
 
             $lockedUser->save();
 
+            // Generate registration invoice for eligible members.
             if (
                 $lockedUser->isMember()
                 && $lockedUser->member_type
@@ -850,6 +901,7 @@ class UserController extends Controller
                     );
             }
 
+            // Synchronize default roles based on member status.
             $roleIds = $this->defaultRoleIds(
                 $lockedUser->member_status
             );

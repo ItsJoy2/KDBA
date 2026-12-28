@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             CmsArticlesSeeder::class,
             CmsDefaultHeroSlideSeeder::class,
             CmsGallerySeeder::class,
+            DefaultStaffAccountsSeeder::class,
         ]);
     }
 }

@@ -78,6 +78,8 @@ class User extends Authenticatable
         'membership_number',
         'doe',
         'bar_join_date',
+        'bar_transfer_info',
+        'death_info',
         'sanad_number',
         'sanad_date',
         'lawyer_id',
