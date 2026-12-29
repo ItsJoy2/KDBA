@@ -241,7 +241,7 @@ const digital = [
     [
         "Adv. Karim Ulla",
         "Convener",
-        "/assets/images/association-people/karim_ulla.jpg"
+        "/assets/images/association-people/এড-করিম-উল্লাহ.jpg"
     ],
     [   
         "Adv. Md. Shazahan", 
