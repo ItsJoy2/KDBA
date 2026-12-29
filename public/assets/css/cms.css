@@ -20,7 +20,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{font-family:var(--sans);line-height:1.65;transition:background .3s,color .3s}
 h1,h2,h3,h4,h5{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
-section{padding:88px 0}
+section{padding:60px 0}
 .sec-title{font-size:clamp(1.9rem,3.5vw,2.6rem);margin-bottom:.4rem}
 .sec-sub{color:var(--muted);max-width:56ch}
 .rule{width:56px;height:3px;background:var(--gold);margin:14px 0 36px;border-radius:2px}

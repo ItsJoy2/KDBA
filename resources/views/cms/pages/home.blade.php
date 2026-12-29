@@ -765,7 +765,7 @@
     <!-- ===== DIGITALIZATION COMMITTEE ===== -->
     <section id="digital" class="sec-flush-top">
         <div class="container">
-            <h2 class="sec-title">Digitalization committee</h2>
+            <h2 class="sec-title mt-4">Digitalization committee</h2>
             <p class="sec-sub">The special committee moving the Association’s records and services online.</p>
             <div class="rule"></div>
 
