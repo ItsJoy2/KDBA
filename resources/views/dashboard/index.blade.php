@@ -206,7 +206,7 @@
     <div class="row">
 
         {{-- My Total Transactions (members only, own transactions) --}}
-        @unless($canViewAllInvoices)
+        {{-- @unless($canViewAllInvoices)
             <div class="col-xl-3 col-md-6 mb-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
@@ -224,7 +224,7 @@
                     </div>
                 </div>
             </div>
-        @endunless
+        @endunless --}}
 
         {{-- Total Invoice --}}
         <div class="col-xl-3 col-md-6 mb-3">
@@ -265,7 +265,7 @@
         </div>
 
         {{-- Pending Invoice count (admins only) --}}
-        @if($canViewAllInvoices)
+        {{-- @if($canViewAllInvoices) --}}
             <div class="col-xl-3 col-md-6 mb-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
@@ -283,7 +283,7 @@
                     </div>
                 </div>
             </div>
-        @endif
+        {{-- @endif --}}
 
         {{-- Total Pending Amount --}}
         <div class="col-xl-3 col-md-6 mb-3">
@@ -426,129 +426,132 @@
 
 
             {{-- Monthly Financial Recap --}}
-        <div class="row">
-            <div class="col-12">
-                <div class="card mb-4">
 
-                    <div class="card-header">
-                        <h3 class="card-title">Monthly Recap Report</h3>
+        @if($canViewAllTransactions)
+            <div class="row">
+                <div class="col-12">
+                    <div class="card mb-4">
 
-                        <div class="card-tools">
-                            <button type="button"
-                                    class="btn btn-tool"
-                                    data-lte-toggle="card-collapse"
-                                    aria-label="Collapse card">
-                                <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                                <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                            </button>
+                        <div class="card-header">
+                            <h3 class="card-title">Monthly Recap Report</h3>
+
+                            <div class="card-tools">
+                                <button type="button"
+                                        class="btn btn-tool"
+                                        data-lte-toggle="card-collapse"
+                                        aria-label="Collapse card">
+                                    <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+                                    <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="card-body">
-                        <div class="row">
+                        <div class="card-body">
+                            <div class="row">
 
-                            {{-- Income & Expense Chart --}}
-                            <div class="col-12">
-                                <p class="text-center">
-                                    <strong>Income vs Expense: January - December {{ now()->year }}</strong>
-                                </p>
+                                {{-- Income & Expense Chart --}}
+                                <div class="col-12">
+                                    <p class="text-center">
+                                        <strong>Income vs Expense: January - December {{ now()->year }}</strong>
+                                    </p>
 
-                                <div style="height: 300px">
-                                    <canvas id="sales-chart"
-                                            role="img"
-                                            aria-label="Monthly income and expense chart"></canvas>
+                                    <div style="height: 300px">
+                                        <canvas id="sales-chart"
+                                                role="img"
+                                                aria-label="Monthly income and expense chart"></canvas>
+                                    </div>
                                 </div>
-                            </div>
 
+                            </div>
                         </div>
-                    </div>
 
-                    {{-- Financial Summary --}}
-                    <div class="card-footer bg-body">
-                        <div class="row text-center">
+                        {{-- Financial Summary --}}
+                        <div class="card-footer bg-body">
+                            <div class="row text-center">
 
-                            {{-- Total Revenue --}}
-                            <div class="col-6 col-md-3 mb-3">
-                                @php
-                                    $revenueGrowth = $financialSummary['revenue_growth'];
-                                @endphp
+                                {{-- Total Revenue --}}
+                                <div class="col-6 col-md-3 mb-3">
+                                    @php
+                                        $revenueGrowth = $financialSummary['revenue_growth'];
+                                    @endphp
 
-                                @if ($revenueGrowth !== null)
-                                    <span class="{{ $revenueGrowth >= 0 ? 'text-success' : 'text-danger' }}">
-                                        <i class="bi {{ $revenueGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
-                                        {{ abs($revenueGrowth) }}%
-                                    </span>
-                                @endif
+                                    @if ($revenueGrowth !== null)
+                                        <span class="{{ $revenueGrowth >= 0 ? 'text-success' : 'text-danger' }}">
+                                            <i class="bi {{ $revenueGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
+                                            {{ abs($revenueGrowth) }}%
+                                        </span>
+                                    @endif
 
-                                <h5 class="fw-bold mb-0">
-                                    ৳{{ number_format($financialSummary['revenue'], 2) }}
-                                </h5>
-                                <small>TOTAL REVENUE</small>
+                                    <h5 class="fw-bold mb-0">
+                                        ৳{{ number_format($financialSummary['revenue'], 2) }}
+                                    </h5>
+                                    <small>TOTAL REVENUE</small>
+                                </div>
+
+                                {{-- Total Cost --}}
+                                <div class="col-6 col-md-3 mb-3">
+                                    @php
+                                        $expenseGrowth = $financialSummary['expense_growth'];
+                                    @endphp
+
+                                    {{-- @if ($expenseGrowth !== null)
+                                        <span class="{{ $expenseGrowth <= 0 ? 'text-success' : 'text-danger' }}">
+                                            <i class="bi {{ $expenseGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
+                                            {{ abs($expenseGrowth) }}%
+                                        </span>
+                                    @endif --}}
+
+                                    <h5 class="fw-bold mb-0">
+                                        ৳{{ number_format($financialSummary['expense'], 2) }}
+                                    </h5>
+                                    <small>TOTAL EXPENSE</small>
+                                </div>
+
+                                {{-- Total Profit --}}
+                                <div class="col-6 col-md-3 mb-3">
+                                    @php
+                                        $profitGrowth = $financialSummary['profit_growth'];
+                                    @endphp
+
+                                    @if ($profitGrowth !== null)
+                                        <span class="{{ $profitGrowth >= 0 ? 'text-success' : 'text-danger' }}">
+                                            <i class="bi {{ $profitGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
+                                            {{ abs($profitGrowth) }}%
+                                        </span>
+                                    @endif
+
+                                    <h5 class="fw-bold mb-0">
+                                        ৳{{ number_format($financialSummary['profit'], 2) }}
+                                    </h5>
+                                    <small>GROSS MARGIN</small>
+                                </div>
+
+                                {{-- Total Transactions --}}
+                                <div class="col-6 col-md-3 mb-3">
+                                    @php
+                                        $transactionGrowth = $financialSummary['transaction_growth'];
+                                    @endphp
+
+                                    @if ($transactionGrowth !== null)
+                                        <span class="{{ $transactionGrowth >= 0 ? 'text-success' : 'text-danger' }}">
+                                            <i class="bi {{ $transactionGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
+                                            {{ abs($transactionGrowth) }}%
+                                        </span>
+                                    @endif
+
+                                    <h5 class="fw-bold mb-0">
+                                        {{ number_format($financialSummary['transactions']) }}
+                                    </h5>
+                                    <small>TOTAL TRANSACTIONS</small>
+                                </div>
+
                             </div>
-
-                            {{-- Total Cost --}}
-                            <div class="col-6 col-md-3 mb-3">
-                                @php
-                                    $expenseGrowth = $financialSummary['expense_growth'];
-                                @endphp
-
-                                {{-- @if ($expenseGrowth !== null)
-                                    <span class="{{ $expenseGrowth <= 0 ? 'text-success' : 'text-danger' }}">
-                                        <i class="bi {{ $expenseGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
-                                        {{ abs($expenseGrowth) }}%
-                                    </span>
-                                @endif --}}
-
-                                <h5 class="fw-bold mb-0">
-                                    ৳{{ number_format($financialSummary['expense'], 2) }}
-                                </h5>
-                                <small>TOTAL EXPENSE</small>
-                            </div>
-
-                            {{-- Total Profit --}}
-                            <div class="col-6 col-md-3 mb-3">
-                                @php
-                                    $profitGrowth = $financialSummary['profit_growth'];
-                                @endphp
-
-                                @if ($profitGrowth !== null)
-                                    <span class="{{ $profitGrowth >= 0 ? 'text-success' : 'text-danger' }}">
-                                        <i class="bi {{ $profitGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
-                                        {{ abs($profitGrowth) }}%
-                                    </span>
-                                @endif
-
-                                <h5 class="fw-bold mb-0">
-                                    ৳{{ number_format($financialSummary['profit'], 2) }}
-                                </h5>
-                                <small>GROSS MARGIN</small>
-                            </div>
-
-                            {{-- Total Transactions --}}
-                            <div class="col-6 col-md-3 mb-3">
-                                @php
-                                    $transactionGrowth = $financialSummary['transaction_growth'];
-                                @endphp
-
-                                @if ($transactionGrowth !== null)
-                                    <span class="{{ $transactionGrowth >= 0 ? 'text-success' : 'text-danger' }}">
-                                        <i class="bi {{ $transactionGrowth >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
-                                        {{ abs($transactionGrowth) }}%
-                                    </span>
-                                @endif
-
-                                <h5 class="fw-bold mb-0">
-                                    {{ number_format($financialSummary['transactions']) }}
-                                </h5>
-                                <small>TOTAL TRANSACTIONS</small>
-                            </div>
-
                         </div>
-                    </div>
 
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
     @endif
 
 

@@ -24,12 +24,14 @@ class DashboardController extends Controller
         $canChangeMemberStatus = $user->hasPermission('users.change_status');
 
         // Orders
-        $canViewAllOrders = $user->hasPermission('orders.view_all')
-            || $user->hasPermission('orders.view');
+        $canViewAllOrders = $user->hasPermission('orders.view_all');
+
+        // $canViewOwnOrders = $user->hasPermission('orders.view_own');
+
+        // $canViewOrders = true;
 
         $canViewOwnOrders = $user->hasPermission('orders.view_own');
-
-        $canViewOrders = $canViewAllOrders || $canViewOwnOrders;
+        $canViewOrders = true;
 
         // Invoices
         $canViewAllInvoices = $user->hasPermission('invoices.view_all');
@@ -146,50 +148,63 @@ class DashboardController extends Controller
             }
         }
 
-        if ($canViewOrders) {
-            $ordersQuery = Order::query();
+        /*
+    |--------------------------------------------------------------------------
+    | Order Statistics
+    |--------------------------------------------------------------------------
+    | Global permission users can view all orders.
+    | Other users can view only their own orders.
+    */
 
-            // Users without global permission can only access their own orders.
-            if (! $canViewAllOrders) {
-                $ordersQuery->where('user_id', $user->id);
-            }
+    $ordersQuery = Order::query();
 
-            $orderStats = [
-                'count' => (clone $ordersQuery)->count(),
+    if (! $canViewAllOrders) {
+        $ordersQuery->where('user_id', $user->id);
+    }
 
-                'amount' => (float) (clone $ordersQuery)
-                    ->sum('total_amount'),
+    $orderStats = [
+        'count' => (clone $ordersQuery)->count(),
 
-                'pending_count' => (clone $ordersQuery)
-                    ->where('order_status', 'pending')
-                    ->count(),
+        'amount' => (float) (clone $ordersQuery)
+            ->sum('total_amount'),
 
-                'pending_amount' => (float) (clone $ordersQuery)
-                    ->where('order_status', 'pending')
-                    ->sum('total_amount'),
-            ];
+        'pending_count' => (clone $ordersQuery)
+            ->where('order_status', 'pending')
+            ->count(),
 
-            $recentOrdersQuery = Order::query()
-                ->select([
-                    'id',
-                    'user_id',
-                    'order_number',
-                    'total_amount',
-                    'order_status',
-                    'created_at',
-                ])
-                ->latest('created_at');
+        'pending_amount' => (float) (clone $ordersQuery)
+            ->where('order_status', 'pending')
+            ->sum('total_amount'),
+    ];
 
-            if ($canViewAllOrders) {
-                $recentOrdersQuery->with('user:id,full_name,membership_number');
-            } else {
-                $recentOrdersQuery->where('user_id', $user->id);
-            }
+    /*
+    |--------------------------------------------------------------------------
+    | Recent Orders
+    |--------------------------------------------------------------------------
+    */
 
-            $recentOrders = $recentOrdersQuery
-                ->limit(8)
-                ->get();
-        }
+    $recentOrdersQuery = Order::query()
+        ->select([
+            'id',
+            'user_id',
+            'order_number',
+            'total_amount',
+            'order_status',
+            'created_at',
+        ])
+        ->latest('created_at');
+
+    if ($canViewAllOrders) {
+        $recentOrdersQuery->with(
+            'user:id,full_name,membership_number'
+        );
+    } else {
+        $recentOrdersQuery->where('user_id', $user->id);
+    }
+
+    $recentOrders = $recentOrdersQuery
+        ->limit(8)
+        ->get();
 
         $myTransactionTotal = (float) Transaction::query()
             ->where('user_id', $user->id)
